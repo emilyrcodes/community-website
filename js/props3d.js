@@ -25,11 +25,12 @@
   const SCENE = {
     ground: "assets-3d/ground/ground.glb",
     props: [
+      // fxNarrow (optional): fx on portrait screens (phones), where the title fills the middle
       // fx: share of the half-width of the view (at the prop's depth) from the centre;
       // half: the prop's own half-width in metres (after scale), so it is never cut off at the edge;
       // scale: drawn size (1 = the model's real size)
       { url: "assets-3d/bench/bench.glb", side: -1, fx: 0.40, z: 3.3, yaw: 0.26, sink: 0.014, half: 1.0, scale: 1.22 },
-      { url: "assets-3d/lamp/lamp.glb", side: 1, fx: 0.70, z: 1.4, yaw: -0.42, sink: 0.02, half: 0.42, scale: 1 },
+      { url: "assets-3d/lamp/lamp.glb", side: 1, fx: 0.56, fxNarrow: 0.95, z: 1.4, yaw: -0.42, sink: 0.02, half: 0.42, scale: 1 },
     ],
     eye: [0, 1.55, 11], target: [0, 1.0, -2], fov: 26,     // fov: vertical, degrees, over the bottom `frame` share of the canvas
     frame: 0.66 / 0.92,                                     // the canvas is taller than the view (css .ground-gl) so the lamp's glow is never cut off
@@ -524,7 +525,8 @@ void main(){
       SCENE.props.forEach((cfg, i) => {
         const m = props[i], halfW = (eye[2] - cfg.z) * tanH * asp;
         // out toward the edge, but never so far that the prop leaves the view
-        const x = cfg.side * Math.max(0, Math.min(cfg.fx * halfW, halfW - cfg.half - 0.12));
+        const fx = asp < 1 && cfg.fxNarrow != null ? cfg.fxNarrow : cfg.fx;
+        const x = cfg.side * Math.max(0, Math.min(fx * halfW, halfW - cfg.half - 0.12));
         const y = groundY(ground, x, cfg.z) - cfg.sink;
         const R = M4.mul(M4.yawAt([x, y, cfg.z], cfg.yaw), M4.trs([0, 0, 0], [0, 0, 0, 1], [cfg.scale, cfg.scale, cfg.scale]));
         for (const d of m.draws) { const o = { prim: d.prim, M: M4.mul(R, d.local) }; all.push(o); propDraws.push(o); }

@@ -1264,8 +1264,8 @@
 
     /* 3c. The headline's ripple. On unseen.co the letters under the pointer
            react first and the effect then travels outward through the rest of
-           the title. Touching a letter of "You're not alone" (with the
-           pointer, or a tap) starts a wave at that letter. As the wave passes,
+           the title. Touching a letter of "Because everyone deserves support"
+           (with the pointer, or a tap) starts a wave at that letter. As the wave passes,
            each letter wavers strongly as if seen through water (an SVG
            turbulence filter per letter whose strength and pattern change every
            frame, plus a sway and a bob). Tune it with W.
