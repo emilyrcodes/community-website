@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Sunnyvale Wellbeing Hub — resource data
+   Sunnyvale Wellness Hub — resource data
    --------------------------------------------------------------------------
    Everything the site shows lives in this one file, so volunteers can update
    it without touching the page code.
@@ -29,7 +29,7 @@
    ========================================================================== */
 
 const SITE = {
-  name: "Sunnyvale Wellbeing Hub",
+  name: "Sunnyvale Wellness Hub",
   lastReviewed: "December 2026",
   // Replace with the inbox that should receive "Suggest a resource" emails.
   contactEmail: "hello@sunnyvalewellbeing.org"

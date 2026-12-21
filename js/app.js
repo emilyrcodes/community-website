@@ -1,4 +1,4 @@
-/* Sunnyvale Wellbeing Hub — page logic
+/* Sunnyvale Wellness Hub — page logic
    Builds the shared header and footer, the home page, the breathing tool and
    the searchable directory from the data in data.js. No build step needed. */
 (function () {
@@ -77,7 +77,7 @@
   const icon = (name, cls = "icon") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[name] || ""}</svg>`;
 
   const LOGO = `<svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M30 6A19 19 0 1 0 44 34 16 16 0 1 1 30 6Z" fill="#F3D2BC"/><path d="M39 7l1.1 3.4L43.5 11.5 40.1 12.6 39 16l-1.1-3.4-3.4-1.1 3.4-1.1z" fill="#fff"/></svg>`;
-  const BRAND = `<span class="brand-name"><span class="brand-small">Sunnyvale</span><span class="brand-big">Wellbeing Hub</span></span>`;
+  const BRAND = `<span class="brand-name"><span class="brand-small">Sunnyvale</span><span class="brand-big">Wellness Hub</span></span>`;
 
   /* ---------- Moon art & line decorations ---------- */
   // A moon in a given phase: 0 new, .5 half, 1 full. Negative = waning.
@@ -845,7 +845,7 @@
         "Type: " + f.get("type"), "Name: " + f.get("name"), "Topic: " + (f.get("cat") || "-"),
         "Website or phone: " + (f.get("contact") || "-"), "Languages: " + (f.get("langs") || "-"), "", "Details:", f.get("details") || "-"
       ].join("\n");
-      location.href = "mailto:" + SITE.contactEmail + "?subject=" + encodeURIComponent("Wellbeing Hub: " + f.get("type") + " — " + f.get("name")) + "&body=" + encodeURIComponent(body);
+      location.href = "mailto:" + SITE.contactEmail + "?subject=" + encodeURIComponent("Wellness Hub: " + f.get("type") + " — " + f.get("name")) + "&body=" + encodeURIComponent(body);
     });
   }
 
@@ -990,8 +990,8 @@
     /* Ripples. unseen.co runs a GPU fluid simulation pushed by mouse speed and
        adds a constant sine swell to its water. Here, moving the pointer drops
        expanding rings into the night sky; stars ride the rings outward and
-       brighten as they pass, the headline letters lift and shine, and now and
-       then a ring forms by itself like a drop on still water. */
+       brighten as they pass, and now and then a ring forms by itself like a
+       drop on still water. */
     const ripples = [];
     const RIP = { speed: 170, life: 2.6, width: 24 };
     // quiet = an unseen wave: it still pushes and lights the stars, but draws no ring
@@ -1373,28 +1373,39 @@
       });
     }
 
-    /* 3c. The headline's ripple. On unseen.co the letters under the pointer
-           react first and the effect then travels outward through the rest of
-           the title. Touching a letter of "Supporting every step forward"
-           (with the pointer, or a tap) starts a wave at that letter. As the wave passes,
-           each letter wavers strongly as if seen through water (an SVG
+    /* 3c. Letter ripple on the home hero's two lines of text. Only the letter
+           under the pointer (or finger) wavers, as if seen through water: an SVG
            turbulence filter per letter whose strength and pattern change every
-           frame, plus a sway and a bob). Tune it with W.
+           frame, plus a sway and a bob. It keeps wavering while touched and
+           settles soon after the pointer moves on. Tune it with W; the sizes are
+           for a 100px letter and shrink with the text.
            English only, so Google Translate still gets whole sentences. */
-    function titleShine() {
+    function letterRipple() {
       const h1 = $(".hero h1.is-split"); if (!h1) return;
-      $$(".split-w > span", h1).forEach((w) => {
+      const letters = (w) => {
         const text = w.textContent; w.textContent = "";
         for (const ch of text) { const c = document.createElement("span"); c.className = "ch"; c.textContent = ch; w.appendChild(c); }
-      });
-      const chars = $$(".ch", h1);
-      // One small water filter per letter, so each can waver by its own amount.
+      };
+      $$(".split-w > span", h1).forEach(letters);
+      const roots = [h1], eb = $(".hero .eyebrow");
+      if (eb) {   // the small line: screen readers get the whole sentence, the letters are for show
+        const text = eb.textContent.replace(/\s+/g, " ").trim(), show = document.createElement("span"), say = document.createElement("span");
+        say.className = "sr-only"; say.textContent = text; show.setAttribute("aria-hidden", "true");
+        text.split(" ").forEach((t, i) => {
+          if (i) show.append(" ");
+          const w = document.createElement("span"); w.className = "word"; w.textContent = t; letters(w); show.append(w);
+        });
+        eb.textContent = ""; eb.append(say, show); roots.push(eb);
+      }
+      // rise: s to full strength; fall: s to settle; px of water displacement, degrees of sway, px of bob
+      const W = { rise: 0.12, fall: 0.7, warp: 30, skew: 9, bob: 5 };
       const NS = "http://www.w3.org/2000/svg";
       const defs = document.createElementNS(NS, "svg");
       defs.setAttribute("width", "0"); defs.setAttribute("height", "0"); defs.setAttribute("aria-hidden", "true");
       defs.style.position = "absolute";
-      const fx = chars.map((c, i) => {
-        const f = document.createElementNS(NS, "filter");
+      const chars = [];
+      roots.forEach((root) => $$(".ch", root).forEach((el) => {
+        const i = chars.length, f = document.createElementNS(NS, "filter");
         f.id = "uw" + i;
         ["x", "y"].forEach((k) => f.setAttribute(k, "-60%")); ["width", "height"].forEach((k) => f.setAttribute(k, "220%"));
         f.setAttribute("color-interpolation-filters", "sRGB");
@@ -1405,75 +1416,72 @@
         disp.setAttribute("in", "SourceGraphic"); disp.setAttribute("in2", "n"); disp.setAttribute("scale", "0");
         disp.setAttribute("xChannelSelector", "R"); disp.setAttribute("yChannelSelector", "G");
         f.append(turb, disp); defs.appendChild(f);
-        return { turb, disp, on: false };
-      });
+        chars.push({ el, root, turb, disp, e: 0, on: false, box: null, k: 1 });
+      }));
       document.body.appendChild(defs);
 
-      const waves = [];
-      // px/s, px, s; then px of water displacement, degrees of sway, px of bob
-      const W = { speed: 520, band: 64, life: 2.8, warp: 28, skew: 9, bob: 5 };
-      let box = null, lastIdx = -1, lastWave = 0;
-      // Letter boxes relative to the h1 (summing offsets up to it).
+      // Letter boxes relative to their line of text (summing offsets up to it).
+      let measured = false;
       const measure = () => {
-        box = chars.map((c) => {
-          let x = 0, y = 0, el = c;
-          while (el && el !== h1) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; }
-          if (el !== h1) { const r = c.getBoundingClientRect(), hr = h1.getBoundingClientRect(); x = r.left - hr.left; y = r.top - hr.top; }
-          return [x, y, c.offsetWidth, c.offsetHeight];
+        chars.forEach((c) => {
+          let x = 0, y = 0, el = c.el;
+          while (el && el !== c.root) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; }
+          if (el !== c.root) { const r = c.el.getBoundingClientRect(), hr = c.root.getBoundingClientRect(); x = r.left - hr.left; y = r.top - hr.top; }
+          c.box = [x, y, c.el.offsetWidth, c.el.offsetHeight];
+          c.k = Math.min(1.2, parseFloat(getComputedStyle(c.el).fontSize) / 100);
         });
+        measured = true;
       };
-      window.addEventListener("resize", () => { box = null; });
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { box = null; });
-      setTimeout(() => h1.classList.add("shine"), 2600 + ENTER);
-      const hit = (px, py) => {
-        const hr = h1.getBoundingClientRect(), x = px - hr.left, y = py - hr.top;
-        if (!box) measure();
-        for (let i = 0; i < box.length; i++) { const b = box[i]; if (x >= b[0] - 3 && x <= b[0] + b[2] + 3 && y >= b[1] && y <= b[1] + b[3]) return i; }
-        return -1;
-      };
-      const start = (i, now) => {
-        const b = box[i];
-        waves.push({ x: b[0] + b[2] / 2, y: b[1] + b[3] * 0.45, t0: now });
-        if (waves.length > 6) waves.shift();
-        lastWave = now;
-      };
-      window.addEventListener("pointerdown", (e) => {   // a tap starts a wave too
-        if (e.pointerType === "mouse") return;
-        const i = hit(e.clientX, e.clientY); if (i >= 0) start(i, performance.now());
-      }, { passive: true });
+      const again = () => { measured = false; };
+      window.addEventListener("resize", again);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
+      setTimeout(() => { h1.classList.add("open"); again(); }, 2600 + ENTER);   // the entrance has finished
+
+      let fx = -1, fy = -1, lx = -1, ly = -1, last = 0;   // finger position; last pointer position
+      const finger = (e) => { if (e.pointerType !== "mouse") { fx = e.clientX; fy = e.clientY; } };
+      const lift = (e) => { if (e.pointerType !== "mouse") fx = fy = -1; };
+      window.addEventListener("pointerdown", finger, { passive: true });
+      window.addEventListener("pointermove", (e) => { if (fx >= 0) finger(e); }, { passive: true });
+      ["pointerup", "pointercancel"].forEach((n) => window.addEventListener(n, lift));
 
       frames.push((now) => {
+        const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+        const px = fx >= 0 ? fx : mouseX, py = fx >= 0 ? fy : mouseY;
         const hr = h1.getBoundingClientRect();
         if (hr.bottom <= 0 || hr.top > window.innerHeight) return;
-        if (!box) measure();
-        const over = mouseX >= 0 ? hit(mouseX, mouseY) : -1;
-        if (over >= 0 && over !== lastIdx && now - lastWave > 140) start(over, now);
-        lastIdx = over;
-        while (waves.length && (now - waves[0].t0) / 1000 > W.life) waves.shift();
-        const t = now / 1000;
-        for (let i = 0; i < chars.length; i++) {
-          const b = box[i], cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2, el = chars[i];
-          // The water warp adds up every wave passing this letter.
-          let warp = 0;
-          for (let j = 0; j < waves.length; j++) {
-            const w = waves[j], age = (now - w.t0) / 1000, k = 1 - age / W.life, R = age * W.speed;
-            const delta = Math.hypot(cx - w.x, cy - w.y) - R;
-            const spread = delta < 0 ? W.band * 2.6 : W.band;
-            warp += Math.exp(-(delta * delta) / (2 * spread * spread)) * k * k;
-          }
-          warp = Math.min(1, warp);
-          const f = fx[i];
-          if (warp > 0.02) {
-            f.disp.setAttribute("scale", (warp * W.warp).toFixed(2));
-            f.turb.setAttribute("baseFrequency", `${(0.009 + 0.004 * Math.sin(t * 1.7 + i)).toFixed(4)} ${(0.032 + 0.012 * Math.sin(t * 2.3 + i * 0.7)).toFixed(4)}`);
-            el.style.filter = `url(#uw${i})`;
-            const sway = Math.sin(t * 6 - cx * 0.03) * warp, bob = Math.sin(t * 4.2 + i * 0.9) * warp;
-            el.style.transform = `translateY(${(bob * W.bob).toFixed(2)}px) skewX(${(sway * W.skew).toFixed(2)}deg) scale(${(1 + sway * 0.05).toFixed(4)}, ${(1 - sway * 0.04).toFixed(4)})`;
-            f.on = true;
-          } else if (f.on) {
-            el.style.filter = ""; el.style.transform = ""; f.disp.setAttribute("scale", "0"); f.on = false;
-          }
+        if (!measured) measure();
+        const touched = new Set();
+        if (px >= 0) {
+          // A quick pointer skips pixels between frames, so check along its path.
+          const from = lx < 0 ? [px, py] : [lx, ly], n = Math.max(1, Math.min(24, Math.ceil(Math.hypot(px - from[0], py - from[1]) / 8)));
+          roots.forEach((root) => {
+            const r = root === h1 ? hr : root.getBoundingClientRect(), sc = root.offsetWidth / (r.width || 1);
+            for (let s = 1; s <= n; s++) {
+              const x = (from[0] + (px - from[0]) * s / n - r.left) * sc, y = (from[1] + (py - from[1]) * s / n - r.top) * sc;
+              if (x < 0 || y < -4 || x > root.offsetWidth || y > root.offsetHeight + 4) continue;
+              const c = chars.find((q) => q.root === root && x >= q.box[0] && x < q.box[0] + q.box[2] && y >= q.box[1] && y <= q.box[1] + q.box[3]);
+              if (c) touched.add(c);
+            }
+          });
         }
+        lx = px; ly = py;
+        const t = now / 1000;
+        chars.forEach((c, i) => {
+          // a letter crossed in passing still gets one visible waver
+          if (touched.has(c)) c.e = Math.max(0.6, Math.min(1, c.e + dt / W.rise)); else if (c.e) c.e = Math.max(0, c.e - dt / W.fall);
+          const warp = c.e * c.e * (3 - 2 * c.e);
+          if (warp > 0.02) {
+            const q = Math.max(0.2, c.k);   // small letters: a smaller, finer waver
+            c.disp.setAttribute("scale", (warp * W.warp * q).toFixed(2));
+            c.turb.setAttribute("baseFrequency", `${((0.009 + 0.004 * Math.sin(t * 1.7 + i)) / q).toFixed(4)} ${((0.032 + 0.012 * Math.sin(t * 2.3 + i * 0.7)) / q).toFixed(4)}`);
+            c.el.style.filter = `url(#uw${i})`;
+            const sway = Math.sin(t * 6 - i * 0.9) * warp, bob = Math.sin(t * 4.2 + i * 0.9) * warp;
+            c.el.style.transform = `translateY(${(bob * W.bob * q).toFixed(2)}px) skewX(${(sway * W.skew).toFixed(2)}deg) scale(${(1 + sway * 0.05).toFixed(4)}, ${(1 - sway * 0.04).toFixed(4)})`;
+            c.on = true;
+          } else if (c.on) {
+            c.el.style.filter = ""; c.el.style.transform = ""; c.disp.setAttribute("scale", "0"); c.on = false;
+          }
+        });
       });
     }
 
@@ -1568,7 +1576,7 @@
         camera();
         sky();
         hero();
-        titleShine();
+        letterRipple();
         marquee();
         pageHeroes();
         if (FINE) { cursor(); pointerToys(); }

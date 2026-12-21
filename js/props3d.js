@@ -23,7 +23,7 @@
 
   const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const SCENE = {
-    ground: "assets-3d/ground/ground.glb",
+    ground: "assets-3d/ground/ground.glb?v=2",
     props: [
       // fxNarrow (optional): fx on portrait screens (phones), where the title fills the middle
       // fx: share of the half-width of the view (at the prop's depth) from the centre;
@@ -267,14 +267,15 @@ void main(){
   // Over http(s) the .glb is fetched. Opened straight from the folder (file://)
   // browsers block fetch(), so the same model is loaded from its .glb.js twin,
   // a script that holds it as base64 (made by assets-3d/source/embed.py).
+  // url may end in ?v=N, so returning visitors get a changed model instead of a cached one
   function getBytes(url) {
     if (location.protocol !== "file:") {
       return fetch(url).then((res) => { if (!res.ok) throw new Error(url + " " + res.status); return res.arrayBuffer(); });
     }
-    const key = url.split("/").pop().replace(/\.glb$/, "");
+    const [path, ver] = url.split("?"), key = path.split("/").pop().replace(/\.glb$/, "");
     return new Promise((resolve, reject) => {
       const s = document.createElement("script");
-      s.src = url + ".js"; s.async = true;
+      s.src = path + ".js" + (ver ? "?" + ver : ""); s.async = true;
       s.onerror = () => reject(new Error("could not load " + s.src));
       s.onload = () => {
         const store = window.PROPS3D_GLB || {}, b64 = store[key];

@@ -1,4 +1,4 @@
-/* Sunnyvale Wellbeing Hub — styles
+/* Sunnyvale Wellness Hub — styles
    A quiet night sky: deep navy, glowing moons, thin line art and a soft peach
    accent. Display type is Imbue (tall, condensed, high-contrast) with Kalnia
    for the peach ornamental titles; body text is Manrope, kept large and light-on-dark for easy reading.
@@ -388,9 +388,8 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 @keyframes lamp-flicker { 0%, 100% { opacity: 1; scale: 1; } 46% { opacity: .9; scale: .98; } 50% { opacity: .97; scale: 1.01; } 53% { opacity: .86; } 58% { opacity: 1; } }
 .motion-ok .lamp-halo, .motion-ok .lamp-pool { animation: lamp-flicker 5.5s ease-in-out infinite; }
 .hero-copy { width: 100%; text-align: center; pointer-events: none; will-change: transform, translate, rotate, opacity; padding-top: 0; padding-bottom: 0; transform: translate3d(0, calc(var(--s, 0) * -1px), 0); opacity: calc(1 - var(--p, 0) * 1.6); }
-/* "Feeling stressed or overwhelmed?" — the lead-in line above the headline */
+/* The small line above the headline */
 .eyebrow { display: block; font-family: var(--font-deco); font-size: clamp(.8rem, 1.15vw, 1.1rem); font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: var(--peach); margin: 0 0 .5em; }
-/* "You don't / have to figure / it out alone" — three equal lines, flush left */
 .hero h1 { font-size: clamp(2.6rem, min(8.4vw, calc((100svh - var(--head-h, 200px) - var(--land) * .45 - 7rem) / 2)), 8.2rem); line-height: .92; margin: 0; max-width: none; font-weight: 400; letter-spacing: .005em; filter: drop-shadow(0 0 28px rgba(150, 185, 255, .3)); }
 .hero h1 > span { display: block; }
 /* Two typefaces, as on unseen.co: a light italic serif line over the site's
@@ -911,7 +910,8 @@ html.drawing, html.drawing * { cursor: crosshair !important; }
 .sky.live .stars { display: none; }
 /* Depth for the hero's near layers, which turn slightly toward the camera. */
 .motion-ok .hero-stage, .motion-ok .hero .scene { perspective: 1400px; }
-/* Headline waver: as a wave passes, js/app.js warps each letter as if seen
-   through water (an SVG turbulence filter per letter) and sways it. */
-.hero h1 .ch { display: inline-block; will-change: transform, filter; }
-.hero h1.shine .split-w { overflow: visible; }
+/* Letter ripple: js/app.js (letterRipple) warps the letter under the pointer as
+   if seen through water. */
+.hero .ch { display: inline-block; }
+.hero .eyebrow .word { display: inline-block; white-space: nowrap; }
+.hero h1.open .split-w { overflow: visible; }
