@@ -75,10 +75,6 @@ The language icon at the top of every page opens English / Español / 中文 / �
 - No sign-up. Saved lists and text size stay in the visitor's own browser.
 - Hopeful, safe wording with no details about self-harm.
 
-## Left over from the night version
-
-Nothing on the site uses these any more: `assets-3d/` (bench, lamp and moon-ground models, about 32 MB), `js/props3d.js`, `img/moon.svg`, `img/dunes-far.svg`, `img/dunes-near.svg` and `img/landscape.svg`.
-
 ## Viewing it
 
 Open `index.html` in a browser, or serve the folder with any static host (GitHub Pages, Netlify, etc.).
