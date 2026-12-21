@@ -910,8 +910,12 @@ html.drawing, html.drawing * { cursor: crosshair !important; }
 .sky.live .stars { display: none; }
 /* Depth for the hero's near layers, which turn slightly toward the camera. */
 .motion-ok .hero-stage, .motion-ok .hero .scene { perspective: 1400px; }
-/* Letter ripple: js/app.js (letterRipple) warps the letter under the pointer as
-   if seen through water. */
-.hero .ch { display: inline-block; }
+/* Letter shine: js/app.js (letterShine) lights the letter under the pointer and
+   sends a glint on through the next ones. ::after is a copy of the letter filled
+   with that glint (--shine), laid over the real one; --lit is its strength. */
+.hero .ch { position: relative; display: inline-block; }
+.hero .ch.lit { z-index: 1; text-shadow: 0 0 .1em rgba(255, 255, 255, calc(var(--lit) * .75)), 0 0 .38em rgba(176, 205, 255, calc(var(--lit) * .85)); }
+.hero .ch.lit::after { content: attr(data-c); position: absolute; left: -.3em; top: -.3em; padding: .3em; white-space: pre; pointer-events: none; color: transparent; text-shadow: none;
+  background: var(--shine); -webkit-background-clip: text; background-clip: text; opacity: var(--lit); }
 .hero .eyebrow .word { display: inline-block; white-space: nowrap; }
 .hero h1.open .split-w { overflow: visible; }

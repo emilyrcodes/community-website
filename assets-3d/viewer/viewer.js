@@ -465,8 +465,8 @@ const S = {
   near: 0.05, far: 60, haze: 0, hazeCol: [0.020, 0.030, 0.070], shadowPad: 0.3,
 };
 function modelMatrix(m, local) {
-  const c = Math.cos(m.yaw || 0), s = Math.sin(m.yaw || 0);
-  const R = new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, m.offset[0], m.offset[1], m.offset[2], 1]);
+  const k = m.scale || 1, c = Math.cos(m.yaw || 0) * k, s = Math.sin(m.yaw || 0) * k;
+  const R = new Float32Array([c, 0, -s, 0, 0, k, 0, 0, s, 0, c, 0, m.offset[0], m.offset[1], m.offset[2], 1]);
   return M4.mul(R, local);
 }
 function sceneBounds() {
@@ -524,7 +524,7 @@ function render() {
   gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.CULL_FACE);
   gl.colorMask(false, false, false, false);
   gl.useProgram(progDepth.p); gl.uniformMatrix4fv(progDepth.u.uVP, false, lightVP);
-  for (const o of opaque) drawPrim(progDepth, o.d, o.M, lightVP);
+  for (const o of opaque) if (!o.ground) drawPrim(progDepth, o.d, o.M, lightVP);   // the ground's own shadows are baked
   gl.colorMask(true, true, true, true);
   // ---- contact map: lowest geometry height seen from below
   const ext = Math.max(bb.mx[0] - bb.mn[0], bb.mx[2] - bb.mn[2]) * 0.5 + 0.5;
@@ -619,22 +619,22 @@ const SCENES = {
   lamp: [{ url: '../lamp/lamp.glb', offset: [0, 0, 0] }],
   both: [{ url: '../bench/bench.glb', offset: [-0.55, 0, 0.25], yaw: 0.0 }, { url: '../lamp/lamp.glb', offset: [0.85, 0, -0.15] }],
   // shared hero scene: terrain + props planted on the spots exported by ground.glb
-  // (lamp plinth sunk 2.5 cm; bench 1.2 cm so its toe scrolls stay visible)
+  // (same turn, size and sink as SCENE.props in js/props3d.js)
   ground: [{ url: '../ground/ground.glb', ground: true }],
-  hero: [{ url: '../ground/ground.glb', ground: true }, { url: '../bench/bench.glb', spot: 'Bench_Spot', sink: 0.012 }, { url: '../lamp/lamp.glb', spot: 'Lamp_Spot' }],
-  hero_mobile: [{ url: '../ground/ground.glb', ground: true }, { url: '../bench/bench.glb', spot: 'Bench_Spot_Mobile', sink: 0.012 }, { url: '../lamp/lamp.glb', spot: 'Lamp_Spot_Mobile' }],
+  hero: [{ url: '../ground/ground.glb', ground: true }, { url: '../bench/bench.glb', spot: 'Bench_Spot', sink: 0.014, yaw: 0.26, scale: 1.22 }, { url: '../lamp/lamp.glb', spot: 'Lamp_Spot', sink: 0.02, yaw: -0.42 }],
+  hero_mobile: [{ url: '../ground/ground.glb', ground: true }, { url: '../bench/bench.glb', spot: 'Bench_Spot_Mobile', sink: 0.014, yaw: 0.26, scale: 1.22 }, { url: '../lamp/lamp.glb', spot: 'Lamp_Spot_Mobile', sink: 0.02, yaw: -0.42 }],
 };
 const SINK = 0.025;
-// the site's hero camera: eye (0, 1.55, 11) -> (0, 1, -2), 30 deg; mobile pulls back along the view line
-const HERO_CAM = { eye: [0, 1.55, 11], target: [0, 1.0, -2], fov: 30 };
+// the site's hero camera: eye (0, 1.55, 11) -> (0, 1, -2), 26 deg; mobile pulls back along the view line
+const HERO_CAM = { eye: [0, 1.55, 11], target: [0, 1.0, -2], fov: 26 };
 // lighting presets: studio-ish moonlight for single assets, darker night with the lamp as key for the pair
 const LOOKS = {
   bench: { moonI: 2.3, env: 1.3, exposure: 1.2, lampK: 1 }, lamp: { moonI: 2.3, env: 1.3, exposure: 1.2, lampK: 1 },
   both: { moonI: 1.0, env: 0.8, exposure: 1.35, lampK: 2.2 },
   // close to the site's hero look (js/props3d.js): moon from the upper left / front
-  ground: { moonI: 1.7, rimI: 0.7, env: 1.0, exposure: 1.27, bloom: 0.4, lampK: 1.6, near: 0.1, far: 200, shadowPad: 3.0 },
-  hero: { moonI: 1.7, rimI: 0.7, env: 1.0, exposure: 1.27, bloom: 0.4, lampK: 1.6, near: 0.1, far: 200, shadowPad: 3.0 },
-  hero_mobile: { moonI: 1.7, rimI: 0.7, env: 1.0, exposure: 1.27, bloom: 0.4, lampK: 1.6, near: 0.1, far: 200, shadowPad: 3.0 },
+  ground: { moonI: 1.9, rimI: 0.7, env: 1.0, exposure: 1.25, bloom: 0.45, lampK: 1.1, near: 0.1, far: 200, shadowPad: 3.0 },
+  hero: { moonI: 1.9, rimI: 0.7, env: 1.0, exposure: 1.25, bloom: 0.45, lampK: 1.1, near: 0.1, far: 200, shadowPad: 3.0 },
+  hero_mobile: { moonI: 1.9, rimI: 0.7, env: 1.0, exposure: 1.25, bloom: 0.45, lampK: 1.1, near: 0.1, far: 200, shadowPad: 3.0 },
 };
 const LOOK_DEFAULTS = { moonI: 2.3, rimI: 0.6, env: 1.3, exposure: 1.2, bloom: 0.35, lampK: 1, near: 0.05, far: 60, shadowPad: 0.3, haze: 0 };
 async function setScene(name) {
@@ -646,7 +646,7 @@ async function setScene(name) {
     let offset = m.offset || [0, 0, 0];
     if (m.ground) groundGLB = glb;
     if (m.spot && groundGLB) { const w = groundGLB.nodeWorld[m.spot]; offset = [w[12], w[13] - (m.sink ?? SINK), w[14]]; }
-    S.models.push({ glb, offset, yaw: m.yaw || 0, ground: !!m.ground });
+    S.models.push({ glb, offset, yaw: m.yaw || 0, scale: m.scale || 1, ground: !!m.ground });
   }
   const t = S.models.reduce((s, m) => s + m.glb.tris, 0);
   document.getElementById('info').textContent = S.models.map(m => `${m.glb.url}: ${m.glb.tris} tris, ${(m.glb.bytes / 1048576).toFixed(2)} MB, parsed+uploaded in ${m.glb.ms.toFixed(0)} ms`).join('\n') + `\ntotal ${t} triangles  |  drag = orbit, wheel = zoom`;
@@ -674,10 +674,10 @@ window.viewer = { S, setScene, render, benchmark, info: () => S.models.map(m => 
 let drag = null;
 canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', e => {
-  if (S.cam.eye && S.cam.parallax !== false) { // hero rig: cursor parallax like the site (eye.x +-1.4, eye.y +-0.35)
+  if (S.cam.eye && S.cam.parallax !== false) { // hero rig: cursor parallax like the site (eye.x +-2.3, eye.y +-0.6)
     const nx = e.clientX / innerWidth * 2 - 1, ny = e.clientY / innerHeight * 2 - 1;
     const base = S.cam.base || (S.cam.base = S.cam.eye.slice());
-    S.cam.eye = [base[0] + nx * 1.4, base[1] - ny * 0.35, base[2]]; render(); return; }
+    S.cam.eye = [base[0] + nx * 2.3, base[1] - ny * 0.6, base[2]]; render(); return; }
   if (!drag) return;
   S.cam.yaw -= (e.clientX - drag.x) * 0.006; S.cam.pitch = Math.max(-0.2, Math.min(1.45, S.cam.pitch + (e.clientY - drag.y) * 0.005));
   drag = { x: e.clientX, y: e.clientY }; render(); });
@@ -696,7 +696,7 @@ function presetCam(n) {
   if (n === 'lamp') Object.assign(S.cam, { target: [0, 1.75, 0], dist: 9.0, pitch: 0.10, yaw: 0.65 });
   if (n === 'both') Object.assign(S.cam, { target: [0.2, 1.2, 0], dist: 8.0, pitch: 0.12, yaw: 0.3 });
   if (n === 'ground' || n === 'hero') Object.assign(S.cam, HERO_CAM);
-  if (n === 'hero_mobile') Object.assign(S.cam, HERO_CAM, { eye: [0, 1.72, 15] });
+  if (n === 'hero_mobile') Object.assign(S.cam, HERO_CAM, { eye: [0, 1.80, 17] });
 }
 const first = params.get('scene') || 'bench';
 sceneSel.value = first; presetCam(first);

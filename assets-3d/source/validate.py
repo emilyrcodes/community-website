@@ -8,7 +8,7 @@ buffer length, bufferView ranges + 4-byte alignment, accessor ranges and
 component alignment, POSITION min/max == actual data, index bounds,
 unit normals, tangent handedness, finite UVs, COLOR_0 type/normalisation and
 range, alphaMode / alphaCutoff, sampler wrap/filter enums, every referenced index
-(mesh/material/texture/image/sampler/node/light/scene), PNG MIME + signature,
+(mesh/material/texture/image/sampler/node/light/scene), PNG / JPEG MIME + signature,
 extensions declared in extensionsUsed, node-graph cycles. Also reports
 geometric QC: degenerate triangles, triangles whose winding disagrees with
 their vertex normals (flipped faces), and open boundary edges after welding
@@ -24,6 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from lib.png import png_info  # noqa: E402
+from lib.jpeg import jpeg_info  # noqa: E402
 
 CSIZE = {5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4}
 CFMT = {5120: 'b', 5121: 'B', 5122: 'h', 5123: 'H', 5125: 'I', 5126: 'f'}
@@ -85,12 +86,16 @@ def validate(path):
         if a['componentType'] not in CSIZE: E('accessor %d bad componentType' % i)
     # images / textures / samplers / materials
     for i, im in enumerate(js.get('images', [])):
-        if im.get('mimeType') != 'image/png': E('image %d mimeType %s' % (i, im.get('mimeType')))
+        mime = im.get('mimeType')
+        if mime not in ('image/png', 'image/jpeg'): E('image %d mimeType %s' % (i, mime))
         v = BV[im['bufferView']]
         blob = BIN[v.get('byteOffset', 0):v.get('byteOffset', 0) + v['byteLength']]
         try:
-            w, h, bd, ct = png_info(blob)
-            info.setdefault('images', []).append('%s %dx%d %s %.0f KB' % (im.get('name'), w, h, {2: 'RGB', 6: 'RGBA'}.get(ct, ct), len(blob) / 1024))
+            if mime == 'image/jpeg':
+                w, h, n = jpeg_info(blob); kind = 'JPEG %s' % {1: 'grey', 3: 'YCbCr'}.get(n, n)
+            else:
+                w, h, bd, ct = png_info(blob); kind = {2: 'RGB', 6: 'RGBA'}.get(ct, ct)
+            info.setdefault('images', []).append('%s %dx%d %s %.0f KB' % (im.get('name'), w, h, kind, len(blob) / 1024))
         except ValueError as e:
             E('image %d: %s' % (i, e))
     for i, sm in enumerate(js.get('samplers', [])):
@@ -149,6 +154,9 @@ def validate(path):
                 else:
                     E('mesh %d COLOR_0 componentType %d' % (mi, ca['componentType']))
             if 'TEXCOORD_0' in at:
+                ua = js['accessors'][at['TEXCOORD_0']]
+                if ua['componentType'] != 5126 and not (ua['componentType'] in (5121, 5123) and ua.get('normalized')):
+                    E('mesh %d TEXCOORD_0 must be FLOAT or a normalized unsigned integer' % mi)
                 uv = read_acc(at['TEXCOORD_0'])
                 if any(not math.isfinite(c) for t in uv for c in t): E('mesh %d non-finite UVs' % mi)
             idx = [i[0] for i in read_acc(p['indices'])]

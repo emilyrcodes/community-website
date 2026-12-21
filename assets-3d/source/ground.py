@@ -1,25 +1,20 @@
-"""Moonlit sand-dune ground for the home hero (shared scene with bench + lamp).
+"""Lunar surface for the home hero (shared scene with bench + lamp): layout and height field.
 
-Everything here is in metres, +Y up, the site camera looks toward -Z:
-    eye (0, 1.55, 11) -> target (0, 1.0, -2), vertical FOV 30 deg,
-    cursor parallax moves eye.x by +-1.4 m and eye.y by +-0.35 m.
+Metres, +Y up, the site camera looks toward -Z:
+    eye (0, 1.55, 11) -> target (0, 1.0, -2), vertical FOV 26 deg,
+    the cursor swings eye.x by +-2.3 m and eye.y by +-0.6 m.
 
-Layout, front to back (screen heights are fractions of canvas height from the
-bottom, at rest):
-  * foreground lip    z ~ 5.8..6.8, crest 0.25 m (centre) .. 0.4 m (sides)
-  * props band        x in [-7, 7], z in [-1.5, 3.5]: gently rolling (<= ~2.5 deg),
-                      flattened to a level pad around the bench/lamp spots
-  * brow              the band rolls over at z ~ -2.4 and falls away (~0.34)
-  * mid dune ridge    crest z ~ -14  (~0.37)
-  * far dune ridge    crest z ~ -31  (~0.40)
-  * horizon ridge     crest z ~ -56  (~0.43)  -> silhouette against the sky
-Ridge crest heights are *designed in screen space* (fraction of canvas height
-at the rest camera) and converted to world heights, so the layering holds.
+Front to back:
+  * foreground        z 22 .. 5        under / behind the bottom fade; seen on phones
+  * cratered plain    z 5 .. -2.6      bench and lamp stand here, on two dead-level zones
+  * brow              z ~ -2.6         the plain rolls over and falls away
+  * mid / far / horizon ridges, crests at z ~ -14 / -31 / -56
+Ridge crests are designed in SCREEN space (share of the view height at the rest camera) and
+converted to world heights, so the horizon stays put when parameters change.
 
-The mesh is a fan grid: columns follow rays x = s * W(z) that spread from just
-behind the camera (uniform in view angle), rows are dense where silhouettes
-and props are and sparse in hidden valleys -- a distance LOD baked into one
-crack-free grid that is then cut into Near / Mid / Far meshes along rows.
+Everything on the ground is a function on the fan grid (s, z), x = s * W(z): columns are rays
+from the camera, rows are dense where the camera looks. The mesh and the unique, non-tiling
+texture both live on that grid, so texel density follows the screen.
 """
 import bisect
 import math
@@ -31,393 +26,596 @@ from lib.noise import perlin, hash01
 # ------------------------------------------------------------------ site camera rig
 EYE = (0.0, 1.55, 11.0)
 TARGET = (0.0, 1.0, -2.0)
-FOV_Y = 30.0
+FOV_Y = 26.0
+SWING = (2.3 * 1.16, 0.6 * 1.16)        # cursor swing plus idle sway
+MAX_BACK = 6.0                          # narrow screens step back along the view line
 TAN_H = math.tan(math.radians(FOV_Y / 2))
 _FWD = norm(sub(TARGET, EYE))
 _RIGHT = norm(cross(_FWD, (0.0, 1.0, 0.0)))
 _UP = cross(_RIGHT, _FWD)
+MOON = norm((-0.55, 0.62, 0.56))        # the renderer's key light (js/props3d.js)
 
 
 def frac_of(y, z):
-    """Screen height (0 = bottom, 1 = top) of a point at height y, depth z (rest camera)."""
+    """Screen height (0 = bottom, 1 = top of the view) of a point at height y, depth z."""
     d = (0.0, y - EYE[1], z - EYE[2])
     return 0.5 + 0.5 * dot(d, _UP) / (dot(d, _FWD) * TAN_H)
 
 
 def height_for_frac(f, z):
-    """World height that appears at screen fraction f for a point at depth z."""
     nt = (2.0 * f - 1.0) * TAN_H
     dz = z - EYE[2]
-    dy = dz * (nt * _FWD[2] - _UP[2]) / (_UP[1] - nt * _FWD[1])
-    return EYE[1] + dy
+    return EYE[1] + dz * (nt * _FWD[2] - _UP[2]) / (_UP[1] - nt * _FWD[1])
 
 
 # ------------------------------------------------------------------ placement
-SPOTS = {  # name: (x, z) -- desktop and mobile prop positions used by the site
-    'Bench_Spot': (-4.6, 1.2), 'Lamp_Spot': (4.8, 0.2),
-    'Bench_Spot_Mobile': (-1.6, 2.5), 'Lamp_Spot_Mobile': (1.8, 1.5),
+SPOTS = {  # name: (x, z) -- where the site puts the props
+    'Bench_Spot': (-1.7, 3.3), 'Lamp_Spot': (4.0, 1.4),
+    'Bench_Spot_Mobile': (-1.3, 3.3), 'Lamp_Spot_Mobile': (1.6, 1.4),
 }
-FLAT_R0, FLAT_R1 = 1.5, 3.2     # level pad radius / blend-out radius around each spot
-TILE = 3.0                      # metres per repeat of the ripple normal map
+# Level zones (x0, x1, z0, z1): bench footprint and the lamp's track across screen shapes.
+ZONES = [(-3.0, 0.1, 2.6, 4.0), (1.0, 5.7, 1.0, 1.8)]
+ZONE_PAD = 0.16                         # kept level beyond the zone, so no mesh triangle straddles its edge
+ZONE_BLEND = 0.55
+PIT_MAX = 0.095                         # the largest crater radius allowed inside a zone
 
-# ------------------------------------------------------------------ dune ridges
+
+def zone_dist(x, z):
+    best = 1e9
+    for x0, x1, z0, z1 in ZONES:
+        dx = x0 - x if x < x0 else (x - x1 if x > x1 else 0.0)
+        dz = z0 - z if z < z0 else (z - z1 if z > z1 else 0.0)
+        d = math.hypot(dx, dz)
+        if d < best:
+            best = d
+    return max(0.0, best - ZONE_PAD)
+
+
+def zone_mask(x, z):
+    """0 on the level zones, 1 on free ground."""
+    if z > 5.2 or z < -0.2:
+        return 1.0
+    return smoothstep(0.0, ZONE_BLEND, zone_dist(x, z))
+
+
+# ------------------------------------------------------------------ large forms
 def _waves(x, terms):
     return sum(a * math.sin(k * x + p) for a, k, p in terms)
 
 
 RIDGES = [
-    # z0/zw: crest position (meander), f0/fw: crest screen height (undulation)
-    # r: crest rounding, Hf/Lf: concave windward face, kb: lee slope
-    dict(name='mid', z0=-14.0, zw=[(3.2, 0.16, 0.5), (1.4, 0.37, -0.8)],
-         f0=0.372, fw=[(0.014, 0.21, 0.4), (0.008, 0.47, 2.1), (0.004, 0.90, 0.7)],
-         r=0.8, Hf=3.2, Lf=5.0, kb=0.62),
-    dict(name='far', z0=-31.0, zw=[(4.5, 0.10, 1.3), (2.0, 0.26, 0.0)],
-         f0=0.402, fw=[(0.016, 0.13, 1.9), (0.009, 0.31, 0.2), (0.004, 0.66, 2.8)],
-         r=1.3, Hf=3.6, Lf=6.0, kb=0.60),
-    dict(name='horizon', z0=-56.0, zw=[(5.0, 0.06, 2.0), (2.5, 0.15, 0.6)],
-         f0=0.432, fw=[(0.012, 0.075, 0.8), (0.008, 0.17, 2.4), (0.003, 0.42, 1.1)],
-         r=2.2, Hf=4.0, Lf=8.0, kb=0.55),
+    # z0/zw: crest position (meander), f0/fw: crest screen height (undulation),
+    # r: crest rounding, Hf/Lf: concave face toward the camera, kb: far slope
+    dict(z0=-14.0, zw=[(2.4, 0.16, 0.5), (1.0, 0.37, -0.8)],
+         f0=0.360, fw=[(0.017, 0.24, 2.6), (0.008, 0.52, 2.1), (0.004, 1.10, 0.7)], r=0.9, Hf=3.2, Lf=5.0, kb=0.60),
+    dict(z0=-31.0, zw=[(3.6, 0.10, 1.3), (1.6, 0.26, 0.0)],
+         f0=0.392, fw=[(0.013, 0.15, 0.6), (0.007, 0.33, 0.2), (0.003, 0.75, 2.8)], r=1.6, Hf=4.4, Lf=6.5, kb=0.58),
+    dict(z0=-56.0, zw=[(4.0, 0.06, 2.0), (2.0, 0.15, 0.6)],
+         f0=0.426, fw=[(0.009, 0.085, 0.8), (0.006, 0.19, 2.4), (0.003, 0.47, 1.1)], r=3.0, Hf=6.0, Lf=9.0, kb=0.52),
 ]
 
 
-def ridge(R, x, z):
-    zc = R['z0'] + _waves(x, R['zw'])
-    hc = height_for_frac(R['f0'] + _waves(x, R['fw']), zc)
-    t = z - zc
-    tt = math.sqrt(t * t + R['r'] * R['r']) - R['r']
-    if t >= 0.0:
-        h = hc - R['Hf'] * (1.0 - math.exp(-tt / R['Lf']))
-    else:
-        h = hc - R['kb'] * tt
-    return h, hc - h
-
-
-def lip(x, z):
-    Lz = 6.3 + 0.45 * math.sin(0.33 * x + 0.4) + 0.2 * math.sin(0.85 * x)
-    Lh = 0.25 + 0.12 * smoothstep(2.0, 6.5, abs(x)) + 0.04 * math.sin(0.7 * x + 1.0)
-    t = z - Lz
-    w = 1.15 if t < 0 else 1.5
-    return Lh * math.exp(-(t / w) ** 2)
-
-
-def _plateau_raw(x, z):
-    u = (0.028 * math.sin(0.47 * x + 0.29 * z + 0.4) + 0.022 * math.sin(0.26 * x - 0.55 * z + 1.3)
-         + 0.012 * math.sin(0.83 * x + 0.20 * z + 2.2))
-    # broad shoulders of sand just outside the props band, framing the sides
-    u += 0.90 * math.exp(-((x + 14.0) / 3.0) ** 2 - ((z + 1.0) / 4.0) ** 2)
-    u += 0.65 * math.exp(-((x - 14.0) / 3.0) ** 2 - ((z + 0.2) / 3.6) ** 2)
-    u += lip(x, z)
-    if z > 7.0:  # falls gently away under / behind the camera
-        u -= 0.06 * (math.sqrt((z - 7.0) ** 2 + 4.0) - 2.0)
-    return u
-
-
-_SPOT_H = {k: _plateau_raw(*v) for k, v in SPOTS.items()}
-
-
 def brow_z(x):
-    return (-2.4 + 0.45 * math.sin(0.19 * x + 0.6) + 0.25 * math.sin(0.53 * x - 1.0)
-            + 1.3 * smoothstep(8.0, 13.0, abs(x)))
+    return -2.75 + 0.45 * math.sin(0.19 * x + 0.6) + 0.30 * math.sin(0.61 * x - 1.0)
 
 
-def plateau(x, z):
-    """Near field: lip + props band + brow roll-off. Returns (height, drop below brow)."""
-    u = _plateau_raw(x, z)
-    for k, (sx, sz) in SPOTS.items():
-        d = math.hypot(x - sx, z - sz)
-        if d < FLAT_R1:
-            w = 1.0 - smoothstep(FLAT_R0, FLAT_R1, d)
-            u += (_SPOT_H[k] - u) * w
+def macro(x, z):
+    """Smooth landform. Returns (height, drop below the crest of the visible layer)."""
+    u = (0.045 * math.sin(0.47 * x + 0.29 * z + 0.4) + 0.035 * math.sin(0.26 * x - 0.55 * z + 1.3)
+         + 0.020 * math.sin(0.93 * x + 0.50 * z + 2.2))
+    # broad, low shoulders beside the plain frame the sides when the camera swings
+    u += 0.55 * math.exp(-((x + 11.5) / 3.2) ** 2 - ((z + 0.8) / 3.6) ** 2)
+    u += 0.45 * math.exp(-((x - 12.0) / 3.4) ** 2 - ((z + 0.4) / 3.4) ** 2)
+    u *= zone_mask(x, z)
+    if z > 6.5:
+        u -= 0.06 * (math.sqrt((z - 6.5) ** 2 + 4.0) - 2.0)
     d = brow_z(x) - z
     drop = 0.0
     if d > 0.0:
         drop = 0.45 * (math.sqrt(d * d + 9.0) - 3.0)
-    return u - drop, drop
-
-
-def _smax(a, b, k=0.8):
-    h = max(k - abs(a - b), 0.0) / k
-    return max(a, b) + h * h * k * 0.25
-
-
-def height(x, z):
-    """Terrain height and 'drop' (depth below the crest of the dominant dune)."""
-    h, drop = plateau(x, z)
+    h = u - drop
+    if z > -5.0:
+        return h, drop
     best = h
     for R in RIDGES:
-        hr, dr = ridge(R, x, z)
+        zc = R['z0'] + _waves(x, R['zw'])
+        hc = height_for_frac(R['f0'] + _waves(x, R['fw']), zc)
+        t = z - zc
+        tt = math.sqrt(t * t + R['r'] * R['r']) - R['r']
+        hr = hc - (R['Hf'] * (1.0 - math.exp(-tt / R['Lf'])) if t >= 0.0 else R['kb'] * tt)
         if hr > best:
-            best, drop = hr, dr
-        h = _smax(h, hr)
+            best, drop = hr, hc - hr
+        q = max(0.8 - abs(h - hr), 0.0) / 0.8
+        h = max(h, hr) + q * q * 0.2
     return h, drop
 
 
-def H(x, z):
-    return height(x, z)[0]
-
-
-# ------------------------------------------------------------------ texture mapping
-def uv_of(x, z):
-    """Tiling UVs (TILE m per repeat) with a gentle warp so ripples bend with the dunes."""
-    wx = 0.8 * math.sin(0.17 * z + 0.05 * x) + 0.5 * math.sin(0.09 * x - 0.3)
-    wz = 0.7 * math.sin(0.13 * x + 0.4) + 0.4 * math.sin(0.21 * z)
-    return ((x + wx) / TILE, (z + wz) / TILE)
-
-
-def frame_at(x, z, e=0.05):
-    """Normal, tangent (glTF convention, w = handedness) and UV of the analytic surface."""
-    hx = (H(x + e, z) - H(x - e, z)) / (2 * e)
-    hz = (H(x, z + e) - H(x, z - e)) / (2 * e)
-    return frame_from_slopes(x, z, hx, hz)
-
-
-def frame_from_slopes(x, z, hx, hz):
-    N = norm((-hx, 1.0, -hz))
-    e = 0.01
-    u0, v0 = uv_of(x, z)
-    ux, vx = uv_of(x + e, z); uz, vz = uv_of(x, z + e)
-    a, b = (ux - u0) / e, (uz - u0) / e      # du/dx, du/dz
-    c, d = (vx - v0) / e, (vz - v0) / e      # dv/dx, dv/dz
-    det = a * d - b * c
-    # inverse jacobian: dx/du = d/det, dz/du = -c/det, dx/dv = -b/det, dz/dv = a/det
-    Px, Pz = (1.0, hx, 0.0), (0.0, hz, 1.0)
-    dPdu = tuple(Px[k] * (d / det) + Pz[k] * (-c / det) for k in range(3))
-    dPdv = tuple(Px[k] * (-b / det) + Pz[k] * (a / det) for k in range(3))
-    T = norm(sub(dPdu, tuple(N[k] * dot(N, dPdu) for k in range(3))))
-    Bup = (-dPdv[0], -dPdv[1], -dPdv[2])
-    w = 1.0 if dot(cross(N, T), Bup) >= 0 else -1.0
-    return N, (T[0], T[1], T[2], w), (u0, v0)
-
-
-# ------------------------------------------------------------------ vertex colour (linear)
-SAND = (0.60, 0.50, 0.33)          # linear albedo: flat sand reads ~#A9A59E, lit crests ~#C9C4BA under the hero moon
-SAND_LOW = (0.16, 0.16, 0.165)     # sheltered sand low on dune faces / troughs (lighting turns it navy)
-
-
-def sand_color(x, z, h, drop):
-    n1 = perlin(x * 0.075 + 3.1, z * 0.075 - 1.7, 0.31)            # broad patches
-    n2 = perlin(x * 0.42 + z * 0.10, z * 0.16 - x * 0.05, 1.73)       # wind streaks
-    n3 = perlin(x * 1.9, z * 1.9, 4.2)                                # small mottling
-    v = 1.0 + 0.075 * n1 + 0.045 * n2 + 0.03 * n3
-    # Each dune layer is lit at its crest and shades down into its trough. The band is
-    # sized in *screen* terms (a fixed share of the sliver the hero camera sees of each
-    # layer), so the near, far and horizon ridges separate like the SVG art did.
-    D = max(2.0, EYE[2] - z)
-    band = 0.02 * D
-    low = smoothstep(0.0, band, drop) ** 0.85 * 0.8 + 0.2 * smoothstep(band, 4.0 * band, drop)
-    crest = (1.0 - smoothstep(0.0, 0.35 * band, drop)) if drop > 0.0 else 0.0
-    if drop == 0.0 and 3.0 < z < 7.5:   # the trough just behind the foreground lip
-        lz = 6.3 + 0.45 * math.sin(0.33 * x + 0.4) + 0.2 * math.sin(0.85 * x)
-        if z < lz:
-            low = 0.35 * (1.0 - lip(x, z) / max(lip(x, lz), 1e-3)) * smoothstep(3.0, 4.6, z)
-    base = tuple(SAND[k] + (SAND_LOW[k] - SAND[k]) * low for k in range(3))
-    if -2.0 < z < 5.0 and drop == 0.0:  # tiny hollows in the band hold darker, damper sand
-        v *= 1.0 + 0.7 * clamp(h, -0.06, 0.06)
-    warm = 0.02 * n1
-    c = (base[0] * v * (1 + warm + 0.10 * crest), base[1] * v * (1 + 0.10 * crest), base[2] * v * (1 - warm + 0.08 * crest))
-    return tuple(clamp(ci, 0.0, 1.0) for ci in c)
-
-
-# ------------------------------------------------------------------ baked sky occlusion
-# Horizon-based sky visibility from a raster of the height field, stored in the
-# vertex colour so hollows, the feet of dune faces and the trough behind the lip
-# read darker under the (ambient-heavy) night light.
-_HM = None
-HM_X0, HM_Z0, HM_STEP = -96.0, -76.0, 0.3
-AO_DIRS = 16
-
-
-def _hm_row(j):
-    z = HM_Z0 + j * HM_STEP
-    nx = int((96.0 - HM_X0) / HM_STEP) + 1
-    return j, [H(HM_X0 + i * HM_STEP, z) for i in range(nx)]
-
-
-def _hm_build(procs):
-    import multiprocessing as mp
-    nz = int((23.0 - HM_Z0) / HM_STEP) + 1
-    rows = [None] * nz
-    with mp.get_context('fork').Pool(procs) as pool:
-        for j, r in pool.imap_unordered(_hm_row, range(nz), chunksize=8):
-            rows[j] = r
-    return rows
-
-
-def _hm(x, z):
-    fx = (x - HM_X0) / HM_STEP; fz = (z - HM_Z0) / HM_STEP
-    i = int(fx); j = int(fz)
-    if i < 0 or j < 0 or j + 1 >= len(_HM) or i + 1 >= len(_HM[0]):
-        return -50.0
-    tx, tz = fx - i, fz - j
-    r0, r1 = _HM[j], _HM[j + 1]
-    a = r0[i] + (r0[i + 1] - r0[i]) * tx
-    b = r1[i] + (r1[i + 1] - r1[i]) * tx
-    return a + (b - a) * tz
-
-
-def _ao_one(p):
-    x, y, z = p
-    acc = 0.0
-    for k in range(AO_DIRS):
-        a = (k + 0.5) / AO_DIRS * 2 * math.pi
-        dx, dz = math.cos(a), math.sin(a)
-        best = 0.0
-        t = 0.3
-        while t < 28.0:
-            e = (_hm(x + dx * t, z + dz * t) - y - 0.01) / t
-            if e > best:
-                best = e
-            t *= 1.22
-        c2 = 1.0 / (1.0 + best * best)          # cos^2 of the horizon elevation
-        acc += c2
-    return acc / AO_DIRS
-
-
-def _ao_chunk(pts):
-    return [_ao_one(p) for p in pts]
-
-
-def bake_sky_visibility(points):
-    import multiprocessing as mp
-    import os as _os
-    global _HM
-    procs = max(1, _os.cpu_count() or 2)
-    if _HM is None:
-        _HM = _hm_build(procs)
-    n = max(1, len(points) // (procs * 8))
-    chunks = [points[i:i + n] for i in range(0, len(points), n)]
-    out = []
-    with mp.get_context('fork').Pool(procs) as pool:
-        for r in pool.map(_ao_chunk, chunks):
-            out += r
-    return out
-
-
-def occlusion_tint(vis):
-    """Sky visibility -> colour multiplier (stylised: deepens troughs, keeps open sand at 1)."""
-    return 1.0 - 0.9 * (1.0 - vis ** 3)
-
-
 # ------------------------------------------------------------------ fan grid
-THETA_IN, THETA_OUT = math.radians(42.0), math.radians(64.0)
-NCOL_IN, NCOL_OUT = 150, 8      # dense inside the hero frustum (+-40.6 deg at 3.2:1), coarse skirts outside
+S_LIN, S_POW, S_EXP = 0.62, 1.43, 9     # s(q) = lin*q + pow*q^9, q in [-1, 1]: dense centre, coarse skirts
+S_MAX = S_LIN + S_POW
+Z_FAR, Z_NEAR = -75.0, 22.0
 
 
 def W(z):
-    return math.sqrt((EYE[2] - z) ** 2 + 4.0 ** 2)
+    return math.sqrt((EYE[2] - z) ** 2 + 16.0)
 
 
-_TH = ([-THETA_OUT + (THETA_OUT - THETA_IN) * i / NCOL_OUT for i in range(NCOL_OUT)]
-       + [-THETA_IN + 2 * THETA_IN * i / NCOL_IN for i in range(NCOL_IN + 1)]
-       + [THETA_IN + (THETA_OUT - THETA_IN) * (i + 1) / NCOL_OUT for i in range(NCOL_OUT)])
-COLS = [math.tan(t) for t in _TH]
-NCOL = len(COLS) - 1
+def s_of_q(q):
+    return S_LIN * q + S_POW * q ** S_EXP
 
-ROW_BANDS = [  # (z_start, z_end, target spacing) front -> back
-    (22.0, 11.0, 1.10), (11.0, 8.5, 0.30), (8.5, 4.0, 0.17), (4.0, -1.5, 0.26),
-    (-1.5, -6.5, 0.24), (-6.5, -9.0, 0.90), (-9.0, -20.0, 0.40), (-20.0, -24.0, 1.40),
-    (-24.0, -38.0, 0.62), (-38.0, -46.0, 2.00), (-46.0, -66.0, 0.95), (-66.0, -75.0, 3.00),
+
+def q_of_s(s):
+    a = abs(s)
+    lo, hi = 0.0, 1.0
+    for _ in range(40):
+        m = 0.5 * (lo + hi)
+        if s_of_q(m) < a:
+            lo = m
+        else:
+            hi = m
+    return math.copysign(0.5 * (lo + hi), s)
+
+
+class Density:
+    """Monotone map z -> cumulative rows, from a piecewise-linear density (rows per metre)."""
+
+    def __init__(self, knots, step=0.02):
+        self.step = step
+        n = int(round((Z_NEAR - Z_FAR) / step))
+        zs = [k[0] for k in knots]
+        self.cum = [0.0]
+        for i in range(n):
+            z = Z_FAR + (i + 0.5) * step
+            k = max(0, min(len(knots) - 2, bisect.bisect_right(zs, z) - 1))
+            (z0, d0), (z1, d1) = knots[k], knots[k + 1]
+            self.cum.append(self.cum[-1] + (d0 + (d1 - d0) * (z - z0) / (z1 - z0)) * step)
+        self.total = self.cum[-1]
+
+    def v(self, z):
+        """0 at the far edge, 1 at the near edge."""
+        t = clamp((z - Z_FAR) / self.step, 0.0, len(self.cum) - 1.0001)
+        i = int(t)
+        return (self.cum[i] + (self.cum[i + 1] - self.cum[i]) * (t - i)) / self.total
+
+    def z(self, v):
+        c = v * self.total
+        i = max(0, min(len(self.cum) - 2, bisect.bisect_right(self.cum, c) - 1))
+        d = self.cum[i + 1] - self.cum[i]
+        return Z_FAR + (i + ((c - self.cum[i]) / d if d else 0.0)) * self.step
+
+
+TEX_V = Density([(-75, 1.5), (-65, 3), (-61, 9), (-50, 9), (-46, 3), (-39, 4), (-36, 14), (-25, 14), (-22, 11), (-19, 11),
+                 (-17, 27), (-10.5, 27), (-8.5, 9), (-6, 16), (-3.8, 50), (-1, 68), (1, 92), (2.2, 124), (4.2, 128),
+                 (5.6, 100), (7, 55), (9, 32), (12, 18), (15, 6), (22, 4)])
+MESH_V = Density([(-75, .4), (-65, .5), (-61, 1.0), (-50, 1.0), (-46, .5), (-39, .6), (-36, 1.5), (-26, 1.5), (-23, .8),
+                  (-19, 1.2), (-17, 3.4), (-10.5, 3.4), (-8.5, 1.4), (-5.6, 2.2), (-4.2, 8.5), (-2, 11.5), (1, 12.5),
+                  (4, 14.0), (5.5, 13), (7, 5.0), (10, 1.6), (22, .6)])
+NCOL, NROW = 182, 252
+SPLITS = {'Ground_Near': (Z_NEAR, -6.0), 'Ground_Mid': (-6.0, -22.0), 'Ground_Far': (-22.0, Z_FAR)}
+
+
+def uv_of(x, z):
+    return 0.5 + 0.5 * q_of_s(x / W(z)), TEX_V.v(z)
+
+
+# ------------------------------------------------------------------ craters
+NT = 96     # angular samples of rim outline and ray pattern
+
+
+class Crater:
+    __slots__ = ('x', 'z', 'R', 'age', 'fresh', 'd', 'hr', 'p', 'k', 'ff', 'peak', 'terr', 'er', 'ext', 'aext',
+                 'rf', 'ray', 'cx', 'cz')
+
+    def __init__(self, x, z, R, age, seed=0, depth=1.0, rim=1.0, floor=1.0, peak=0.0, terr=0.0, rays=1.0, shape=None):
+        self.x, self.z, self.R, self.age = x, z, R, age
+        self.fresh = f = (1.0 - age) ** 1.6
+        a = age ** 0.8
+        self.d = R * (0.46 + (0.13 - 0.46) * a) * depth * (1.0 + 0.2 * smoothstep(0.3, 0.1, R))
+        self.hr = R * (0.140 + (0.024 - 0.140) * a) * rim
+        self.p = 2.5 - 0.5 * a
+        self.k = R * (0.035 + 0.26 * a)
+        self.ff = floor                    # share of the bowl depth kept (flat floor below it)
+        self.peak, self.terr = peak, terr
+        self.er = 0.92 - 0.35 * a          # how much older relief it wipes out
+        self.ext = 2.6
+        self.aext = 5.0 if f > 0.25 and rays > 0 else 2.6
+        self.rf = self.ray = None
+        if R > PIT_MAX:                    # irregular outline + rays, tabulated by angle
+            rng = random.Random(int(seed) * 7919 + 13)
+            sh = shape if shape is not None else 0.055 + 0.05 * rng.random()
+            har = [(n, sh * rng.gauss(0, 1) / n ** 0.75, rng.uniform(0, 6.283)) for n in (2, 3, 4, 5, 7, 9, 13)]
+            self.rf = [1.0 / (1.0 + sum(a_ * math.sin(n * 2 * math.pi * i / NT + p_) for n, a_, p_ in har))
+                       for i in range(NT)]
+            if self.aext > 3:
+                ry = []
+                for i in range(NT):
+                    t = 2 * math.pi * i / NT
+                    c_, s_ = math.cos(t), math.sin(t)
+                    v = perlin(c_ * 2.6 + seed * 1.7, s_ * 2.6, 0.5) * 0.7 + perlin(c_ * 6.5, s_ * 6.5 + seed * 0.9, 3.5) * 0.7
+                    ry.append(rays * clamp(0.16 + 1.9 * v, 0.0, 1.0))
+                self.ray = ry
+
+
+# Hand-placed craters around the level zones: (x, z, R, age, options)
+HERO = [
+    # behind: the wide one with a central peak and slumped terraces, then a sharp neighbour
+    (0.60, -0.95, 1.70, 0.26, dict(depth=0.60, rim=1.10, floor=0.72, peak=0.27, terr=0.45, seed=11, shape=0.045)),
+    (3.75, -1.05, 0.95, 0.10, dict(depth=0.90, rim=1.10, seed=12)),
+    # between bench and lamp, in front: the brightest, freshest one
+    (2.05, 3.22, 0.80, 0.04, dict(depth=1.12, rim=1.15, seed=13, rays=1.7)),
+    (3.95, 3.35, 0.46, 0.35, dict(seed=14)),
+    (3.10, 4.75, 0.62, 0.62, dict(seed=15)),
+    (1.50, 2.24, 0.21, 0.15, dict(seed=70)), (0.62, 1.42, 0.15, 0.05, dict(seed=71)), (3.30, 2.26, 0.17, 0.30, dict(seed=72)),
+    (0.62, 2.62, 0.24, 0.40, dict(seed=73)), (-2.45, 4.50, 0.23, 0.10, dict(seed=74)), (-0.55, 4.62, 0.30, 0.25, dict(seed=75)),
+    (-3.52, 2.45, 0.22, 0.12, dict(seed=76)), (0.90, 3.95, 0.20, 0.08, dict(seed=77)), (0.10, 1.55, 0.27, 0.30, dict(seed=78)),
+    (-0.95, 1.95, 0.19, 0.10, dict(seed=79)), (4.95, 2.45, 0.27, 0.12, dict(seed=80)), (2.95, 0.42, 0.24, 0.10, dict(seed=81)),
+    (4.55, 0.25, 0.34, 0.30, dict(seed=82)), (-3.60, -0.35, 0.40, 0.15, dict(seed=83)), (-0.10, -2.75, 0.45, 0.2, dict(seed=84)),
+    # left of the bench
+    (-4.55, 1.05, 1.02, 0.22, dict(depth=0.85, rim=1.1, seed=16)),
+    (-3.98, 3.55, 0.42, 0.12, dict(seed=17)),
+    (-5.75, 3.10, 0.72, 0.58, dict(seed=18)),
+    # behind the bench, seen under and beside it
+    (-1.85, 0.95, 0.78, 0.45, dict(depth=0.9, seed=19)),
+    (-2.75, -1.35, 0.95, 0.55, dict(seed=20)),
+    # worn giants that overlap and shape the plain
+    (-6.90, -1.10, 1.90, 0.66, dict(depth=0.9, seed=21, floor=0.75)),
+    (6.60, -0.95, 1.70, 0.52, dict(depth=0.9, seed=22, floor=0.8)),
+    (7.60, 3.10, 1.25, 0.40, dict(seed=23)),
+    (-0.40, 6.30, 1.10, 0.70, dict(seed=24)),
+    (-3.60, 6.60, 0.80, 0.30, dict(seed=25)),
+    (1.60, 8.30, 1.30, 0.45, dict(seed=26, floor=0.8)),
+    # these bite into the brow so its line is broken
+    (-4.55, -3.05, 1.35, 0.32, dict(rim=1.35, seed=27)),
+    (2.10, -3.55, 1.20, 0.42, dict(rim=1.4, seed=28)),
+    (5.90, -3.60, 1.50, 0.28, dict(rim=1.4, seed=29)),
+    (-9.30, -3.20, 1.70, 0.35, dict(rim=1.3, seed=30)),
+    (9.80, -2.90, 1.60, 0.45, dict(rim=1.3, seed=31)),
+    # ridges: notches in the crest lines and bowls on the faces turned to the camera
+    (-5.2, -11.8, 2.1, 0.25, dict(rim=1.3, seed=40)), (3.6, -12.4, 1.7, 0.35, dict(rim=1.3, seed=41)),
+    (9.6, -13.2, 2.4, 0.30, dict(rim=1.3, seed=42)), (-12.0, -13.0, 2.3, 0.40, dict(rim=1.3, seed=43)),
+    (-0.8, -10.6, 1.1, 0.15, dict(seed=44)), (6.6, -10.4, 1.2, 0.5, dict(seed=45)),
+    (-9.0, -30.0, 4.4, 0.25, dict(rim=1.2, seed=50)), (6.5, -29.0, 3.6, 0.35, dict(rim=1.3, seed=51)),
+    (19.0, -31.0, 4.6, 0.30, dict(rim=1.2, seed=52)), (-22.0, -30.0, 4.2, 0.45, dict(rim=1.2, seed=53)),
+    (-3.0, -51.0, 4.2, 0.30, dict(rim=1.1, seed=60)), (15.0, -51.5, 5.0, 0.35, dict(depth=0.8, seed=61)),
+    (-20.0, -51.5, 4.8, 0.30, dict(depth=0.8, seed=62)), (32.0, -56.0, 6.0, 0.4, dict(rim=1.1, seed=63)),
+    (-36.0, -55.0, 6.5, 0.4, dict(rim=1.1, seed=64)),
 ]
-SPLITS = {'Ground_Near': (22.0, -6.5), 'Ground_Mid': (-6.5, -24.0), 'Ground_Far': (-24.0, -75.0)}
+CRATER_C = 0.040        # cumulative count per m2: N(>R) = C * R^-2
 
 
-def make_rows():
-    rows = [ROW_BANDS[0][0]]
-    for z0, z1, dz in ROW_BANDS:
-        n = max(1, int(round((z0 - z1) / dz)))
-        rows += [z0 + (z1 - z0) * k / n for k in range(1, n + 1)]
-    return rows
+def make_craters(rmin_of, seed=5):
+    """Hero craters + a random power-law population, oldest first. rmin_of(z) = smallest
+    radius worth drawing at depth z (follows the texel size, so the count stays bounded)."""
+    out = [Crater(x, z, R, age, **o) for x, z, R, age, o in HERO]
+    big = [(c.x, c.z, c.R) for c in out]
+    rng = random.Random(seed)
+    z, n = Z_FAR + 1, 1000
+    while z < 14.0:
+        dist = EYE[2] - z
+        dzs = max(0.4, 0.05 * abs(dist))
+        zm = z + dzs / 2
+        rmin, rmax = rmin_of(zm), max(0.16, 0.050 * max(dist, 4.0))
+        half = 1.05 * W(zm)
+        cnt = CRATER_C * (0.62 if zm < -20 else 1.0) * 2 * half * dzs * (rmin ** -2 - rmax ** -2)
+        cnt = int(cnt) + (1 if rng.random() < cnt - int(cnt) else 0)
+        for _ in range(cnt):
+            R = (rmin ** -2 - rng.random() * (rmin ** -2 - rmax ** -2)) ** -0.5
+            x, zz = rng.uniform(-half, half), z + rng.random() * dzs
+            age = rng.random() ** (0.36 if zm < -20 else 0.52)
+            n += 1
+            if R > PIT_MAX and zone_dist(x, zz) < 1.25 * R:
+                continue
+            if R > 0.12 and any(math.hypot(x - a, zz - b) < r * 0.75 + R for a, b, r in big if r > R):
+                age = max(age, 0.35)
+                if rng.random() < 0.6:
+                    continue
+            out.append(Crater(x, zz, R, age, seed=n))
+        z += dzs
+    for x0, x1, z0, z1 in ZONES:        # the level zones get shallow pits only, drawn in the texture
+        for _ in range(int(9 * (x1 - x0) * (z1 - z0))):
+            R = 0.030 / (rng.random() ** 0.55 + 0.33)
+            n += 1
+            out.append(Crater(rng.uniform(x0 - .1, x1 + .1), rng.uniform(z0 - .1, z1 + .1), R, rng.uniform(0.05, 0.8), seed=n, depth=0.8))
+    out.sort(key=lambda c: -c.age)
+    return out
+
+
+def _bake_tex(row_z, xs, craters, hL, hS, alb, rough):
+    """Stamp craters on one row (ascending xs). hL: relief removed on the level zones,
+    hS: pits small enough to stay; alb: albedo gain; rough: fresh-ejecta roughness."""
+    lo, hi = bisect.bisect_left, bisect.bisect_right
+    sqrt, atan2 = math.sqrt, math.atan2
+    kA = NT / (2 * math.pi)
+    for c in craters:
+        dz = row_z - c.z
+        R = c.R
+        e = c.aext * R
+        if dz >= e or dz <= -e:
+            continue
+        hw = sqrt(e * e - dz * dz)
+        i0, i1 = lo(xs, c.x - hw), hi(xs, c.x + hw)
+        if i0 >= i1:
+            continue
+        iR, dz2, cx = 1.0 / R, dz * dz, c.x
+        d, hr, p, k, er, f = c.d, c.hr, c.p, c.k, c.er, c.fresh
+        dh = d + hr
+        rf, ray = c.rf, c.ray
+        fl = -d * c.ff
+        flk = 0.25 * d
+        H = hL if rf else hS
+        peak, terr = c.peak * R, c.terr
+        oldd = 0.07 * c.age
+        for i in range(i0, i1):
+            dx = xs[i] - cx
+            r = sqrt(dx * dx + dz2) * iR
+            if rf:
+                t = atan2(dz, dx) * kA
+                if t < 0:
+                    t += NT
+                it = int(t); ft = t - it
+                it %= NT; i2 = (it + 1) % NT
+                r *= rf[it] + (rf[i2] - rf[it]) * ft
+            if r < 2.6:
+                a = dh * r ** p - d if r > 0.02 else -d
+                if terr and 0.45 < r < 1.0:          # slumped terraces
+                    w_ = (r - 0.45) / 0.55
+                    a += terr * 0.055 * R * math.sin(w_ * 15.7 + 1.2 * math.sin(3 * dx * iR)) * (1 - w_) * 2 * w_ ** 0.5
+                if c.ff < 1.0:                        # flat floor
+                    q = flk - abs(a - fl)
+                    a = (a if a > fl else fl) + (q * q / flk * 0.25 if q > 0 else 0.0)
+                if peak and r < 0.6:
+                    px, pz = dx * iR, dz * iR
+                    q = math.exp(-((px * px + pz * pz * 1.3) / 0.075) ** 1.3)
+                    q *= 0.70 + 0.22 * math.sin(9 * px + 1.3) * math.cos(8 * pz + 4 * px) + 0.12 * math.sin(21 * px - 15 * pz)
+                    a += peak * q
+                    rough[i] += 0.8 * q
+                rr = r if r > 0.3 else 0.3
+                g = (2.6 - rr) * 0.625
+                b = hr * g * g / (rr * sqrt(rr))
+                q = k - abs(a - b)
+                h = (a if a < b else b) - (q * q / k * 0.25 if q > 0 else 0.0)
+                if r < 1.35:
+                    w_ = 1.0 if r < 0.85 else 1.0 - (r - 0.85) * 2.0
+                    w_ *= er
+                    hS[i] *= 1.0 - w_                 # wipes fine relief only: large forms simply add up
+                    H[i] += h
+                    rough[i] *= 1.0 - w_
+                    alb[i] *= 1.0 - 0.7 * w_
+                else:
+                    H[i] += h
+                if r < 1.0:
+                    alb[i] += f * (0.08 + 0.48 * r * r * r) - oldd * (1 - r)
+                    rough[i] += f * r
+            if f > 0.12 and r >= 1.0:
+                g = 1.0 / (r * r)
+                if ray:
+                    ed = (5.0 - r) * 0.25
+                    if ed > 0:
+                        y = ray[it] + (ray[i2] - ray[it]) * ft
+                        g = (0.55 * g + 1.25 * y / r) * ed
+                    else:
+                        g = 0.0
+                    alb[i] += f * g
+                    rough[i] += f * g * 0.9
+                elif r < 2.6:
+                    g *= (2.6 - r) * 0.625
+                    alb[i] += 0.52 * f * g
+                    rough[i] += 0.8 * f * g
+
+
+# ------------------------------------------------------------------ regolith noise
+def _gtab(seed, n=256):
+    rng = random.Random(seed)
+    out = []
+    for _ in range(n * 4):
+        a = rng.uniform(0, 2 * math.pi)
+        out.append((math.cos(a), math.sin(a)))
+    return out
+
+
+_GT = _gtab(99)
+_PT = list(range(256)); random.Random(4).shuffle(_PT); _PT = _PT * 3
+
+
+def noise_row(xs, z, lam, seed):
+    """2-D gradient noise (about -1..1) along a row, on a lattice of pitch lam rotated by the seed."""
+    a = seed * 2.399963 + 0.4
+    f = 1.0 / lam
+    ca, sa = math.cos(a) * f, math.sin(a) * f
+    ox, oy = -z * sa + seed * 37.17, z * ca + seed * 11.93
+    PT, GT = _PT, _GT
+    lx = ly = None
+    out = []
+    for x in xs:
+        u, v = x * ca + ox, x * sa + oy
+        iu, iv = int(u // 1), int(v // 1)
+        if iu != lx or iv != ly:
+            lx, ly = iu, iv
+            X, Y = iu & 255, iv & 255
+            A, B = PT[X] + Y, PT[X + 1] + Y
+            g00x, g00y = GT[PT[A & 511]]; g01x, g01y = GT[PT[(A + 1) & 511]]
+            g10x, g10y = GT[PT[B & 511]]; g11x, g11y = GT[PT[(B + 1) & 511]]
+        u -= iu; v -= iv
+        su = u * u * (3 - 2 * u); sv = v * v * (3 - 2 * v)
+        a0 = g00x * u + g00y * v; a1 = g01x * u + g01y * (v - 1)
+        b0 = g10x * (u - 1) + g10y * v; b1 = g11x * (u - 1) + g11y * (v - 1)
+        a0 += sv * (a1 - a0); b0 += sv * (b1 - b0)
+        out.append(1.5 * (a0 + su * (b0 - a0)))
+    return out
+
+
+def clod_row(out, xs, z, cell, share, gain, rough, seed):
+    """Add loose clods and grains: at most one low dome per cell of a rotated grid, of random size."""
+    a = seed * 2.399963 + 1.1
+    f = 1.0 / cell
+    ca, sa = math.cos(a) * f, math.sin(a) * f
+    ox, oy = -z * sa + seed * 53.31, z * ca + seed * 17.77
+    PT = _PT
+    lx = ly = None
+    on = False
+    for i, x in enumerate(xs):
+        u, v = x * ca + ox, x * sa + oy
+        iu, iv = int(u // 1), int(v // 1)
+        if iu != lx or iv != ly:
+            lx, ly = iu, iv
+            k = PT[(PT[iu & 255] + iv) & 511]
+            q = PT[k + 1] / 255.0
+            on = q < share * (0.35 + 1.3 * PT[(PT[(iu >> 3) & 255] + (iv >> 3)) & 511] / 255.0 + 1.1 * min(rough[i], 1.2))
+            if on:
+                r = 0.13 + 0.32 * (PT[k + 7] / 255.0) ** 2.2
+                m = 1 - 2 * r
+                pu, pv = r + m * PT[k + 19] / 255.0, r + m * PT[k + 41] / 255.0
+                ir2, hh = 1.0 / (r * r), gain * r * cell
+                e = 0.55 + 0.9 * PT[k + 53] / 255.0     # longer than wide, skewed, uneven outline
+                sk, ph, bump = PT[k + 67] / 128.0 - 1.0, PT[k + 71] * 0.0246, 0.35
+        if on:
+            du, dv = u - iu - pu, v - iv - pv
+            q = 1.0 - (du * du * e + dv * dv / e + sk * du * dv) * ir2 * (1.0 + bump * math.sin(ph + 9.0 * du / r) * math.cos(7.0 * dv / r))
+            if q > 0:                                 # soft-edged, so no ring is drawn round it
+                out[i] += hh * q * q * (3.0 - 2.0 * q)
+
+
+# (wavelength m, amplitude m)
+OCTAVES = [(2.3, 0.050), (1.05, 0.026), (0.47, 0.0125), (0.21, 0.0070), (0.105, 0.0042), (0.052, 0.0026),
+           (0.026, 0.0015), (0.0135, 0.0008)]
+# (cell m, share of cells filled, dome height / radius)
+CLODS = [(0.115, 0.07, 0.85), (0.058, 0.15, 0.9), (0.030, 0.26, 0.9)]
+MESH_LAM = 0.45         # octaves at least this long are real geometry
+
+
+def relief_row(z, xs, craters, pitch, lam_min=0.0, far_gain=True):
+    """Full relief on one row. pitch = local sample spacing (m): finer detail is left out.
+    Returns (height, albedo gain, drop below the layer crest, the small-scale part of the height)."""
+    n = len(xs)
+    hL, hS, alb, rough = [0.0] * n, [0.0] * n, [0.0] * n, [0.0] * n
+    _bake_tex(z, xs, craters, hL, hS, alb, rough)
+    near = -0.2 < z < 5.2
+    mask = [zone_mask(x, z) for x in xs] if near else None
+    dist = max(4.0, EYE[2] - z)
+    for k, (lam, amp) in enumerate(OCTAVES):
+        if lam < lam_min or lam < 2.4 * pitch or (lam < 0.08 and z > 9.5):
+            continue
+        fade = smoothstep(2.4 * pitch, 4.0 * pitch, lam)
+        nz = noise_row(xs, z, lam, k + 1)
+        am = amp * fade
+        if lam >= MESH_LAM:
+            if mask:
+                hL = [h + am * v for h, v in zip(hL, nz)]
+            else:
+                hS = [h + am * v for h, v in zip(hS, nz)]
+        else:
+            hS = [h + am * v * (0.75 + 1.3 * (r if r < 1.4 else 1.4)) for h, v, r in zip(hS, nz, rough)]
+    if lam_min == 0.0 and -7.0 < z < 9.5:
+        for k, (cell, share, gain) in enumerate(CLODS):
+            if cell * 0.22 > 0.8 * pitch:
+                clod_row(hS, xs, z, cell, share, gain, rough, k + 3)
+    if far_gain and z < -7.0:       # larger swells on the far hills, in proportion to distance
+        g = 0.0105 * dist * (1.0 if z > -20 else 0.70 if z > -42 else 0.42)
+        for j, lam in enumerate((0.22 * dist, 0.10 * dist, 0.045 * dist)):
+            nz = noise_row(xs, z, lam, 20 + j)
+            am = g * (1.0, 0.42, 0.18)[j]
+            hS = [h + am * v for h, v in zip(hS, nz)]
+    mc = [macro(x, z) for x in xs]
+    if mask:
+        h = [m[0] + a * w + b for m, a, w, b in zip(mc, hL, mask, hS)]
+    else:
+        h = [m[0] + a + b for m, a, b in zip(mc, hL, hS)]
+    return h, alb, [m[1] for m in mc], hS
+
+
+# ------------------------------------------------------------------ mesh
+def _mesh_row(args):
+    z, xs, pitch = args
+    cr = [c for c in _MC if c.R > 1.5 * pitch and c.R > PIT_MAX and abs(c.z - z) < c.ext * c.R]
+    h, _, dr, _ = relief_row(z, xs, cr, pitch, lam_min=MESH_LAM)
+    return h, dr
+
+
+_MC = None
 
 
 class Terrain:
-    def __init__(self):
-        self.rows = make_rows()                       # descending z
-        self.nr, self.nc = len(self.rows), len(COLS)
-        self.P = [[None] * self.nc for _ in range(self.nr)]
-        self.drop = [[0.0] * self.nc for _ in range(self.nr)]
-        for j, z in enumerate(self.rows):
-            w = W(z)
-            for i, s in enumerate(COLS):
-                x = s * w
-                h, dr = height(x, z)
-                self.P[j][i] = (x, h, z)
-                self.drop[j][i] = dr
-        # per-quad diagonal: pick the split that best matches the true surface
-        self.diag = [[0] * (self.nc - 1) for _ in range(self.nr - 1)]
-        for j in range(self.nr - 1):
-            for i in range(self.nc - 1):
-                a, b, c, d = self.P[j][i], self.P[j][i + 1], self.P[j + 1][i], self.P[j + 1][i + 1]
-                cx = (a[0] + b[0] + c[0] + d[0]) / 4; cz = (a[2] + b[2] + c[2] + d[2]) / 4
-                hc = H(cx, cz)
-                e0 = abs((a[1] + d[1]) / 2 - hc)  # diagonal a-d
-                e1 = abs((b[1] + c[1]) / 2 - hc)  # diagonal b-c
-                self.diag[j][i] = 0 if e0 <= e1 else 1
+    """The fan-grid mesh: P[row][col], rows from z = +22 to -75."""
 
-    def spacing(self, j, i):
-        z = self.rows[j]
-        dz = abs(self.rows[min(j + 1, self.nr - 1)] - self.rows[max(j - 1, 0)]) / 2
-        dx = abs(COLS[min(i + 1, self.nc - 1)] - COLS[max(i - 1, 0)]) / 2 * W(z)
-        return dx, dz
+    def __init__(self, craters, pool):
+        self.rows = [MESH_V.z(1.0 - j / NROW) for j in range(NROW + 1)]
+        self.rows[0], self.rows[-1] = Z_NEAR, Z_FAR
+        self.cols = [s_of_q(-1 + 2 * i / NCOL) for i in range(NCOL + 1)]
+        self.nr, self.nc = NROW + 1, NCOL + 1
+        jobs = [(z, [s * W(z) for s in self.cols], self._pitch(j)) for j, z in enumerate(self.rows)]
+        mids = []
+        cm = [(a + b) / 2 for a, b in zip(self.cols, self.cols[1:])]
+        for j in range(NROW):
+            z = (self.rows[j] + self.rows[j + 1]) / 2
+            mids.append((z, [s * W(z) for s in cm], self._pitch(j)))
+        res = pool.map(_mesh_row, jobs + mids, chunksize=6)
+        self.P = [[(x, h, jobs[j][0]) for x, h in zip(jobs[j][1], res[j][0])] for j in range(self.nr)]
+        self.diag = []
+        for j in range(NROW):       # split each quad along the diagonal that fits the surface best
+            hc = res[self.nr + j][0]
+            a, b = self.P[j], self.P[j + 1]
+            self.diag.append([0 if abs((a[i][1] + b[i + 1][1]) / 2 - hc[i]) <= abs((a[i + 1][1] + b[i][1]) / 2 - hc[i])
+                              else 1 for i in range(NCOL)])
+        self._normals()
+
+    def _pitch(self, j):
+        a, b = max(0, j - 1), min(NROW, j + 1)
+        return max((self.rows[a] - self.rows[b]) / (b - a), 2 * S_LIN / NCOL * W(self.rows[j]))
+
+    def _normals(self):
+        self.N = []
+        for j in range(self.nr):
+            j0, j1 = max(0, j - 1), min(self.nr - 1, j + 1)
+            row = []
+            for i in range(self.nc):
+                i0, i1 = max(0, i - 1), min(self.nc - 1, i + 1)
+                a, b = self.P[j][i0], self.P[j][i1]
+                hx = (b[1] - a[1]) / (b[0] - a[0])
+                c, d = self.P[j0][i], self.P[j1][i]
+                hz = ((d[1] - c[1]) - hx * (d[0] - c[0])) / (d[2] - c[2])
+                row.append(norm((-hx, 1.0, -hz)))
+            self.N.append(row)
 
     def tris(self, j, i):
-        """Two triangles (CCW seen from +Y) of quad (j, i) as index pairs (row, col)."""
+        """Two triangles (CCW seen from +Y) of quad (j, i) as (row, col) pairs."""
         a, b, c, d = (j, i), (j, i + 1), (j + 1, i), (j + 1, i + 1)
-        # rows go toward -z, columns toward +x: (a, b, c) is CCW seen from +Y
-        if self.diag[j][i] == 0:
-            return [(a, b, d), (a, d, c)]
-        return [(a, b, c), (b, d, c)]
+        return [(a, b, d), (a, d, c)] if self.diag[j][i] == 0 else [(a, b, c), (b, d, c)]
 
     def mesh_height(self, x, z):
-        """Height of the triangulated surface (what a raycast on the GLB returns)."""
-        rows = self.rows
-        # rows are descending; find j with rows[j] >= z >= rows[j+1]
-        neg = [-r for r in rows]
-        j = bisect.bisect_right(neg, -z) - 1
-        j = max(0, min(self.nr - 2, j))
-        t = (z - rows[j]) / (rows[j + 1] - rows[j])
-        wz = W(rows[j]) + (W(rows[j + 1]) - W(rows[j])) * t
-        s = x / wz
-        i = max(0, min(self.nc - 2, bisect.bisect_right(COLS, s) - 1))
-        for tri in self.tris(j, i):
-            A, B, C = (self.P[r][c] for r, c in tri)
-            l = _bary(x, z, A, B, C)
-            if l and min(l) >= -1e-6:
-                return l[0] * A[1] + l[1] * B[1] + l[2] * C[1]
-        A, B, C = (self.P[r][c] for r, c in self.tris(j, i)[0])
-        l = _bary(x, z, A, B, C)
-        return l[0] * A[1] + l[1] * B[1] + l[2] * C[1]
+        """Height of the triangulated surface (what a ray cast on the GLB returns)."""
+        j = max(0, min(NROW - 1, bisect.bisect_right([-r for r in self.rows], -z) - 1))
+        t = (z - self.rows[j]) / (self.rows[j + 1] - self.rows[j])
+        wz = W(self.rows[j]) + (W(self.rows[j + 1]) - W(self.rows[j])) * t
+        i = max(0, min(NCOL - 1, bisect.bisect_right(self.cols, x / wz) - 1))
+        for jj, ii in ((j, i), (j, i - 1), (j, i + 1)):
+            if 0 <= ii < NCOL:
+                for tri in self.tris(jj, ii):
+                    A, B, C = (self.P[r][c] for r, c in tri)
+                    l = _bary(x, z, A, B, C)
+                    if l and min(l) >= -1e-6:
+                        return l[0] * A[1] + l[1] * B[1] + l[2] * C[1]
+        return self.P[j][i][1]
 
-    def build_surfaces(self):
-        """{name: (pos, nrm, tan, uv, col, idx)} for the three terrain meshes."""
+    def surfaces(self):
+        """{name: (pos, nrm, tan, uv, idx)} for the three terrain nodes."""
         out = {}
-        frames = {}
-        flat = [self.P[j][i] for j in range(self.nr) for i in range(self.nc)]
-        vis = bake_sky_visibility(flat)
-        self.vis = {(j, i): vis[j * self.nc + i] for j in range(self.nr) for i in range(self.nc)}
-        for j in range(self.nr):
-            for i in range(self.nc):
-                x, h, z = self.P[j][i]
-                dx, dz = self.spacing(j, i)
-                ex, ez = max(0.03, dx * 0.5), max(0.03, dz * 0.5)
-                hx = (H(x + ex, z) - H(x - ex, z)) / (2 * ex)
-                hz = (H(x, z + ez) - H(x, z - ez)) / (2 * ez)
-                N, T, UV = frame_from_slopes(x, z, hx, hz)
-                o = occlusion_tint(self.vis[(j, i)])
-                frames[(j, i)] = (N, T, UV, tuple(c * o for c in sand_color(x, z, h, self.drop[j][i])))
+        near = lambda z: min(range(self.nr), key=lambda j: abs(self.rows[j] - z))
+        u = [i / NCOL for i in range(self.nc)]
         for name, (z0, z1) in SPLITS.items():
-            j0 = self.rows.index(z0); j1 = self.rows.index(z1)
-            pos, nrm, tan, uv, col, idx = [], [], [], [], [], []
-            vid = {}
+            j0, j1 = near(z0), near(z1)
+            pos, nrm, tan, uv, idx = [], [], [], [], []
             for j in range(j0, j1 + 1):
+                v = TEX_V.v(self.rows[j])
                 for i in range(self.nc):
-                    vid[(j, i)] = len(pos)
-                    N, T, UV, C = frames[(j, i)]
-                    pos.append(self.P[j][i]); nrm.append(N); tan.append(T); uv.append(UV); col.append(C)
+                    N = self.N[j][i]
+                    l = math.hypot(N[0], N[1])
+                    pos.append(self.P[j][i]); nrm.append(N)
+                    tan.append((N[1] / l, -N[0] / l, 0.0, 1.0)); uv.append((u[i], v))
             for j in range(j0, j1):
-                for i in range(self.nc - 1):
+                for i in range(NCOL):
                     for tri in self.tris(j, i):
-                        idx += [vid[v] for v in tri]
-            out[name] = (pos, nrm, tan, uv, col, idx)
+                        idx += [(r - j0) * self.nc + c for r, c in tri]
+            out[name] = (pos, nrm, tan, uv, idx)
         return out
 
 
@@ -430,231 +628,170 @@ def _bary(x, z, A, B, C):
     return (l0, l1, 1.0 - l0 - l1)
 
 
-# ------------------------------------------------------------------ details
-def _icosphere(sub_n):
-    t = (1 + 5 ** 0.5) / 2
-    V = [norm(v) for v in [(-1, t, 0), (1, t, 0), (-1, -t, 0), (1, -t, 0), (0, -1, t), (0, 1, t), (0, -1, -t),
-                           (0, 1, -t), (t, 0, -1), (t, 0, 1), (-t, 0, -1), (-t, 0, 1)]]
-    F = [(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6),
-         (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10),
-         (8, 6, 7), (9, 8, 1)]
-    for _ in range(sub_n):
-        cache = {}
-        def mid(a, b):
-            k = (min(a, b), max(a, b))
-            if k not in cache:
-                cache[k] = len(V)
-                V.append(norm(tuple((V[a][c] + V[b][c]) / 2 for c in range(3))))
-            return cache[k]
-        nf = []
-        for a, b, c in F:
-            ab, bc, ca = mid(a, b), mid(b, c), mid(c, a)
-            nf += [(a, ab, ca), (b, bc, ab), (c, ca, bc), (ab, bc, ca)]
-        F = nf
-    return V, F
+# ------------------------------------------------------------------ rocks
+def _polytope(planes):
+    """Faces of the convex body {p : n.p <= d}; returns [(plane index, [points])], CCW from outside."""
+    B = 2.0
+    faces = []
+    for ax in range(3):
+        for sg in (-1, 1):
+            u, v = (ax + 1) % 3, (ax + 2) % 3
+            f = []
+            for a, b in ((-B, -B), (B, -B), (B, B), (-B, B)):
+                p = [0.0, 0.0, 0.0]; p[ax] = sg * B; p[u] = a; p[v] = b
+                f.append(tuple(p))
+            faces.append((-1, f if sg > 0 else f[::-1]))
+    for k, (n, d) in enumerate(planes):
+        new, cut = [], []
+        for id_, f in faces:
+            out = []
+            for i, p in enumerate(f):
+                q = f[(i + 1) % len(f)]
+                dp, dq = dot(n, p) - d, dot(n, q) - d
+                if dp <= 0:
+                    out.append(p)
+                if (dp < 0 < dq) or (dq < 0 < dp):
+                    t = dp / (dp - dq)
+                    c = tuple(p[m] + (q[m] - p[m]) * t for m in range(3))
+                    out.append(c); cut.append(c)
+            if len(out) >= 3:
+                new.append((id_, out))
+        if len(cut) >= 3:
+            c0 = tuple(sum(p[m] for p in cut) / len(cut) for m in range(3))
+            e1 = norm(sub(cut[0], c0)); e2 = cross(n, e1)
+            cut.sort(key=lambda p: math.atan2(dot(sub(p, c0), e2), dot(sub(p, c0), e1)))
+            uniq = [p for i, p in enumerate(cut) if math.dist(p, cut[i - 1]) > 0.02]
+            if len(uniq) >= 3:
+                new.append((k, uniq))
+        faces = new
+    return faces
 
 
-def _smooth_normals(pos, idx):
-    acc = [[0.0, 0.0, 0.0] for _ in pos]
-    for t in range(0, len(idx), 3):
-        a, b, c = idx[t], idx[t + 1], idx[t + 2]
-        n = cross(sub(pos[b], pos[a]), sub(pos[c], pos[a]))
-        for v in (a, b, c):
-            for k in range(3):
-                acc[v][k] += n[k]
-    return [norm(tuple(n)) for n in acc]
+HERO_ROCKS = [  # x, z, size (longest radius m) -- composed around the hero craters, clear of the props
+    (1.02, 2.62, 0.115), (3.02, 2.78, 0.15), (2.86, 3.86, 0.085), (1.28, 4.05, 0.07), (2.35, 2.42, 0.06),
+    (-3.62, 1.72, 0.17), (-3.45, 0.42, 0.10), (-5.35, 0.12, 0.13), (-5.62, 1.75, 0.09), (-3.52, 4.30, 0.08),
+    (2.55, -0.05, 0.16), (5.62, 0.22, 0.19), (5.30, -0.30, 0.10), (2.52, -1.75, 0.13), (-0.95, -1.75, 0.15),
+    (-1.10, 0.05, 0.10), (6.55, 2.70, 0.19), (5.35, 2.72, 0.09), (-6.35, 2.05, 0.20), (0.62, 0.62, 0.075),
+    (-3.3, -2.4, 0.24), (4.9, -2.55, 0.22), (1.3, -2.55, 0.17), (-7.8, 0.9, 0.26), (8.3, 0.6, 0.28),
+]
 
 
-def _planar_tangents(nrm):
-    out = []
-    for N in nrm:
-        ref = (1.0, 0.0, 0.0) if abs(N[0]) < 0.9 else (0.0, 0.0, 1.0)
-        T = norm(sub(ref, tuple(N[k] * dot(N, ref) for k in range(3))))
-        out.append((T[0], T[1], T[2], 1.0))
+def place_rocks(craters, seed=77):
+    """[(x, z, size, seed)]: hero boulders, blocks thrown around fresh craters, loose scatter."""
+    rng = random.Random(seed)
+    out = [(x, z, s, 100 + i) for i, (x, z, s) in enumerate(HERO_ROCKS)]
+
+    def try_add(x, z, s):
+        if abs(x) > 1.0 * W(z) or zone_dist(x, z) < 0.10 + 1.5 * s:
+            return
+        if -3.4 < x < 0.5 and 4.0 < z < 9 and s > 0.05:       # nothing tall in front of the bench
+            return
+        if any(math.hypot(x - a, z - b) < 0.9 * (s + c) for a, b, c, _ in out):
+            return
+        out.append((x, z, s, 1000 + len(out)))
+
+    for c in craters:
+        if c.fresh > 0.40 and c.R > 0.40 and c.z > -13 and abs(c.x) < 0.62 * W(c.z):
+            scale = c.R * (0.9 if c.z > -7 else 1.0)
+            for _ in range(int(4 + 9 * c.fresh)):
+                t, r = rng.uniform(0, 6.283), c.R * (0.92 + 1.5 * rng.random() ** 1.8)
+                try_add(c.x + r * math.cos(t), c.z + r * math.sin(t), scale * 0.030 / (rng.random() ** 0.55 + 0.16))
+    for _ in range(64):
+        z = 6.5 - 11.5 * rng.random() ** 0.9
+        try_add(rng.uniform(-0.85, 0.85) * W(z), z, min(0.12, 0.017 / (rng.random() ** 0.6 + 0.07)))
+    for _ in range(9):
+        z = rng.uniform(-17, -9)
+        try_add(rng.uniform(-0.8, 0.8) * W(z), z, 0.10 / (rng.random() ** 0.6 + 0.22))
     return out
 
 
-STONES = [  # x, z, size (longest radius, m), seed -- kept clear of all four prop spots
-    (-6.4, 2.7, 0.11, 1), (-6.05, 3.05, 0.055, 2), (-8.3, 0.3, 0.14, 3), (-3.0, 4.35, 0.075, 4),
-    (2.95, 3.35, 0.12, 5), (3.3, 3.7, 0.06, 6), (6.7, 1.9, 0.085, 7), (7.5, -0.7, 0.15, 8),
-    (-0.9, -1.15, 0.065, 9), (5.6, 6.1, 0.11, 10), (-4.2, 6.7, 0.095, 11), (0.7, 5.2, 0.05, 12),
-]
+class Rock:
+    """An angular block: a convex body cut by random planes, squashed, tilted and part buried."""
 
+    def __init__(self, x, z, size, seed, ground_y):
+        for chip in (1.0, 0.5, 0.0):                      # chip less if a thin facet would fold over
+            self._build(x, z, size, seed, ground_y, chip)
+            bad = self._folded()
+            if not bad:
+                return
+        self.idx = [i for t in range(0, len(self.idx), 3) if t not in bad for i in self.idx[t:t + 3]]
 
-def stones(T):
-    pos, nrm, col, idx, vt = [], [], [], [], []
-    V0, F0 = _icosphere(2)
-    for (sx, sz, size, seed) in STONES:
+    def _folded(self):
+        """Triangles (index offsets) that face against, or almost edge-on to, their vertex normals."""
+        P, N, I = self.pos, self.nrm, self.idx
+        bad = set()
+        for t in range(0, len(I), 3):
+            a, b, c = I[t:t + 3]
+            n = [N[a][m] + N[b][m] + N[c][m] for m in range(3)]
+            f = cross(sub(P[b], P[a]), sub(P[c], P[a]))
+            if dot(f, n) <= 0.15 * math.sqrt(dot(f, f)) or math.sqrt(dot(f, f)) < 1e-5 * self.size ** 2:
+                bad.add(t)
+        return bad
+
+    def _build(self, x, z, size, seed, ground_y, chip):
         rng = random.Random(seed * 7919)
-        ax, ay, az = size, size * rng.uniform(0.45, 0.65), size * rng.uniform(0.62, 0.85)
-        yaw = rng.uniform(0, math.pi * 2)
-        cy, syw = math.cos(yaw), math.sin(yaw)
-        base = len(pos)
-        gy = T.mesh_height(sx, sz)
-        tint = rng.uniform(0.85, 1.15)
-        tilt = 0.12 * rng.uniform(-1, 1)
-        loc = []
-        for v in V0:
-            n = (1.0 + 0.24 * perlin(v[0] * 1.6 + seed, v[1] * 1.6, v[2] * 1.6)
-                 + 0.07 * perlin(v[0] * 4.5 + seed, v[1] * 4.5, v[2] * 4.5) + 0.02 * perlin(v[0] * 12, v[1] * 12 + seed, v[2] * 12))
-            p = (v[0] * ax * n, v[1] * ay * n, v[2] * az * n)
-            # weathered, flattened top facet and a slight tilt
-            if p[1] > 0.72 * ay:
-                p = (p[0], 0.72 * ay + (p[1] - 0.72 * ay) * 0.45, p[2])
-            p = (p[0], p[1] + tilt * p[0], p[2])
-            if p[1] < -0.15 * ay:  # flat-ish underside
-                p = (p[0], -0.15 * ay + (p[1] + 0.15 * ay) * 0.3, p[2])
-            loc.append(p)
-        for p in loc:
-            x = p[0] * cy - p[2] * syw
-            z = p[0] * syw + p[2] * cy
-            pos.append((sx + x, gy - ay * 0.22 + p[1], sz + z))
-            vt.append(tint)
-        idx += [base + i for f in F0 for i in f]
-    nrm = _smooth_normals(pos, idx)
-    for k, (p, N) in enumerate(zip(pos, nrm)):
-        stone = (0.085, 0.080, 0.075)
-        g = 1.0 + 0.22 * perlin(p[0] * 30, p[1] * 30, p[2] * 30) + 0.1 * perlin(p[0] * 90, p[1] * 90, p[2] * 90)
-        dust = smoothstep(0.7, 0.98, N[1]) * 0.18
-        c = tuple(clamp((stone[m] * g * vt[k]) * (1 - dust) + SAND[m] * 0.8 * dust) for m in range(3))
-        col.append(c)
-    return pos, nrm, _planar_tangents(nrm), col, idx
+        self.x, self.z, self.size = x, z, size
+        px = size * 1286 / max(3.0, EYE[2] - z)           # screen size decides the facet count
+        ax, ay, az = size, size * rng.uniform(0.72, 0.98), size * rng.uniform(0.70, 0.95)
+        planes = [(norm((rng.uniform(-.35, .35), 1.0, rng.uniform(-.35, .35))), rng.uniform(0.55, 0.85))]
+        want = 20 if px > 14 else (13 if px > 6 else 8)
+        while len(planes) < want:
+            n = norm((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1)))
+            if all(dot(n, m) < 0.88 for m, _ in planes):
+                planes.append((n, rng.uniform(0.66, 0.98)))
+            elif rng.random() < 0.05:
+                want -= 1
+        yaw, tilt = rng.uniform(0, 6.283), rng.uniform(-0.3, 0.3)
+        cy, sy, ct, st = math.cos(yaw), math.sin(yaw), math.cos(tilt), math.sin(tilt)
+        lift = ground_y + ay * rng.uniform(-0.22, 0.08)
 
-
-TUFTS = [  # x, z, blades, height (m), seed
-    (-7.6, 1.4, 24, 0.46, 1), (-8.9, -0.4, 28, 0.58, 2), (7.9, 2.2, 22, 0.44, 3), (9.2, 0.1, 26, 0.54, 4),
-    (-6.7, -2.65, 20, 0.40, 5), (6.95, -2.45, 18, 0.36, 6), (-10.6, -1.5, 26, 0.55, 7),
-    (-3.45, 6.35, 16, 0.30, 8), (3.85, 6.05, 18, 0.34, 9), (2.95, 6.6, 10, 0.24, 10),
-]
-
-
-def grass(T):
-    pos, nrm, col, idx = [], [], [], []
-    for (tx, tz, nb, ht, seed) in TUFTS:
-        rng = random.Random(seed * 104729)
-        for b in range(nb):
-            phi = rng.uniform(0, 2 * math.pi)
-            r = 0.07 * math.sqrt(rng.random())
-            bx, bz = tx + r * math.cos(phi), tz + r * math.sin(phi)
-            by = T.mesh_height(bx, bz) - 0.02
-            lean = rng.uniform(0.15, 0.6) * (0.6 + r / 0.07 * 0.4)
-            # lean outward, with a shared downwind push toward +x
-            dx, dz = math.cos(phi) * math.sin(lean) + 0.12, math.sin(phi) * math.sin(lean)
-            L = ht * rng.uniform(0.55, 1.0)
-            droop = rng.uniform(0.05, 0.35)
-            wid = rng.uniform(0.005, 0.008)
-            side = norm((-dz, 0.0, dx)) if abs(dx) + abs(dz) > 1e-3 else (1.0, 0.0, 0.0)
-            twist = rng.uniform(-0.6, 0.6)
-            dry = rng.random()
-            segs = 4
-            pts = []
-            for k in range(segs + 1):
-                t = k / segs
-                hor = L * t
-                pts.append((bx + dx * hor * (1 + droop * t), by + L * t * math.cos(lean) * (1 - droop * t * t), bz + dz * hor * (1 + droop * t)))
-            base = len(pos)
-            for k, p in enumerate(pts):
-                t = k / segs
-                w = wid * (1 - t) ** 0.8
-                a = twist * t
-                sv = (side[0] * math.cos(a), math.sin(a) * 0.5, side[2] * math.cos(a))
-                if k == segs:
-                    pos.append(p)
-                else:
-                    pos.append((p[0] - sv[0] * w, p[1] - sv[1] * w, p[2] - sv[2] * w))
-                    pos.append((p[0] + sv[0] * w, p[1] + sv[1] * w, p[2] + sv[2] * w))
-                stem = (0.22, 0.20, 0.16)
-                straw = (0.55, 0.50, 0.37) if dry > 0.3 else (0.42, 0.42, 0.32)
-                c = tuple(stem[m] + (straw[m] - stem[m]) * smoothstep(0.0, 0.6, t) for m in range(3))
-                col.append(c)
-                if k < segs:
-                    col.append(c)
-            for k in range(segs - 1):
-                a0, a1, b0, b1 = base + 2 * k, base + 2 * k + 1, base + 2 * k + 2, base + 2 * k + 3
-                idx += [a0, a1, b1, a0, b1, b0]
-            a0, a1, tip = base + 2 * (segs - 1), base + 2 * (segs - 1) + 1, base + 2 * segs
-            idx += [a0, a1, tip]
-    # per-vertex normals from the (consistent) winding
-    nrm = _smooth_normals(pos, idx)
-    return pos, nrm, _planar_tangents(nrm), col, idx
-
-
-FOOT_PATH = [(-2.25, 8.3), (-2.55, 6.6), (-3.2, 4.6), (-3.9, 3.0), (-4.45, 2.15)]
-
-
-def _print_depth(l, w):
-    """0..1 dish of a soft-soled shoe print (local l along heading, w across)."""
-    eh = 1.0 - ((l + 0.085) / 0.058) ** 2 - (w / 0.044) ** 2
-    ef = 1.0 - ((l - 0.050) / 0.088) ** 2 - ((w - 0.004) / 0.052) ** 2
-    e = max(eh, ef)
-    return smoothstep(0.0, 0.45, e)
-
-
-def footprints(T):
-    """Faint, wind-softened footprints leading over the lip to the bench (desktop spot).
-    Thin overlay patches 4 mm above the sand; the dent is carried by bent normals and
-    slightly darker vertex colour, so they read at hero distance without cutting the terrain."""
-    from lib.geo import catmull_rom, resample
-    path = resample(catmull_rom([(p[0], 0.0, p[1]) for p in FOOT_PATH], 0.02), 0.01)
-    # cumulative length
-    cum = [0.0]
-    for a, b in zip(path, path[1:]):
-        cum.append(cum[-1] + math.hypot(b[0] - a[0], b[2] - a[2]))
-    total = cum[-1]
-    prints = []
-    s, k, left = 0.25, 0, True
-    while s < total - 0.2:
-        while cum[k + 1] < s:
-            k += 1
-        a, b = path[k], path[k + 1]
-        t = (s - cum[k]) / max(cum[k + 1] - cum[k], 1e-9)
-        cx, cz = a[0] + (b[0] - a[0]) * t, a[2] + (b[2] - a[2]) * t
-        hx, hz = norm((b[0] - a[0], 0.0, b[2] - a[2]))[0], norm((b[0] - a[0], 0.0, b[2] - a[2]))[2]
-        off = 0.095 if left else -0.095
-        px, pz = cx + (-hz) * off, cz + hx * off
-        prints.append((px, pz, math.atan2(hx, hz), 1.0 if left else -1.0, 0.55 + 0.45 * smoothstep(0.0, 2.5, s)))
-        s += 0.37
-        left = not left
-    # last pair: standing in front of the bench, toes toward the camera
-    ex, ez = FOOT_PATH[-1]
-    prints.append((ex - 0.11, ez + 0.08, 0.15, -1.0, 1.0))
-    prints.append((ex + 0.11, ez + 0.10, -0.1, 1.0, 1.0))
-    pos, nrm, tan, uv, col, idx = [], [], [], [], [], []
-    NL, NW = 13, 7
-    for (px, pz, head, mirror, strength) in prints:
-        ch, sh = math.cos(head), math.sin(head)
-        base = len(pos)
-        for a in range(NL):
-            for b in range(NW):
-                l = -0.17 + 0.34 * a / (NL - 1)
-                w = -0.08 + 0.16 * b / (NW - 1)
-                # local -> world (heading = angle from +z toward +x)
-                x = px + sh * l + ch * w * mirror
-                z = pz + ch * l - sh * w * mirror
-                y = T.mesh_height(x, z) + 0.004
-                e = 0.004
-                g_l = (_print_depth(l + e, w) - _print_depth(l - e, w)) / (2 * e)
-                g_w = (_print_depth(l, w + e) - _print_depth(l, w - e)) / (2 * e)
-                depth = 0.010 * strength
-                # gradient of the fake height (-depth * d) in world x/z
-                gx = -depth * (g_l * sh + g_w * ch * mirror)
-                gz = -depth * (g_l * ch - g_w * sh * mirror)
-                N0, T0, UV = frame_at(x, z)
-                N = norm((N0[0] - gx * 2.2, N0[1], N0[2] - gz * 2.2))
-                Tv = norm(sub(T0[:3], tuple(N[m] * dot(N, T0[:3]) for m in range(3))))
-                d = _print_depth(l, w)
-                h0, dr = height(x, z)
-                c0 = tuple(c * occlusion_tint(_ao_one((x, h0, z))) for c in sand_color(x, z, h0, dr))
-                c = tuple(c0[m] * (1.0 - 0.13 * d * strength) for m in range(3))
-                pos.append((x, y, z)); nrm.append(N); tan.append((Tv[0], Tv[1], Tv[2], T0[3])); uv.append(UV); col.append(c)
-        for a in range(NL - 1):
-            for b in range(NW - 1):
-                v00 = base + a * NW + b; v01 = v00 + 1; v10 = v00 + NW; v11 = v10 + 1
-                idx += [v00, v01, v11, v00, v11, v10]
-    # make winding CCW from above whatever the mirror sign
-    fixed = []
-    for t in range(0, len(idx), 3):
-        a, b, c = idx[t:t + 3]
-        n = cross(sub(pos[b], pos[a]), sub(pos[c], pos[a]))
-        fixed += [a, b, c] if n[1] > 0 else [a, c, b]
-    return pos, nrm, tan, uv, col, fixed, len(prints)
+        def rot(p):
+            x_, y_ = p[0] * ct - p[1] * st, p[0] * st + p[1] * ct
+            return (x_ * cy - p[2] * sy, y_, x_ * sy + p[2] * cy)
+        self.pos, self.nrm, self.idx = [], [], []
+        for _, f in _polytope(planes):
+            P = [rot((min(1.25, max(-1.25, p[0])) * ax, min(1.25, max(-1.25, p[1])) * ay, min(1.25, max(-1.25, p[2])) * az))
+                 for p in f]
+            if max(p[1] for p in P) + lift < ground_y - 0.02 * size:
+                continue
+            nn = [0.0, 0.0, 0.0]                          # Newell normal
+            for i, p in enumerate(P):
+                q = P[(i + 1) % len(P)]
+                nn[0] += (p[1] - q[1]) * (p[2] + q[2]); nn[1] += (p[2] - q[2]) * (p[0] + q[0]); nn[2] += (p[0] - q[0]) * (p[1] + q[1])
+            if math.sqrt(dot(nn, nn)) < 1e-4 * size * size:
+                continue
+            n = norm(tuple(nn))
+            b0 = len(self.pos)
+            tris = [(0, i, i + 1) for i in range(1, len(P) - 1)
+                    if math.sqrt(dot(*(cross(sub(P[i], P[0]), sub(P[i + 1], P[0])),) * 2)) > 2e-4 * size * size]
+            if not tris:
+                continue
+            V, key = list(P), {}
+            if px > 15:                                   # chipped surface on blocks big enough to show it
+                def mid(i, k):
+                    kk = (min(i, k), max(i, k))
+                    if kk not in key:
+                        key[kk] = len(V)
+                        V.append(tuple((V[i][m] + V[k][m]) / 2 for m in range(3)))
+                    return key[kk]
+                tris = [t for i, j, k in tris for a_, b_, c_ in ((mid(i, j), mid(j, k), mid(k, i)),)
+                        for t in ((i, a_, c_), (j, b_, a_), (k, c_, b_), (a_, b_, c_))]
+                k_ = 1.0 / size
+                V = [tuple(c * (1 + chip * 0.19 * perlin(p[0] * 2.1 * k_ + seed, p[1] * 2.1 * k_, p[2] * 2.1 * k_)
+                                + chip * 0.13 * perlin(p[0] * 5 * k_, p[1] * 5 * k_ + seed, p[2] * 5 * k_)) for c in p) for p in V]
+            acc = [[0.0, 0.0, 0.0] for _ in V]
+            for t in tris:
+                c = cross(sub(V[t[1]], V[t[0]]), sub(V[t[2]], V[t[0]]))
+                for i in t:
+                    for m in range(3):
+                        acc[i][m] += c[m]
+            for p, c in zip(V, acc):                      # each facet keeps its own edge, slightly rounded
+                r, c = norm(p), norm(tuple(c))
+                self.pos.append((p[0] + x, p[1] + lift, p[2] + z))
+                self.nrm.append(norm(tuple(c[m] + 0.30 * r[m] for m in range(3))))
+            for t in tris:
+                self.idx += [b0 + i for i in t]
+        self.ground, self.ay = ground_y, ay
+        self.tone = rng.uniform(0.80, 1.20)
+        self.top = max(p[1] for p in self.pos)
+        self.rad = max(math.hypot(p[0] - x, p[2] - z) for p in self.pos)

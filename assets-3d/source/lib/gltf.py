@@ -70,6 +70,14 @@ class GLB:
         self.j['accessors'].append(a)
         return len(self.j['accessors']) - 1
 
+    def uv16_accessor(self, rows):
+        """TEXCOORD_0 in [0, 1] as normalized UNSIGNED_SHORT VEC2 (core glTF; half the size of FLOAT)."""
+        flat = [max(0, min(65535, int(round(c * 65535.0)))) for r in rows for c in r]
+        v = self.view(struct.pack('<%dH' % len(flat), *flat), ARRAY_BUFFER)
+        self.j['accessors'].append({'bufferView': v, 'componentType': USHORT, 'normalized': True,
+                                    'count': len(rows), 'type': 'VEC2'})
+        return len(self.j['accessors']) - 1
+
     def index_accessor(self, idx, nverts):
         if nverts < 65536:
             data = struct.pack('<%dH' % len(idx), *idx); ct = USHORT
@@ -78,9 +86,9 @@ class GLB:
         v = self.view(data, ELEMENT_ARRAY_BUFFER)
         return self.accessor(v, ct, len(idx), 'SCALAR', [min(idx)], [max(idx)])
 
-    def image(self, png_bytes, name):
-        v = self.view(png_bytes)
-        self.j.setdefault('images', []).append({'name': name, 'bufferView': v, 'mimeType': 'image/png'})
+    def image(self, data, name, mime='image/png'):
+        v = self.view(data)
+        self.j.setdefault('images', []).append({'name': name, 'bufferView': v, 'mimeType': mime})
         return len(self.j['images']) - 1
 
     def sampler(self, wrap=33071):
@@ -110,7 +118,7 @@ class GLB:
             if p.get('tan'):
                 attrs['TANGENT'] = self.vec_accessor(p['tan'], 'VEC4')
             if p.get('uv'):
-                attrs['TEXCOORD_0'] = self.vec_accessor(p['uv'], 'VEC2')
+                attrs['TEXCOORD_0'] = self.uv16_accessor(p['uv']) if p.get('uv16') else self.vec_accessor(p['uv'], 'VEC2')
             if p.get('col'):
                 attrs['COLOR_0'] = self.color_accessor(p['col'])
             out.append({'attributes': attrs, 'indices': self.index_accessor(p['idx'], len(p['pos'])),

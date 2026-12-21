@@ -1160,7 +1160,7 @@
         const t = e.target; if (!t || !t.closest) return false;
         if (t.closest("a, button, input, textarea, select, label, summary, [role='button'], [role='dialog'], [contenteditable='true'], [data-drag], #site-header")) return false;
         const stage = t.closest(".hero-stage") || (t.closest(".hero") && $(".hero-stage"));
-        if (stage) { const b = stage.getBoundingClientRect(); return e.clientY < b.top + b.height * 0.71; }   // above the sand
+        if (stage) { const b = stage.getBoundingClientRect(); return e.clientY < b.top + b.height * 0.71; }   // above the moon ground
         if (t.closest("p, h1, h2, h3, h4, h5, h6, li, dt, dd, blockquote, figcaption, table, address")) return false;
         for (let n = t; n && n !== document.body; n = n.parentElement) {
           if (n.classList.contains("page-hero")) continue;   // its tint is see-through
@@ -1205,7 +1205,7 @@
           live.moved = true; document.documentElement.classList.add("drawing");
         }
         live.cx = e.clientX; live.cy = e.clientY;
-        // On the home hero the sand hides the sky, so the line stops at the horizon.
+        // On the home hero the moon ground hides the sky, so the line stops at the horizon.
         const stage = $(".hero-stage"), b = stage && stage.getBoundingClientRect();
         if (b && b.bottom > 0) live.cy = Math.min(live.cy, b.top + b.height * 0.71);
         const q = live.tip = [live.cx - shiftX(live.z), live.cy - shiftY(live.z)];
@@ -1373,21 +1373,21 @@
       });
     }
 
-    /* 3c. Letter ripple on the home hero's two lines of text. Only the letter
-           under the pointer (or finger) wavers, as if seen through water: an SVG
-           turbulence filter per letter whose strength and pattern change every
-           frame, plus a sway and a bob. It keeps wavering while touched and
-           settles soon after the pointer moves on. Tune it with W; the sizes are
-           for a 100px letter and shrink with the text.
+    /* 3c. Letter shine on the home hero's two lines of text. The letter under the
+           pointer (or finger) lights up, and a glint then runs on through the
+           next letters in the direction the pointer was going, fading as it
+           goes. The glint is one band of light shared by all the letters: each
+           letter shows the part of it that falls on it (.ch::after in the CSS),
+           so it slides smoothly from one to the next. Tune it with S.
            English only, so Google Translate still gets whole sentences. */
-    function letterRipple() {
-      const h1 = $(".hero h1.is-split"); if (!h1) return;
+    function letterShine() {
+      const h1 = $(".hero h1.is-split"), copy = $(".hero-copy"); if (!h1 || !copy) return;
       const letters = (w) => {
         const text = w.textContent; w.textContent = "";
-        for (const ch of text) { const c = document.createElement("span"); c.className = "ch"; c.textContent = ch; w.appendChild(c); }
+        for (const ch of text) { const c = document.createElement("span"); c.className = "ch"; c.dataset.c = c.textContent = ch; w.appendChild(c); }
       };
       $$(".split-w > span", h1).forEach(letters);
-      const roots = [h1], eb = $(".hero .eyebrow");
+      const eb = $(".eyebrow", copy);
       if (eb) {   // the small line: screen readers get the whole sentence, the letters are for show
         const text = eb.textContent.replace(/\s+/g, " ").trim(), show = document.createElement("span"), say = document.createElement("span");
         say.className = "sr-only"; say.textContent = text; show.setAttribute("aria-hidden", "true");
@@ -1395,40 +1395,21 @@
           if (i) show.append(" ");
           const w = document.createElement("span"); w.className = "word"; w.textContent = t; letters(w); show.append(w);
         });
-        eb.textContent = ""; eb.append(say, show); roots.push(eb);
+        eb.textContent = ""; eb.append(say, show);
       }
-      // rise: s to full strength; fall: s to settle; px of water displacement, degrees of sway, px of bob
-      const W = { rise: 0.12, fall: 0.7, warp: 30, skew: 9, bob: 5 };
-      const NS = "http://www.w3.org/2000/svg";
-      const defs = document.createElementNS(NS, "svg");
-      defs.setAttribute("width", "0"); defs.setAttribute("height", "0"); defs.setAttribute("aria-hidden", "true");
-      defs.style.position = "absolute";
-      const chars = [];
-      roots.forEach((root) => $$(".ch", root).forEach((el) => {
-        const i = chars.length, f = document.createElementNS(NS, "filter");
-        f.id = "uw" + i;
-        ["x", "y"].forEach((k) => f.setAttribute(k, "-60%")); ["width", "height"].forEach((k) => f.setAttribute(k, "220%"));
-        f.setAttribute("color-interpolation-filters", "sRGB");
-        const turb = document.createElementNS(NS, "feTurbulence");
-        turb.setAttribute("type", "fractalNoise"); turb.setAttribute("baseFrequency", "0.02 0.08");
-        turb.setAttribute("numOctaves", "1"); turb.setAttribute("seed", String(i + 3)); turb.setAttribute("result", "n");
-        const disp = document.createElementNS(NS, "feDisplacementMap");
-        disp.setAttribute("in", "SourceGraphic"); disp.setAttribute("in2", "n"); disp.setAttribute("scale", "0");
-        disp.setAttribute("xChannelSelector", "R"); disp.setAttribute("yChannelSelector", "G");
-        f.append(turb, disp); defs.appendChild(f);
-        chars.push({ el, root, turb, disp, e: 0, on: false, box: null, k: 1 });
-      }));
-      document.body.appendChild(defs);
+      // speed: slowest and fastest glint (px/s); life: s until it fades out; every: s between glints
+      // while the pointer keeps moving; band: width of the light (share of the letter size);
+      // hold: s a touched letter takes to go dark again
+      const S = { speed: [560, 1300], life: 1.5, every: 0.45, band: 0.34, hold: 0.45 };
+      const chars = $$(".ch", copy).map((el) => ({ el, x: 0, y: 0, w: 0, h: 0, fs: 16, e: 0, lit: false }));
 
-      // Letter boxes relative to their line of text (summing offsets up to it).
+      // Letter boxes relative to the whole text block (summing offsets up to it).
       let measured = false;
       const measure = () => {
         chars.forEach((c) => {
           let x = 0, y = 0, el = c.el;
-          while (el && el !== c.root) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; }
-          if (el !== c.root) { const r = c.el.getBoundingClientRect(), hr = c.root.getBoundingClientRect(); x = r.left - hr.left; y = r.top - hr.top; }
-          c.box = [x, y, c.el.offsetWidth, c.el.offsetHeight];
-          c.k = Math.min(1.2, parseFloat(getComputedStyle(c.el).fontSize) / 100);
+          while (el && el !== copy) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; }
+          c.x = x; c.y = y; c.w = c.el.offsetWidth; c.h = c.el.offsetHeight; c.fs = parseFloat(getComputedStyle(c.el).fontSize);
         });
         measured = true;
       };
@@ -1437,50 +1418,75 @@
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
       setTimeout(() => { h1.classList.add("open"); again(); }, 2600 + ENTER);   // the entrance has finished
 
-      let fx = -1, fy = -1, lx = -1, ly = -1, last = 0;   // finger position; last pointer position
+      let fx = -1, fy = -1, tapped = false;   // finger position
       const finger = (e) => { if (e.pointerType !== "mouse") { fx = e.clientX; fy = e.clientY; } };
       const lift = (e) => { if (e.pointerType !== "mouse") fx = fy = -1; };
-      window.addEventListener("pointerdown", finger, { passive: true });
+      window.addEventListener("pointerdown", (e) => { finger(e); if (e.pointerType !== "mouse") tapped = true; }, { passive: true });
       window.addEventListener("pointermove", (e) => { if (fx >= 0) finger(e); }, { passive: true });
       ["pointerup", "pointercancel"].forEach((n) => window.addEventListener(n, lift));
 
+      const glints = [];
+      // Send a glint on from letter c. A nearly level stroke runs straight along its line of text.
+      function send(c, x, y, vx, vy, now) {
+        const v = Math.hypot(vx, vy); let ux = v ? vx / v : 1, uy = v ? vy / v : 0;
+        const level = Math.abs(uy) < 0.36;
+        if (level) { ux = ux < 0 ? -1 : 1; uy = 0; y = c.y + c.h / 2; }
+        glints.push({ x, y, ux, uy, level, fs: c.fs, v: Math.max(S.speed[0], Math.min(S.speed[1], v * 1.15)), t0: now });
+        if (glints.length > 6) glints.shift();
+      }
+      const at = (x, y) => chars.find((c) => x >= c.x && x < c.x + c.w && y >= c.y && y <= c.y + c.h);
+
+      let has = false, lx = 0, ly = 0, vx = 0, vy = 0, last = 0, path = 0, lastSent = 0, on = null, onX = 0, onY = 0;
       frames.push((now) => {
-        const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
-        const px = fx >= 0 ? fx : mouseX, py = fx >= 0 ? fy : mouseY;
-        const hr = h1.getBoundingClientRect();
-        if (hr.bottom <= 0 || hr.top > window.innerHeight) return;
+        const dt = Math.max(0.001, Math.min(0.05, (now - (last || now)) / 1000)); last = now;
+        const r = copy.getBoundingClientRect();
+        if (r.bottom <= 0 || r.top > window.innerHeight) return;
         if (!measured) measure();
-        const touched = new Set();
+        const px = fx >= 0 ? fx : mouseX, py = fx >= 0 ? fy : mouseY, touched = new Set();
         if (px >= 0) {
-          // A quick pointer skips pixels between frames, so check along its path.
-          const from = lx < 0 ? [px, py] : [lx, ly], n = Math.max(1, Math.min(24, Math.ceil(Math.hypot(px - from[0], py - from[1]) / 8)));
-          roots.forEach((root) => {
-            const r = root === h1 ? hr : root.getBoundingClientRect(), sc = root.offsetWidth / (r.width || 1);
-            for (let s = 1; s <= n; s++) {
-              const x = (from[0] + (px - from[0]) * s / n - r.left) * sc, y = (from[1] + (py - from[1]) * s / n - r.top) * sc;
-              if (x < 0 || y < -4 || x > root.offsetWidth || y > root.offsetHeight + 4) continue;
-              const c = chars.find((q) => q.root === root && x >= q.box[0] && x < q.box[0] + q.box[2] && y >= q.box[1] && y <= q.box[1] + q.box[3]);
-              if (c) touched.add(c);
-            }
-          });
-        }
-        lx = px; ly = py;
-        const t = now / 1000;
-        chars.forEach((c, i) => {
-          // a letter crossed in passing still gets one visible waver
-          if (touched.has(c)) c.e = Math.max(0.6, Math.min(1, c.e + dt / W.rise)); else if (c.e) c.e = Math.max(0, c.e - dt / W.fall);
-          const warp = c.e * c.e * (3 - 2 * c.e);
-          if (warp > 0.02) {
-            const q = Math.max(0.2, c.k);   // small letters: a smaller, finer waver
-            c.disp.setAttribute("scale", (warp * W.warp * q).toFixed(2));
-            c.turb.setAttribute("baseFrequency", `${((0.009 + 0.004 * Math.sin(t * 1.7 + i)) / q).toFixed(4)} ${((0.032 + 0.012 * Math.sin(t * 2.3 + i * 0.7)) / q).toFixed(4)}`);
-            c.el.style.filter = `url(#uw${i})`;
-            const sway = Math.sin(t * 6 - i * 0.9) * warp, bob = Math.sin(t * 4.2 + i * 0.9) * warp;
-            c.el.style.transform = `translateY(${(bob * W.bob * q).toFixed(2)}px) skewX(${(sway * W.skew).toFixed(2)}deg) scale(${(1 + sway * 0.05).toFixed(4)}, ${(1 - sway * 0.04).toFixed(4)})`;
-            c.on = true;
-          } else if (c.on) {
-            c.el.style.filter = ""; c.el.style.transform = ""; c.disp.setAttribute("scale", "0"); c.on = false;
+          const sc = copy.offsetWidth / (r.width || 1), x = (px - r.left) * sc, y = (py - r.top) * sc;
+          if (!has) { lx = x; ly = y; vx = vy = 0; path = 0; on = null; }
+          const dx = x - lx, dy = y - ly, far = Math.hypot(dx, dy), was = on;
+          vx = lerp(vx, dx / dt, 0.4); vy = lerp(vy, dy / dt, 0.4);
+          // A quick pointer skips letters between frames, so check along its path.
+          const n = Math.max(1, Math.min(24, Math.ceil(far / 8)));
+          on = null;
+          for (let s = 1; s <= n; s++) { const c = at(lx + dx * s / n, ly + dy * s / n); if (c) { touched.add(c); on = c; onX = lx + dx * s / n; onY = ly + dy * s / n; } else if (s === n) on = null; }
+          if (touched.size || was) path += far;
+          // Send the shine on: as the pointer comes onto the letters, now and then while it keeps
+          // going, and when it stops or leaves them.
+          const v = Math.hypot(vx, vy), from = on || was || [...touched].pop(), since = (now - lastSent) / 1000;
+          if (tapped && on) { send(on, x, y, 0, 0, now); lastSent = now; path = 0; }
+          else if (from && path > 10 && v > 25) {
+            const ending = !on || v < 90;
+            if (since > (ending ? 0.36 : S.every)) { send(from, onX, onY, vx, vy, now); lastSent = now; path = 0; }
           }
+          tapped = false; lx = x; ly = y; has = true;
+        } else { has = false; on = null; tapped = false; }
+        while (glints.length && (now - glints[0].t0) / 1000 > S.life) glints.shift();
+
+        chars.forEach((c) => {
+          c.e = touched.has(c) ? Math.min(1, Math.max(0.7, c.e + dt / 0.1)) : Math.max(0, c.e - dt / S.hold);
+          const cx = c.x + c.w / 2, cy = c.y + c.h / 2, band = Math.max(11, c.fs * S.band);
+          // The brightest light on this letter: its own touch, or a passing glint.
+          let a = c.e * c.e * (3 - 2 * c.e), ux = 1, uy = 0, pos = touched.has(c) ? lx - cx : 0;
+          for (let i = 0; i < glints.length; i++) {
+            const g = glints[i], age = (now - g.t0) / 1000; if (age > S.life) continue;
+            const ex = cx - g.x, ey = cy - g.y, along = ex * g.ux + ey * g.uy, front = age * g.v;
+            if (along < -c.w / 2) continue;                       // never backwards
+            const side = Math.abs(ex * g.uy - ey * g.ux), wide = g.level ? g.fs * 0.35 : Math.max(24, g.fs * 0.4) + along * 0.22;
+            const reach = band * 1.3 + c.w * 0.5, d = (along - front) / reach;
+            const k = 1 - age / S.life, b = Math.exp(-d * d) * Math.exp(-(side * side) / (2 * wide * wide)) * Math.min(1, k * 1.7);
+            if (b > a) { a = b; ux = g.ux; uy = g.uy; pos = front - along; }
+          }
+          if (a > 0.03) {
+            // Place the band on this letter: CSS measures a gradient from the box's edge along its angle.
+            const pad = c.fs * 0.3, W = c.w + pad * 2, H = c.h + pad * 2, mid = (Math.abs(W * ux) + Math.abs(H * uy)) / 2 + pos;
+            const p = (k) => (mid + k * band).toFixed(1) + "px", deg = (Math.atan2(ux, -uy) * 180 / Math.PI).toFixed(1);
+            c.el.style.setProperty("--shine", `linear-gradient(${deg}deg, rgba(150,186,255,0) ${p(-2.1)}, rgba(150,186,255,.6) ${p(-1)}, #fff ${p(-0.3)}, #fff ${p(0.3)}, rgba(255,216,165,.6) ${p(1)}, rgba(255,216,165,0) ${p(2.1)})`);
+            c.el.style.setProperty("--lit", a.toFixed(3));
+            if (!c.lit) { c.lit = true; c.el.classList.add("lit"); }
+          } else if (c.lit) { c.lit = false; c.el.classList.remove("lit"); c.el.style.removeProperty("--shine"); c.el.style.removeProperty("--lit"); }
         });
       });
     }
@@ -1576,7 +1582,7 @@
         camera();
         sky();
         hero();
-        letterRipple();
+        letterShine();
         marquee();
         pageHeroes();
         if (FINE) { cursor(); pointerToys(); }

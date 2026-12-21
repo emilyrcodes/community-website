@@ -5,16 +5,16 @@
    - Same renderer as assets-3d/viewer: metallic-roughness PBR with normal and
      ORM maps, vertex colours (COLOR_0), alpha MASK and BLEND, a moon shadow
      map, contact shadows under the props, the lamp's warm point light (it
-     lights the sand), bloom and ACES tone mapping. No libraries.
+     lights the moon ground), bloom and ACES tone mapping. No libraries.
    - Unseen Studio's pan: the camera eye moves toward the pointer while it
-     keeps looking at the same point, so the near dune lip, the props and the
+     keeps looking at the same point, so the near crater rims, the props and the
      far ridges slide past each other at their true depths.
-   - The bench and lamp are planted on the sand: their height is ray-cast from
+   - The bench and lamp are planted on the moon ground: their height is ray-cast from
      the ground mesh and their feet sink a couple of centimetres. Where they
      stand is worked out from the canvas shape (SCENE.props[].fx = how far
      out toward the edge of the view), so they stay in frame on any screen.
    - Until all three models are ready — or without WebGL2 / float render
-     targets, or with Save-Data on — the SVG dunes and the CSS bench and lamp
+     targets, or with Save-Data on — the SVG ground and the CSS bench and lamp
      stay as the fallback. With reduced motion the scene is drawn once.
    - Over http(s) the .glb files are fetched; opened from the folder (file://)
      the .glb.js copies are loaded instead (assets-3d/source/embed.py). */
@@ -36,9 +36,9 @@
     frame: 0.66 / 0.92,                                     // the canvas is taller than the view (css .ground-gl) so the lamp's glow is never cut off
     swing: [2.3, 0.6],                                      // eye moves ±x, ±y metres with the cursor
     minHalfWidth: 2.9,                                      // narrow screens: pull back until this much shows…
-    maxBack: 6,                                             // …but no further than this (the sand ends at z = +22)
-    hide: ["Ground_Footprints"],                            // ground nodes left out (the prints lead to a farther bench spot)
-    look: { moonI: 1.9, rimI: 0.7, env: 1.0, exposure: 1.25, bloom: 0.45, lampK: 1.7 },
+    maxBack: 6,                                             // …but no further than this (the moon ground ends at z = +22)
+    hide: [],                                               // names of ground nodes to leave out, e.g. "Ground_Stones"
+    look: { moonI: 1.9, rimI: 0.7, env: 1.0, exposure: 1.25, bloom: 0.45, lampK: 1.1 },
     fog: { color: [0.020, 0.028, 0.060], start: 22, end: 200 },
     bottomFade: 0.16, bottomColor: [9 / 255, 23 / 255, 49 / 255],  // fades into the page navy (#091731)
   };
@@ -157,11 +157,11 @@ float shadowAt(vec3 N){
     s += texture(tShadow, vec3(p.xy + vec2(i, j) * uShadowTexel * 1.25, p.z - bias));
   return s / 25.0;
 }
-// darkening on the sand right under a prop: the contact map holds the height
+// darkening on the ground right under a prop: the contact map holds the height
 // of the lowest prop geometry above each point (seen from below)
 float contactAO(){
   // away from the props every sample falls outside the map and adds nothing,
-  // so skip the 16 reads there (most of the sand) — same result, far cheaper
+  // so skip the 16 reads there (most of the moon ground) — same result, far cheaper
   vec4 c0 = uContVP * vec4(vPos, 1.0); vec2 uv0 = c0.xy / c0.w * 0.5 + 0.5;
   if (uv0.x < -uContPad || uv0.x > 1.0 + uContPad || uv0.y < -uContPad || uv0.y > 1.0 + uContPad) return 1.0;
   float occ = 0.0;
@@ -425,11 +425,11 @@ void main(){
       return { draws, plights, spots, mn, mx };
     }
 
-    // Height of the sand at (x, z): a vertical ray against the ground triangles
+    // Height of the moon ground at (x, z): a vertical ray against the ground triangles
     function groundY(ground, x, z) {
       let best = -1e9;
       for (const d of ground.draws) {
-        const c = d.prim.cpu; if (!c || !/^Ground_(Near|Mid|Far)$/.test(d.name)) continue;   // sand only, not stones or grass
+        const c = d.prim.cpu; if (!c || !/^Ground_(Near|Mid|Far)$/.test(d.name)) continue;   // terrain only, not the rocks
         const P = c.pos, I = c.idx, M = d.local;
         for (let t = 0; t < I.length; t += 3) {
           const a = M4.apply(M, [P[I[t] * 3], P[I[t] * 3 + 1], P[I[t] * 3 + 2]]);
@@ -515,7 +515,7 @@ void main(){
     function layout() {
       const asp = canvas.clientWidth / Math.max(1, canvas.clientHeight * SCENE.frame);
       const eye0 = SCENE.eye.slice(), tgt = SCENE.target;
-      // narrow screens: step back along the view line until enough sand shows
+      // narrow screens: step back along the view line until enough ground shows
       const dir = norm(V.sub(eye0, tgt)), zRef = Math.min(...SCENE.props.map((p) => p.z));
       const need = SCENE.minHalfWidth / (tanH * asp), have = eye0[2] - zRef;
       const back = Math.min(SCENE.maxBack, Math.max(0, need - have) / Math.max(0.2, dir[2]));
@@ -660,7 +660,7 @@ void main(){
   if (navigator.connection && navigator.connection.saveData) return;
 
   let scene;
-  try { scene = Scene(host); } catch (e) { return; }   // keep the SVG dunes and CSS props
+  try { scene = Scene(host); } catch (e) { return; }   // keep the SVG ground and CSS props
   let px = 0, py = 0;
   scene.load().then(() => {
     scene.render(px, py, true);

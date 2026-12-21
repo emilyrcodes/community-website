@@ -1,7 +1,7 @@
 # Bench, Lamp & Ground: real-time 3D assets
 
 These are production assets for the Sunnyvale Wellbeing Hub hero scene: a **silver park bench**, a
-**Victorian street lamp** and the **moonlit sand-dune ground** they stand on (section 9). They are the high-fidelity successors to the flat CSS stand-ins in `index.html`
+**Victorian street lamp** and the **lunar surface** they stand on (section 9). They are the high-fidelity successors to the flat CSS stand-ins in `index.html`
 (`.prop-bench`, `.prop-lamp`) and keep their design language: silver scrolled frames, pale slats, a dark
 pewter lamp with a warm peach glow, all on the site's moonlit navy.
 
@@ -11,24 +11,25 @@ Nothing outside this folder was changed by the asset work; the site integration 
 assets-3d/
   bench/bench.glb            final bench (glTF 2.0 binary, textures embedded)
   lamp/lamp.glb              final lamp  (glTF 2.0 binary, textures embedded, KHR light)
-  ground/ground.glb          dune terrain + stones, grass, footprints, prop spots (section 9)
+  ground/ground.glb          cratered lunar terrain + rocks, prop spots (section 9)
   */*.glb.js                 base64 copies for pages opened from file:// (source/embed.py)
-  textures/                  copies of every embedded texture (PNG)
+  textures/                  copies of every embedded texture (PNG; the ground's are JPEG)
   source/                    editable "source project": parametric generators + tools
     build.py                 rebuild GLBs + textures + .glb.js   (python3 source/build.py [bench|lamp|ground])
     bench.py, lamp.py        geometry + materials, PARAMETERS block at the top of each
-    ground.py                terrain layout (screen-space ridge design), colour, details
+    ground.py                lunar terrain: layout, craters, regolith, rocks, mesh
     build_bench.py, build_lamp.py, build_ground.py   bake + glTF assembly per model
     embed.py                 writes the *.glb.js file:// copies
     validate.py              glTF/GLB conformance + geometry QC     (python3 source/validate.py)
     render.py                headless Chrome renders + load test    (python3 source/render.py)
-    lib/                     geo, mesh (lathe/sweep), noise, bake (atlas + AO), png, gltf writer
+    lib/                     geo, mesh (lathe/sweep), noise, bake (atlas + AO), png, jpeg, gltf writer
   viewer/                    self-contained WebGL2 glTF test viewer (no libraries)
   renders/                   preview renders (JPEG) + viewer_report.json
 ```
 
 Everything was authored from scratch with the Python 3.9 standard library: no Blender, no downloaded
-textures, scans or HDRIs. A full rebuild takes about 45 s on 10 cores.
+textures, scans or HDRIs. The bench and lamp rebuild in under a minute on 10 cores;
+the ground takes about 40 s more.
 
 ---
 
@@ -161,7 +162,7 @@ reads as warm, softly lit glass in every viewer.
 
 ## 4. Textures
 
-All maps are embedded in the GLBs as `image/png`, with copies in `textures/`. The atlases use clamp
+All bench and lamp maps (the ground's are in section 9) are embedded in the GLBs as `image/png`, with copies in `textures/`. The atlases use clamp
 wrapping, trilinear filtering and 8–10 px dilated gutters so that mip levels don't bleed between charts.
 
 | File | Size | Colour space | Content |
@@ -279,7 +280,7 @@ post-processing, not geometry.
    - that POSITION `min`/`max` equal the data;
    - index bounds, unit normals, tangent `w = ±1`, and finite UVs;
    - that every mesh, material, texture, image, sampler, node, light and scene reference resolves;
-   - that images are PNGs with valid signature and header;
+   - that images are PNGs or JPEGs with a valid signature and header;
    - that every extension used is declared, and that the node graph has no cycles.
 
    It also does geometry QC per node:
@@ -335,202 +336,122 @@ post-processing, not geometry.
 
 ---
 
-## 9. The ground (moonlit sand dunes)
+## 9. The ground (lunar surface)
 
-`ground/ground.glb` (2.81 MB, base64 copy `ground/ground.glb.js` 3.75 MB) is the terrain for the shared hero
+`ground/ground.glb` (4.56 MB, base64 copy `ground/ground.glb.js` 6.1 MB) is the terrain for the shared hero
 scene: one canvas, one camera, ground + bench + lamp. Rebuild with `python3 source/build.py ground` (about
-35 s; it also rewrites `ground.glb.js`).
+40 s on 6 processes; `--atlas 1024` gives a quicker half-size preview). It also rewrites `ground.glb.js`.
 
-### Layout and camera contract
+It shows dark grey regolith with about 29,000 craters, from 4 m bowls down to pits of a few centimetres, plus
+283 angular rocks. It replaced the earlier sand dunes, which are in git history.
 
-It is designed for the site's hero rig: eye (0, 1.55, 11) → target (0, 1.0, −2), vertical FOV 30°, with
-cursor parallax of eye.x ±1.4 m and eye.y ±0.35 m. Units are metres, +Y is up, and the camera looks
-toward −Z.
+### Camera contract
 
-| Layer | Where | Screen height at rest (from the bottom) |
+It is built for the rig in `js/props3d.js`: eye (0, 1.55, 11) → target (0, 1.0, −2), vertical FOV 26°, the
+cursor swinging the eye by ±2.3 m in x and ±0.6 m in y (+16 % idle sway), and narrow screens stepping back up to
+6 m. If those change, update `EYE`, `TARGET`, `FOV_Y`, `SWING` and `MAX_BACK` at the top of `ground.py` and
+rebuild: ridge heights, texel density and the coverage check all follow from them.
+
+| Layer | Where | Share of the view height at rest |
 |---|---|---|
-| Foreground lip | crest z ≈ 5.8–6.8, height 0.21–0.36 m (lowest in the centre, so it never hides the props on mobile) | ≈ 8–14 % |
-| Props band | x ∈ [−7, 7], z ∈ [−1.5, 3.5], height within ±5 cm, **max slope 3.3°** (measured on the triangles); level pads (r 1.5 m, blending out by 3.2 m) around all four prop spots | ≈ 14–34 % |
-| Brow | the band rolls over at z ≈ −2.4 and falls away | ≈ 34 % |
-| Mid ridge | crest z ≈ −14 (meandering ±4.6 m) | ≈ 37 % ± 2 |
-| Far ridge | crest z ≈ −31 | ≈ 40 % ± 2.5 |
-| Horizon ridge | crest z ≈ −56; its far side falls away, so it is the silhouette against the sky | ≈ 43 % ± 2 |
+| Foreground | z 22 … 5 | under the bottom fade on desktop, visible on phones |
+| Cratered plain | z 5 … −2.6, with the two level zones | ≈ 5–34 % |
+| Brow | the plain rolls over at z ≈ −2.75, broken by crater rims | ≈ 34 % |
+| Mid, far and horizon ridges | crests at z ≈ −14, −31, −56 | skyline 41–44 % |
 
-The silhouette top, measured by ray-marching the rest camera at five screen columns (2.8:1), sits at
-41–45 % of canvas height. The ridge crest heights are designed **in screen space** (`ground.py`, `RIDGES`):
-a target fraction of canvas height is converted to a world height at that depth. This keeps the layering
-when parameters change, and the near and far ridges separate cleanly as the eye moves.
+- **Skyline.** Ridge crests are designed in screen space (`RIDGES`). The skyline is within 2 % of the screen
+  height of where the dunes had it, so the page layout is unaffected.
+- **Level zones** (`ZONES`): x −3.0…0.1, z 2.6…4.0 for the bench, and x 1.0…5.7, z 1.0…1.8 for the lamp's
+  track. The mesh there is exactly flat (0.00°, 0 mm) at y = 0. Pits up to about 9 cm radius appear there in the
+  texture only, so no foot can hang over a hole. If a prop moves outside its zone, move the zone and rebuild.
+- **Coverage.** The build casts rays along the bottom and side edges of the view for aspects 0.6 to 3.4 at all
+  nine extreme eye positions, pull-back included, and reports any gap. There are none.
+- **Extent.** The mesh is a fan: columns are rays `x = s · W(z)`, `W(z) = √((11 − z)² + 16)`, z from −75 to +22,
+  dense in the middle and coarse at the skirts.
 
-**Coverage.** The build ray-casts every frame edge (bottom edge and the lower 30 % of both side edges) for
-aspect 2.4, 2.8 and 3.2 and all nine eye offsets (±1.4 / ±0.35). Every ray hits terrain inside the mesh:
-no gaps.
+### Nodes
 
-**Mobile.** The mobile layout (portrait ~0.8) pulls the eye back along the view line to about
-(0, 1.72, 15); the mesh extends to z = +22, so the eye can go back to about z ≈ 20 before the bottom
-edge would show a gap.
-
-**Extent.** The mesh is a fan, not a rectangle:
-- z runs from −75 to +22;
-- columns follow rays `x = s · W(z)`, with `W(z) = √((11 − z)² + 16)`;
-- the angular spacing is 0.56° within ±42° (the hero frustum), with coarse skirts out to ±64°, so x reaches
-  ±26 m at the props band and ±176 m at the back.
-
-Views far outside the hero frustum show the coarse skirts and the fan edge; see the limitations below.
-
-### Node hierarchy
-
-All mesh nodes have identity transforms, so their vertices are in world coordinates. The root has no
-transform.
+All mesh nodes have identity transforms. There are 4 draw calls, 101,269 triangles and 60,308 vertices.
 
 ```
-Ground                      root; extras: camera rig, props band, spots, ripple tile, clip planes
-  Ground_Near               z 22 .. -6.5    28,552 tris  14,529 verts   lip, props band, brow
-  Ground_Mid                z -6.5 .. -24   11,288 tris   5,845 verts   mid ridge
-  Ground_Far                z -24 .. -75    16,932 tris   8,684 verts   far + horizon ridges
-  Ground_Stones             12 half-buried stones, 3,840 tris
-  Ground_Grass              10 dune-grass tufts (208 blades, real geometry), 1,456 tris
-  Ground_Footprints         19 faint prints leading over the lip to the desktop bench, 2,736 tris
-  Bench_Spot                (-4.6, -0.0509, 1.2)     empty nodes: ground height of the mesh
-  Lamp_Spot                 ( 4.8,  0.0252, 0.2)     at the props' footprint centres
-  Bench_Spot_Mobile         (-1.6,  0.0116, 2.5)
-  Lamp_Spot_Mobile          ( 1.8,  0.0366, 1.5)
+Ground                root; extras: camera rig, level zones, spots, baked moon direction
+  Ground_Near         z 22 .. -6     59,696 tris   the plain, brow and foreground
+  Ground_Mid          z -6 .. -22    14,560 tris   mid ridge
+  Ground_Far          z -22 .. -75   17,472 tris   far + horizon ridges
+  Ground_Stones       283 rocks       9,541 tris   faceted blocks, chipped where large enough to show it
+  Bench_Spot (-1.7, 0, 3.3)          Lamp_Spot (4.0, 0, 1.4)
+  Bench_Spot_Mobile (-1.3, 0, 3.3)   Lamp_Spot_Mobile (1.6, 0, 1.4)
 ```
 
-- **Total:** 64,804 triangles and 34,603 vertices (budget ≤ ~80k triangles, ≤ ~3 MB).
-- **Shared rows.** Near, Mid and Far share their boundary rows: positions, normals, colours and UVs are
-  identical, so there are no cracks. Each part can be culled on its own.
-- **Diagonals.** Each grid quad uses whichever diagonal best matches the true surface, which keeps ridges
-  crisp.
-- **Spot heights.** The spot heights are read from the *triangulated* surface, so they equal what a
-  raycast against the GLB returns.
+`Ground_Grass` and `Ground_Footprints` no longer exist. Near, Mid and Far share their boundary rows exactly, so
+there are no cracks.
 
-### Materials and vertex data
+### Materials, textures and vertex data
 
 | Material | Used by | Setup |
 |---|---|---|
-| `Ground_Sand` | Near, Mid, Far, Footprints | metallic 0, roughness 0.93, `baseColorTexture` + `normalTexture` (scale 1.0), sampler **REPEAT**, trilinear; **COLOR_0** carries the sand colour |
-| `Ground_Stone` | Stones | metallic 0, roughness 0.74; colour from COLOR_0 (dark warm grey with a sand dusting on top faces) |
-| `Ground_Grass` | Grass | metallic 0, roughness 0.68, **doubleSided**; colour from COLOR_0 (dark stem to dry straw) |
+| `Ground_Regolith` | Near, Mid, Far | metallic 0, roughness 1.0, `baseColorTexture` + `normalTexture`, sampler CLAMP. No COLOR_0 |
+| `Ground_Rock` | Stones | metallic 0, roughness 0.92, colour from COLOR_0; no texture, UV or tangent |
 
-All three materials are OPAQUE: **no MASK and no BLEND** anywhere. The grass is thin geometry.
+| File | Content |
+|---|---|
+| `ground_moon_baseColor_2048x1536.jpg` (sRGB) | regolith albedo × baked moon shadow × sky occlusion, with ejecta, patches and grain |
+| `ground_moon_normal_2048x1536.jpg` (linear, 4:4:4) | everything finer than the mesh: small craters, clods, grain (+Y = image up) |
 
-**COLOR_0:**
-- **Format:** `UNSIGNED_BYTE`, `normalized: true`, `VEC4`, linear RGB with alpha 255. Bind it as
-  `vertexAttribPointer(loc, 4, gl.UNSIGNED_BYTE, true, 0, 0)`. Per glTF it **multiplies** baseColorFactor ×
-  baseColorTexture. In Three.js, GLTFLoader turns on `vertexColors` automatically.
-- **What it encodes:** sand albedo ≈ linear (0.60, 0.50, 0.33), with:
-  - broad patches and wind streaks (±8 %);
-  - a crest highlight;
-  - a crest-to-trough gradient on every dune layer. Its band is sized as a fixed share of the sliver the hero
-    camera sees of each layer (`0.02 × distance`), so each ridge is lit at its crest and shades into its foot,
-    as the SVG layers did;
-  - a slightly darker trough behind the lip;
-  - baked horizon-based sky visibility (16 directions, 28 m, from a 0.3 m height raster).
+- **One texture for the whole terrain, nothing tiles.** The UVs are the fan grid itself: u follows the view
+  angle and v follows depth, with rows packed where the camera looks (`TEX_V`). A texel is about 5 mm wide at the
+  bench, and texel size grows with distance as the screen does.
+- **Baked shadow.** The moon shadow map covers only the props, so crater and rock shadows are baked, with a soft
+  penumbra, along the site's moon direction. They are cast from about 28° rather than the light's true 38°, which
+  makes them a little longer and lets bowls read at grazing angles. If `MOON` changes in `props3d.js`, change it in
+  `ground.py` too. Do **not** draw the terrain into a real-time shadow map, or its shadows double.
+- **Normal map frame.** The map is baked against the exact normals the rasteriser interpolates over the mesh, so
+  mesh and texture add up to one surface.
+- **JPEG.** The textures are full of grain, which PNG stores at several times the size. JPEG is core glTF 2.0;
+  `source/lib/jpeg.py` is a small baseline encoder.
+- **Compact UVs.** TEXCOORD_0 is normalized `UNSIGNED_SHORT` (core glTF).
 
-  This is the only "paint". The navy in shadows comes from your lighting. COLOR_0 also darkens direct light,
-  so treat it as albedo × cavity.
+### Main controls
 
-**Other attributes:**
-- **Terrain and footprints:** POSITION, NORMAL, TANGENT (glTF convention, w = ±1, matching the normal map),
-  TEXCOORD_0 and COLOR_0.
-- **Stones and grass:** POSITION, NORMAL and COLOR_0 only. They have no textures, UVs or tangents, so the
-  normal-map path must be skipped when TANGENT is missing (the site shader already gates it on `uHasTan`).
+- `ground.py`: `HERO` (hand-placed craters: position, radius, age 0 fresh to 1 worn, options), `CRATER_C` (density
+  of the random power-law population), `HERO_ROCKS`, `OCTAVES` and `CLODS` (regolith texture), `RIDGES`.
+- `build_ground.py`: `ALBEDO` (overall brightness), `SHADOW_FLOOR`, `SUN_ELEV`, `AO_POW`, `CAVITY`, `QUALITY` (JPEG).
 
-**Texture coordinates:**
-- `TEXCOORD_0` = world (x, z) / **3.0 m**, plus a gentle warp (≤ 1 m over tens of metres), so the ripples
-  bend with the dunes instead of running in ruler-straight rows;
-- one UV unit is one texture repeat;
-- there is no KHR_texture_transform.
+### Renderer settings
 
-### Textures
-
-Both tile seamlessly; copies are in `textures/`.
-
-| File | Size | Colour space | Content |
-|---|---|---|---|
-| `ground_sand_normal_1024.png` | 1024² RGB, 618 KB | linear | wind ripples at about 10.8 cm wavelength (21 × 18 cycles per tile), asymmetric profile (70 % gentle stoss, 30 % steep lee), crest amplitude 4.6 mm, meandering crests with amplitude breaks, a weak older cross-set, faint grain. 2.9 mm per texel. +Y = image up (OpenGL / glTF convention) |
-| `ground_sand_baseColor_512.png` | 512² RGB, 203 KB | sRGB | near-white detail (≈ 0.86–1.0): heavy minerals darken the ripple troughs, plus grain speckle. It lines up with the normal map |
-
-Use anisotropic filtering (×8) on the sand textures. The camera grazes the ground at 5–15°, and without it
-the ripples blur out about 4 m from the camera.
-
-### Recommended renderer settings (shared scene)
-
-- **Clip planes.** near 0.1, **far ≥ 120 m**. The farthest visible ground is about 90 m from the eye; the
-  old near 0.05 / far 60 cuts off the far ridges.
-- **Moon shadow map.** Fit it to the **props**, not the scene bounds. The ground spans 350 m, and fitting
-  to the scene would make the shadow texels decimetres wide. In the test viewer:
-  - the ortho box is sized from the bench + lamp bounds plus 3 m;
-  - all opaque draws, the terrain included, render into it, so the terrain receives props' shadows and
-    shadows itself;
-  - fragments outside the box are unshadowed.
-- **Contact occlusion.** The bottom-up contact pass must exclude the ground, and the receiver must measure
-  clearance relative to its own height:
-
-  ```glsl
-  float h = texture(tCont, uv).r - vPos.y;
-  ```
-
-  Fit the contact box around the props; the viewer uses 1024² over about 11 m (≈ 1 cm texels). This is
-  what makes the feet read as standing *in* the sand rather than floating.
-- **Sinking the props.**
-  - Lamp: about 2.5 cm (its plinth is flat).
-  - Bench: about **1.2 cm**. At 2.5 cm its front toe scrolls disappear into the sand and leave a dark
-    "hole" dot.
-  - Use the `*_Spot` node height, or your raycast; both agree.
-- **Lighting.** The hero look `{moonI 1.7, rimI 0.7, env 1.0, exposure 1.27, bloom 0.4, lampK 1.6}` with
-  moon dir normalize(−0.55, 0.62, 0.56) gives, at the rest camera:
-  - flat sand ≈ #ADA99F–#B5B1A7;
-  - lit ridge crests ≈ #BDB8AC–#C0BBAF;
-  - the feet of the dune layers falling toward navy grey.
-
-  Your bottom-edge and distance fades to #091731 then take the far layers further toward navy. No fog is
-  baked.
-- **Footprints.** They are overlay patches 4 mm above the sand; the dent is carried by bent normals and a
-  slightly darker COLOR_0. They lead to the **desktop** bench spot, so hide `Ground_Footprints` in the mobile
-  layout.
-- **Performance.** In the test viewer the whole hero frame (ground + bench + lamp, MSAA, shadow, contact
-  pass, bloom) takes about 9 ms at 1680×600 and about 11 ms at 800×1000 on Apple M4 / ANGLE Metal. The
-  ground adds 6 draw calls.
+- Works with the site's existing look. **`lampK` 1.1** (was 1.7, tuned for pale sand) is recommended: it keeps the
+  pool of lamplight from turning the grey regolith beige.
+- With `lampK` 1.1, open ground renders at about #5F6677 to #62636E, the lamplit patch at about #958F92, and the
+  ground inside prop shadows at about #424450.
+- Prop sinks of 1.4 cm (bench) and 2 cm (lamp) are right for this ground.
+- Keep anisotropic filtering at ×8; the camera grazes the ground at 5–15°.
+- Frame time in the site renderer (2160×1242, Apple M4, forced GPU finish) is about 9.8 ms, against 9.6 ms with
+  the old dunes: no measurable change.
 
 ### Renders (`renders/`)
 
 | File | What it shows |
 |---|---|
-| `ground_hero_rest.jpg` | the ground alone from the rest camera, 2.8:1 |
-| `ground_overview.jpg` | high oblique overview of the whole dune field |
-| `ground_detail_sand.jpg`, `ground_detail_brow.jpg`, `ground_detail_left_edge.jpg` | ripples, stones, grass, the brow and the left shoulder |
-| `hero_desktop_2.8x1.jpg` | ground + bench + lamp at the desktop spots, rest camera |
-| `hero_parallax_left_up_3.2x1.jpg`, `hero_parallax_right_down_3.2x1.jpg` | extreme parallax at 3.2:1: no gaps |
-| `hero_mobile_0.8x1.jpg` | mobile spots, camera pulled back to (0, 1.72, 15) |
-| `hero_bench_feet_in_sand.jpg`, `hero_lamp_base_in_sand.jpg` | contact close-ups |
-
-The hero composites use a light viewer-only distance haze (`viewer.set({haze})`) to suggest the site's
-far fade; the ground-only renders have none. Open `viewer/index.html?scene=hero` over HTTP; moving the
-cursor drives the same parallax as the site.
+| `hero_site_desktop_1440x900.jpg`, `hero_site_swing_1440x900.jpg`, `hero_site_mobile_375x812.jpg` | the real site page (with `lampK` 1.1) at rest, cursor at the top left, and on a phone |
+| `ground_hero_rest.jpg`, `ground_overview.jpg` | ground only: hero camera, and from above |
+| `ground_detail_fresh_crater.jpg`, `ground_detail_regolith.jpg`, `ground_detail_central_peak.jpg` | close-ups |
+| `hero_desktop_2.4x1.jpg`, `hero_parallax_*_3.4x1.jpg`, `hero_mobile_0.7x1.jpg` | test viewer: rest, extreme swing, phone |
+| `hero_bench_feet_on_regolith.jpg`, `hero_lamp_base_on_regolith.jpg` | contact close-ups |
 
 ### Validation
 
-`source/validate.py` passes on `ground.glb`. Beyond the checks in section 7, it now also checks:
-- COLOR_0 type and normalisation (and [0, 1] range for float colours);
-- alphaMode and alphaCutoff;
-- sampler wrap and filter enums.
-
-The ground has 0 degenerate and 0 flipped triangles; its only open edges are the terrain border, the grass
-blades and the footprint patch borders, all by design. The build also prints the props-band maximum slope,
-the lip heights, the silhouette heights and the coverage check described above.
+`source/validate.py` passes on all three GLBs. For the ground it also accepts JPEG images and normalized UVs. There
+are 0 degenerate and 0 flipped triangles. The open edges are the terrain border and the buried undersides of the
+rocks, both by design. The build prints zone slopes, the skyline heights and the coverage check.
 
 ### Limitations
 
-- **Hero-camera only.** It is a hero-camera set, not a walkable world. Outside the ±42° fan the columns are
-  coarse, so ridges look faceted there, and the fan edge is visible from far off-axis cameras. Both are
-  verified out of frame for the site rig (aspect ≤ 3.2, eye ±1.4 / ±0.35) and the mobile pull-back.
-- **Layer gradient is in COLOR_0.** The crest-to-trough gradient is baked into the vertex colour, so it is
-  tuned to the rest camera and to dunes seen as slivers. From above (overview) the dune feet look
-  "painted" darker than lighting alone would make them.
-- **No sand drifts at the feet.** There are no sand drifts against the bench or lamp feet, because the props
-  move between the desktop and mobile spots. Contact comes from sinking, shadows and the contact pass.
-- **Footprints don't cut the terrain.** They are faked with normals: they read from a few metres away, but
-  not as real holes in an extreme close-up, and the ripple normal map continues through them.
-- **Normal map stops working far out.** Beyond about 15 m the normal map is below pixel size and
-  mip-averages to flat; distant dunes rely on geometry and COLOR_0.
+- **Hero-camera only.** Texels are laid out for the hero view. Seen from the side or from far above, detail
+  stretches along the depth axis, and the skirts beyond ±45° are coarse.
+- **Steep crater walls** facing the camera show slight vertical softness, because a wall gets few texture rows.
+- **Baked light.** Crater shadows do not react if the moon moves, and they also dim the lamp's light a little.
+- **Small craters are texture only.** Those under roughly 10–15 cm radius (larger far away) have no geometry, so
+  they don't break outlines or shift with parallax.
+- **Hidden ridges.** With the cursor at the bottom of the screen the eye drops low enough that the brow hides most
+  of the far ridges, as it did with the dunes.
+- **Rocks are untextured.** They look right at hero size but plain in extreme close-up.

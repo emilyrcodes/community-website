@@ -145,21 +145,21 @@ VIEWS = {
     ],
     # ground / hero scenes: explicit eye + target (the site's camera rig); 'size' = canvas px
     'ground': [
-        ('ground_hero_rest', dict(eye=[0, 1.55, 11], target=[0, 1.0, -2], fov=30, size=(1680, 600))),
-        ('ground_overview', dict(eye=[-26, 20, 34], target=[0, -3, -18], fov=42, size=(1600, 1000))),
-        ('ground_detail_sand', dict(eye=[0.9, 0.85, 5.6], target=[3.2, 0.05, 2.9], fov=40, size=(1600, 1000))),
-        ('ground_detail_brow', dict(eye=[-4.2, 1.1, 1.4], target=[-7.5, -0.3, -4.0], fov=40, size=(1600, 1000))),
-        ('ground_detail_left_edge', dict(eye=[-6.0, 0.75, 3.4], target=[-8.6, 0.12, -0.1], fov=36, size=(1600, 1000))),
+        ('ground_hero_rest', dict(eye=[0, 1.55, 11], target=[0, 1.0, -2], fov=26, size=(1680, 694))),
+        ('ground_overview', dict(eye=[-7, 7.5, 13], target=[0.3, -0.6, -2.5], fov=44, size=(1600, 1000))),
+        ('ground_detail_fresh_crater', dict(eye=[0.9, 1.5, 6.6], target=[2.05, -0.1, 3.0], fov=34, size=(1600, 1000))),
+        ('ground_detail_regolith', dict(eye=[-3.4, 0.9, 4.6], target=[-4.6, 0.0, 1.2], fov=36, size=(1600, 1000))),
+        ('ground_detail_central_peak', dict(eye=[1.4, 2.4, 4.4], target=[0.6, -0.2, -1.0], fov=36, size=(1600, 1000))),
     ],
     'hero': [
-        ('hero_desktop_2.8x1', dict(eye=[0, 1.55, 11], target=[0, 1.0, -2], fov=30, size=(1680, 600), haze=0.55)),
-        ('hero_parallax_left_up_3.2x1', dict(eye=[-1.4, 1.9, 11], target=[0, 1.0, -2], fov=30, size=(1920, 600), haze=0.55)),
-        ('hero_parallax_right_down_3.2x1', dict(eye=[1.4, 1.2, 11], target=[0, 1.0, -2], fov=30, size=(1920, 600), haze=0.55)),
-        ('hero_bench_feet_in_sand', dict(spot='Bench_Spot', eye_rel=[1.45, 0.30, 1.05], target_rel=[0.62, 0.07, 0.12], fov=30, size=(1600, 1000))),
-        ('hero_lamp_base_in_sand', dict(spot='Lamp_Spot', eye_rel=[-1.3, 0.75, 1.9], target_rel=[0.0, 0.35, 0.0], fov=34, size=(1600, 1000))),
+        ('hero_desktop_2.4x1', dict(eye=[0, 1.55, 11], target=[0, 1.0, -2], fov=26, size=(1680, 694), haze=0.35)),
+        ('hero_parallax_left_up_3.4x1', dict(eye=[-2.3, 2.15, 11], target=[0, 1.0, -2], fov=26, size=(2040, 600), haze=0.35)),
+        ('hero_parallax_right_down_3.4x1', dict(eye=[2.3, 0.95, 11], target=[0, 1.0, -2], fov=26, size=(2040, 600), haze=0.35)),
+        ('hero_bench_feet_on_regolith', dict(spot='Bench_Spot', eye_rel=[1.9, 0.42, 1.5], target_rel=[0.72, 0.09, 0.1], fov=30, size=(1600, 1000))),
+        ('hero_lamp_base_on_regolith', dict(spot='Lamp_Spot', eye_rel=[-1.3, 0.75, 1.9], target_rel=[0.0, 0.35, 0.0], fov=34, size=(1600, 1000))),
     ],
     'hero_mobile': [
-        ('hero_mobile_0.8x1', dict(eye=[0, 1.72, 15], target=[0, 1.0, -2], fov=30, size=(800, 1000), haze=0.55)),
+        ('hero_mobile_0.7x1', dict(eye=[0, 1.80, 17], target=[0, 1.0, -2], fov=26, size=(700, 1000), haze=0.35)),
     ],
 }
 

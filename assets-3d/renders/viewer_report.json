@@ -5,17 +5,15 @@
    "info": [
     {
      "url": "../ground/ground.glb",
-     "tris": 64804,
-     "bytes": 2946064,
-     "draws": 6,
+     "tris": 101269,
+     "bytes": 4781080,
+     "draws": 4,
      "lights": 0,
      "nodes": [
       "Ground_Near",
       "Ground_Mid",
       "Ground_Far",
       "Ground_Stones",
-      "Ground_Grass",
-      "Ground_Footprints",
       "Bench_Spot",
       "Lamp_Spot",
       "Bench_Spot_Mobile",
@@ -24,7 +22,7 @@
      ]
     }
    ],
-   "frame_ms": 8.55,
+   "frame_ms": 7.81,
    "gl_errors": []
   },
   "hero": {
@@ -32,17 +30,15 @@
    "info": [
     {
      "url": "../ground/ground.glb",
-     "tris": 64804,
-     "bytes": 2946064,
-     "draws": 6,
+     "tris": 101269,
+     "bytes": 4781080,
+     "draws": 4,
      "lights": 0,
      "nodes": [
       "Ground_Near",
       "Ground_Mid",
       "Ground_Far",
       "Ground_Stones",
-      "Ground_Grass",
-      "Ground_Footprints",
       "Bench_Spot",
       "Lamp_Spot",
       "Bench_Spot_Mobile",
@@ -102,17 +98,15 @@
    "info": [
     {
      "url": "../ground/ground.glb",
-     "tris": 64804,
-     "bytes": 2946064,
-     "draws": 6,
+     "tris": 101269,
+     "bytes": 4781080,
+     "draws": 4,
      "lights": 0,
      "nodes": [
       "Ground_Near",
       "Ground_Mid",
       "Ground_Far",
       "Ground_Stones",
-      "Ground_Grass",
-      "Ground_Footprints",
       "Bench_Spot",
       "Lamp_Spot",
       "Bench_Spot_Mobile",
@@ -164,7 +158,7 @@
      ]
     }
    ],
-   "frame_ms": 10.87,
+   "frame_ms": 8.9,
    "gl_errors": []
   }
  },
