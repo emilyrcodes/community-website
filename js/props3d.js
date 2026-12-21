@@ -23,13 +23,13 @@
 
   const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const SCENE = {
-    ground: "assets-3d/ground/ground.glb?v=2",
+    ground: "assets-3d/ground/ground.glb?v=3",
     props: [
       // fxNarrow (optional): fx on portrait screens (phones), where the title fills the middle
       // fx: share of the half-width of the view (at the prop's depth) from the centre;
       // half: the prop's own half-width in metres (after scale), so it is never cut off at the edge;
       // scale: drawn size (1 = the model's real size)
-      { url: "assets-3d/bench/bench.glb", side: -1, fx: 0.40, z: 3.3, yaw: 0.26, sink: 0.014, half: 1.0, scale: 1.22 },
+      { url: "assets-3d/bench/bench.glb", side: -1, fx: 0.56, fxNarrow: 0.42, z: 3.3, yaw: 0.26, sink: 0.014, half: 1.0, scale: 1.22 },
       { url: "assets-3d/lamp/lamp.glb", side: 1, fx: 0.74, fxNarrow: 0.95, z: 1.4, yaw: -0.42, sink: 0.02, half: 0.42, scale: 1 },
     ],
     eye: [0, 1.55, 11], target: [0, 1.0, -2], fov: 26,     // fov: vertical, degrees, over the bottom `frame` share of the canvas

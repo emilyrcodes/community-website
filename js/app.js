@@ -261,19 +261,26 @@
   });
 
   /* ---------- Shared header ---------- */
+  // Italic swap, for the menu topics and the home page's phone numbers. In plain
+  // English (no translation running) each label is drawn twice, letter by letter:
+  // on hover the upright copy rolls up and out while an italic copy rolls in from
+  // below, one letter after another (unseen.co's italic swap). Screen readers get
+  // the plain text. When the page is translated, the label stays whole so it can
+  // be translated, and hover simply switches it to italic.
+  const plainEn = LANG === "en" && !/googtrans=\/en\/[^;]/.test(document.cookie);
+  const rollLetters = (t) => [...t].map((ch, k) => ch === " " ? " " : `<span style="--k:${k}">${esc(ch)}</span>`).join("");
+  const rollLabel = (t) => `<span class="nt-label" aria-hidden="true"><span class="nt-a">${rollLetters(t)}</span><span class="nt-b">${rollLetters(t)}</span></span>`;
+  function rollHotlines() {
+    if (!plainEn) return;
+    $$(".hotlines a").forEach((a) => {
+      const n = $("strong", a), t = n.textContent.trim();
+      n.innerHTML = `<span class="sr-only">${esc(t)}</span>${rollLabel(t)}`;
+      a.classList.add("is-rolled");
+    });
+  }
   function renderHeader(activeCat) {
     const num = (i) => String(i + 1).padStart(2, "0");
-    // Menu topic labels. In plain English (no translation running) each label is
-    // drawn twice, letter by letter: the upright copy rolls up and out while an
-    // italic copy rolls in from below, one letter after another (unseen.co's
-    // italic swap). The link keeps its plain name for screen readers. When the
-    // page is translated, the label stays whole so it can be translated, and
-    // hover simply switches it to italic.
-    const plainEn = LANG === "en" && !/googtrans=\/en\/[^;]/.test(document.cookie);
-    const letters = (t) => [...t].map((ch, k) => ch === " " ? " " : `<span style="--k:${k}">${esc(ch)}</span>`).join("");
-    const label = (t) => plainEn
-      ? ` aria-label="${esc(t)}"><span class="nt-label" aria-hidden="true"><span class="nt-a">${letters(t)}</span><span class="nt-b">${letters(t)}</span></span>`
-      : `>${esc(t)}`;
+    const label = (t) => plainEn ? ` aria-label="${esc(t)}">${rollLabel(t)}` : `>${esc(t)}`;
     // Each topic carries its subtopics: with a mouse they appear beside the list
     // when you hover the topic; on touch screens the chevron opens them in place.
     const nav = CATEGORIES.map((c, i) => `
@@ -1765,6 +1772,7 @@
   if (page === "calm") breathe($("#breathe"));
   const staticHero = $(".page-hero:not(#page-hero)");
   if (staticHero) staticHero.insertAdjacentHTML("afterbegin", SCENE);
+  rollHotlines();
   motion.start();
   interact.start();
 })();

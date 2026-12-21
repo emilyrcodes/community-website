@@ -50,11 +50,11 @@ def height_for_frac(f, z):
 
 # ------------------------------------------------------------------ placement
 SPOTS = {  # name: (x, z) -- where the site puts the props
-    'Bench_Spot': (-1.7, 3.3), 'Lamp_Spot': (4.0, 1.4),
+    'Bench_Spot': (-2.4, 3.3), 'Lamp_Spot': (4.0, 1.4),
     'Bench_Spot_Mobile': (-1.3, 3.3), 'Lamp_Spot_Mobile': (1.6, 1.4),
 }
 # Level zones (x0, x1, z0, z1): bench footprint and the lamp's track across screen shapes.
-ZONES = [(-3.0, 0.1, 2.6, 4.0), (1.0, 5.7, 1.0, 1.8)]
+ZONES = [(-4.4, 0.1, 2.6, 4.0), (1.0, 5.7, 1.0, 1.8)]
 ZONE_PAD = 0.16                         # kept level beyond the zone, so no mesh triangle straddles its edge
 ZONE_BLEND = 0.55
 PIT_MAX = 0.095                         # the largest crater radius allowed inside a zone
@@ -247,13 +247,13 @@ HERO = [
     (3.10, 4.75, 0.62, 0.62, dict(seed=15)),
     (1.50, 2.24, 0.21, 0.15, dict(seed=70)), (0.62, 1.42, 0.15, 0.05, dict(seed=71)), (3.30, 2.26, 0.17, 0.30, dict(seed=72)),
     (0.62, 2.62, 0.24, 0.40, dict(seed=73)), (-2.45, 4.50, 0.23, 0.10, dict(seed=74)), (-0.55, 4.62, 0.30, 0.25, dict(seed=75)),
-    (-3.52, 2.45, 0.22, 0.12, dict(seed=76)), (0.90, 3.95, 0.20, 0.08, dict(seed=77)), (0.10, 1.55, 0.27, 0.30, dict(seed=78)),
+    (-3.52, 2.02, 0.22, 0.12, dict(seed=76)), (0.90, 3.95, 0.20, 0.08, dict(seed=77)), (0.10, 1.55, 0.27, 0.30, dict(seed=78)),
     (-0.95, 1.95, 0.19, 0.10, dict(seed=79)), (4.95, 2.45, 0.27, 0.12, dict(seed=80)), (2.95, 0.42, 0.24, 0.10, dict(seed=81)),
     (4.55, 0.25, 0.34, 0.30, dict(seed=82)), (-3.60, -0.35, 0.40, 0.15, dict(seed=83)), (-0.10, -2.75, 0.45, 0.2, dict(seed=84)),
     # left of the bench
     (-4.55, 1.05, 1.02, 0.22, dict(depth=0.85, rim=1.1, seed=16)),
-    (-3.98, 3.55, 0.42, 0.12, dict(seed=17)),
-    (-5.75, 3.10, 0.72, 0.58, dict(seed=18)),
+    (-4.60, 4.95, 0.42, 0.12, dict(seed=17)),
+    (-6.05, 3.10, 0.72, 0.58, dict(seed=18)),
     # behind the bench, seen under and beside it
     (-1.85, 0.95, 0.78, 0.45, dict(depth=0.9, seed=19)),
     (-2.75, -1.35, 0.95, 0.55, dict(seed=20)),

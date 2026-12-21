@@ -24,7 +24,7 @@
   --radius: 22px;
   --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans SC", "Noto Sans Devanagari", sans-serif;
   --font-display: "Imbue", "Kalnia", "Noto Serif SC", "Noto Serif Devanagari", Georgia, "Times New Roman", serif;
-  --font-italic: "Instrument Serif", "Imbue", Georgia, serif;   /* italic swap on hover (menu) */
+  --font-italic: "Instrument Serif", "Imbue", Georgia, serif;   /* italic swap on hover (menu, phone numbers) */
   --font-deco: "Kalnia", "Noto Serif SC", "Noto Serif Devanagari", Georgia, serif;
   --ease-out: cubic-bezier(.19, 1, .22, 1);
   --font-script: "Ms Madi", "Snell Roundhand", cursive;
@@ -254,10 +254,13 @@ main:focus { outline: none; }
 .nt-b { font-family: var(--font-italic); font-style: italic; letter-spacing: 0; }
 .nt-label span span { display: inline-block; transition: transform .62s cubic-bezier(.785, .135, .15, .86) calc(var(--k) * 14ms); }
 .nt-b span { transform: translate3d(0, 150%, 0); }
-.nav-top:hover .nt-a span, .nav-top:focus-visible .nt-a span, .nav-item.show .nt-a span { transform: translate3d(0, -120%, 0); }
-.nav-top:hover .nt-b span, .nav-top:focus-visible .nt-b span, .nav-item.show .nt-b span { transform: none; }
+.nav-top:hover .nt-a span, .nav-top:focus-visible .nt-a span, .nav-item.show .nt-a span,
+.hotlines a:hover .nt-a span, .hotlines a:focus-visible .nt-a span { transform: translate3d(0, -120%, 0); }
+.nav-top:hover .nt-b span, .nav-top:focus-visible .nt-b span, .nav-item.show .nt-b span,
+.hotlines a:hover .nt-b span, .hotlines a:focus-visible .nt-b span { transform: none; }
 /* Translated pages keep whole words: hover just switches to the italic. */
-.nav-top:not(.is-rolled):hover, .nav-top:not(.is-rolled):focus-visible, .nav-item.show .nav-top:not(.is-rolled) { font-family: var(--font-italic); font-style: italic; letter-spacing: 0; }
+.nav-top:not(.is-rolled):hover, .nav-top:not(.is-rolled):focus-visible, .nav-item.show .nav-top:not(.is-rolled),
+.hotlines a:not(.is-rolled):hover strong, .hotlines a:not(.is-rolled):focus-visible strong { font-family: var(--font-italic); font-style: italic; letter-spacing: 0; }
 .nav-row { display: flex; align-items: center; gap: 10px; }
 .sub-toggle { display: none; margin-left: auto; width: 40px; height: 40px; flex: none; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; transition: rotate .4s var(--ease-out), color .25s, border-color .25s; }
 .sub-toggle .icon { width: 1.1em; height: 1.1em; }
@@ -414,12 +417,21 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 .intro-grid { max-width: 1100px; }
 .after-hero .deco-title { font-size: clamp(1.8rem, 3.6vw, 3.1rem); margin-bottom: 34px; }
 .deco.orbit.o-intro { left: -330px; top: 6%; width: 520px; }
-.hotlines { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.hotlines { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(max-content, 1fr)); border-top: 1px solid var(--line); }
 .hotlines a { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 20px 16px 18px 0; text-decoration: none; color: var(--text); height: 100%; }
 .hotlines li + li a { padding-left: 22px; border-left: 1px solid var(--line); }
-.hotlines strong { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.7rem, 2.6vw, 2.4rem); color: var(--coral); line-height: 1; letter-spacing: .01em; transition: color .3s; }
-.hotlines span { font-size: .88rem; color: var(--muted); }
-.hotlines a:hover strong { color: var(--coral-2); }
+.hotlines strong { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.7rem, 2.6vw, 2.4rem); color: var(--coral); line-height: 1.05; letter-spacing: .01em; transition: color .35s, translate .6s var(--ease-out); }
+.hotlines .sr-only, .hotlines .nt-b { user-select: none; -webkit-user-select: none; }   /* a copied number comes out once */
+.hotlines a > span { font-size: .88rem; color: var(--muted); }
+.hotlines a:hover strong, .hotlines a:focus-visible strong { color: var(--coral-2); translate: 12px 0; }
+/* Touch screens and small windows: just the plain number, which may wrap at its
+   hyphens at big text sizes. A tap starts the call, so there is no hover to show. */
+@media (hover: none), (max-width: 480px) {
+  .hotlines .nt-label { display: inline; white-space: normal; clip-path: none; }
+  .hotlines .nt-label .nt-a span { display: inline; transform: none; }
+  .hotlines .nt-b { display: none; }
+  .hotlines a:hover strong, .hotlines a:focus-visible strong { translate: none; }
+}
 
 /* ---------- Sections ---------- */
 .section { padding-top: 110px; padding-bottom: 110px; position: relative; }
@@ -837,7 +849,7 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
   .hero-stage { position: relative; height: auto; min-height: 100svh; }
   .after-hero { margin-top: 0; }
   .tile-moon, .toast, .arrow-line { transition: none; }
-  .mainnav, .mainnav li, .menu-search, .menu-scrim, .nav-top, .pop, .nav-subs, .nav-subs-h, .nav-subs a, .sub-toggle, .nt-label span span { transition: none !important; }
+  .mainnav, .mainnav li, .menu-search, .menu-scrim, .nav-top, .hotlines strong, .pop, .nav-subs, .nav-subs-h, .nav-subs a, .sub-toggle, .nt-label span span { transition: none !important; }
 }
 
 /* ---------- Interaction layer (see INTERACTION-AUDIT.md) ----------

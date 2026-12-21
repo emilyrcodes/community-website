@@ -361,7 +361,7 @@ rebuild: ridge heights, texel density and the coverage check all follow from the
 
 - **Skyline.** Ridge crests are designed in screen space (`RIDGES`). The skyline is within 2 % of the screen
   height of where the dunes had it, so the page layout is unaffected.
-- **Level zones** (`ZONES`): x −3.0…0.1, z 2.6…4.0 for the bench, and x 1.0…5.7, z 1.0…1.8 for the lamp's
+- **Level zones** (`ZONES`): x −4.4…0.1, z 2.6…4.0 for the bench, and x 1.0…5.7, z 1.0…1.8 for the lamp's
   track. The mesh there is exactly flat (0.00°, 0 mm) at y = 0. Pits up to about 9 cm radius appear there in the
   texture only, so no foot can hang over a hole. If a prop moves outside its zone, move the zone and rebuild.
 - **Coverage.** The build casts rays along the bottom and side edges of the view for aspects 0.6 to 3.4 at all
@@ -379,7 +379,7 @@ Ground                root; extras: camera rig, level zones, spots, baked moon d
   Ground_Mid          z -6 .. -22    14,560 tris   mid ridge
   Ground_Far          z -22 .. -75   17,472 tris   far + horizon ridges
   Ground_Stones       283 rocks       9,541 tris   faceted blocks, chipped where large enough to show it
-  Bench_Spot (-1.7, 0, 3.3)          Lamp_Spot (4.0, 0, 1.4)
+  Bench_Spot (-2.4, 0, 3.3)          Lamp_Spot (4.0, 0, 1.4)
   Bench_Spot_Mobile (-1.3, 0, 3.3)   Lamp_Spot_Mobile (1.6, 0, 1.4)
 ```
 
