@@ -105,7 +105,7 @@ uniform float uCutoff;
 uniform vec4 uBaseF; uniform float uMetal, uRough, uNScale, uOccS, uEmisS; uniform vec3 uEmis;
 uniform vec3 uCam, uMoonDir, uMoonCol, uRimDir, uRimCol, uFogCol; uniform vec2 uFog;
 uniform int uNPL; uniform vec3 uPLPos[4]; uniform vec3 uPLCol[4]; uniform float uPLRange[4];
-uniform float uEnvI; uniform mat4 uContVP; uniform vec2 uShadowTexel;
+uniform float uEnvI, uContPad; uniform mat4 uContVP; uniform vec2 uShadowTexel;
 out vec4 frag;
 const float PI = 3.14159265;
 vec3 sky(vec3 d){
@@ -159,6 +159,10 @@ float shadowAt(vec3 N){
 // darkening on the sand right under a prop: the contact map holds the height
 // of the lowest prop geometry above each point (seen from below)
 float contactAO(){
+  // away from the props every sample falls outside the map and adds nothing,
+  // so skip the 16 reads there (most of the sand) — same result, far cheaper
+  vec4 c0 = uContVP * vec4(vPos, 1.0); vec2 uv0 = c0.xy / c0.w * 0.5 + 0.5;
+  if (uv0.x < -uContPad || uv0.x > 1.0 + uContPad || uv0.y < -uContPad || uv0.y > 1.0 + uContPad) return 1.0;
   float occ = 0.0;
   for (int i = 0; i < 16; i++) {
     float a = float(i) * 2.39996, rr = 0.025 + 0.22 * sqrt(float(i) / 16.0);
@@ -453,7 +457,7 @@ void main(){
     const contDepth = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, contDepth);
     gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, CN, CN);
     const contFBO = mkFBO(contTex); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, contDepth);
-    let lightVP = M4.ident(), contVP = M4.ident();
+    let lightVP = M4.ident(), contVP = M4.ident(), contPad = 0;
     function drawDepth(VP, list) {
       gl.useProgram(progDepth.p); gl.uniformMatrix4fv(progDepth.u.uVP, false, VP);
       for (const o of list) {
@@ -469,6 +473,7 @@ void main(){
       gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.CULL_FACE);
       gl.colorMask(false, false, false, false); drawDepth(lightVP, propDraws); gl.colorMask(true, true, true, true);
       const ext = Math.max(mx[0] - mn[0], mx[2] - mn[2]) * 0.5 + 0.8;
+      contPad = 0.26 / (2 * ext);   // the widest sample offset (0.245 m) in map units
       contVP = M4.mul(M4.ortho(-ext, ext, -ext, ext, 0.01, 60), M4.lookAt([ctr[0], mn[1] - 20, ctr[2]], [ctr[0], 0, ctr[2]], [0, 0, -1]));
       gl.bindFramebuffer(gl.FRAMEBUFFER, contFBO); gl.viewport(0, 0, CN, CN);
       gl.clearColor(1000, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -579,7 +584,7 @@ void main(){
       gl.uniform3fv(u.uCam, eye);
       gl.uniform3fv(u.uMoonDir, MOON); gl.uniform3fv(u.uMoonCol, V.scale([0.78, 0.85, 1.0], L.moonI));
       gl.uniform3fv(u.uRimDir, RIM); gl.uniform3fv(u.uRimCol, V.scale([0.40, 0.48, 0.70], L.rimI));
-      gl.uniform1f(u.uEnvI, L.env);
+      gl.uniform1f(u.uEnvI, L.env); gl.uniform1f(u.uContPad, contPad);
       gl.uniform3fv(u.uFogCol, SCENE.fog.color); gl.uniform2f(u.uFog, SCENE.fog.start, SCENE.fog.end);
       gl.uniform2f(u.uShadowTexel, 1 / SH, 1 / SH);
       gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, shadowTex); gl.uniform1i(u.tShadow, 5);

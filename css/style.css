@@ -305,7 +305,9 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 .hero { --travel: 100svh; --land: clamp(150px, min(22vw, 38svh), 320px); position: relative; height: calc(100svh + var(--travel)); }
 .hero-stage { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; padding-top: var(--head-h, 200px); }
 .scene { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
-.scene > * { position: absolute; will-change: transform; }
+/* the camera moves these layers with the translate/rotate properties, so name them
+   too: the compositor then slides them instead of repainting them every frame */
+.scene > * { position: absolute; will-change: transform, translate, rotate; }
 .nebula {
   left: 22%; top: 6%; width: 56%; height: 56%;
   background:
@@ -385,7 +387,7 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 .motion-ok .ground.has-gl .gl-halo { animation: lamp-flicker 5.5s ease-in-out infinite; }
 @keyframes lamp-flicker { 0%, 100% { opacity: 1; scale: 1; } 46% { opacity: .9; scale: .98; } 50% { opacity: .97; scale: 1.01; } 53% { opacity: .86; } 58% { opacity: 1; } }
 .motion-ok .lamp-halo, .motion-ok .lamp-pool { animation: lamp-flicker 5.5s ease-in-out infinite; }
-.hero-copy { width: 100%; text-align: center; pointer-events: none; padding-top: clamp(18px, 4svh, 48px); padding-bottom: 0; transform: translate3d(0, calc(var(--s, 0) * -1px), 0); opacity: calc(1 - var(--p, 0) * 1.6); }
+.hero-copy { width: 100%; text-align: center; pointer-events: none; will-change: transform, translate, rotate, opacity; padding-top: clamp(18px, 4svh, 48px); padding-bottom: 0; transform: translate3d(0, calc(var(--s, 0) * -1px), 0); opacity: calc(1 - var(--p, 0) * 1.6); }
 /* "Feeling stressed or overwhelmed?" — the lead-in line above the headline */
 .eyebrow { display: block; font-family: var(--font-deco); font-size: clamp(1.05rem, 1.9vw, 1.7rem); font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: var(--peach); margin: 0 0 .5em; }
 /* "You don't / have to figure / it out alone" — three equal lines, flush left */
@@ -552,7 +554,7 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 /* ---------- Page hero (inner pages) ---------- */
 .page-hero { position: relative; overflow: hidden; padding: 70px 0 64px; min-height: 320px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, rgba(16, 36, 75, 0), rgba(16, 36, 75, .45)); }
 .ph-scene { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
-.ph-scene > * { position: absolute; will-change: transform; }
+.ph-scene > * { position: absolute; will-change: transform, translate, rotate; }
 .ph-moon { right: 9%; top: 34px; width: clamp(110px, 15vw, 210px); filter: drop-shadow(0 0 30px rgba(235, 240, 255, .5)) drop-shadow(0 0 90px rgba(150, 185, 255, .35)); }
 .ph-scene .deco.constellation { right: 30%; top: 58%; left: auto; width: 80px; }
 .ph-scene .deco.twinkle { right: 26%; top: 22%; left: auto; }
