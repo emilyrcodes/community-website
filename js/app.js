@@ -51,7 +51,6 @@
     wind: '<path d="M12.8 19.6A2 2 0 1 0 14 16H2M17.5 8a2.5 2.5 0 1 1 2 4H2M9.8 4.4A2 2 0 1 1 11 8H2"/>',
     lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
     dollar: '<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
-    moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
     heart: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
     senior: '<circle cx="11" cy="4" r="2"/><path d="M11 7.5V13l-3 8M11 13l3 3v5M11 9l4 2"/><path d="M17 11v10"/><path d="M17 11c0-1.2 1.6-1.2 1.6 0"/>',
     family: '<circle cx="7" cy="5" r="2.2"/><circle cx="17" cy="5" r="2.2"/><circle cx="12" cy="11" r="1.8"/><path d="M4 21v-7a3 3 0 0 1 3-3 3 3 0 0 1 3 3M20 21v-7a3 3 0 0 0-3-3 3 3 0 0 0-3 3M10 21v-4a2 2 0 0 1 4 0v4"/>',
@@ -76,19 +75,45 @@
   };
   const icon = (name, cls = "icon") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[name] || ""}</svg>`;
 
-  const LOGO = `<svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M30 6A19 19 0 1 0 44 34 16 16 0 1 1 30 6Z" fill="#F3D2BC"/><path d="M39 7l1.1 3.4L43.5 11.5 40.1 12.6 39 16l-1.1-3.4-3.4-1.1 3.4-1.1z" fill="#fff"/></svg>`;
+  // A small sun: disc and twelve rays.
+  const LOGO = `<svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><g fill="#F08A1D">${Array.from({ length: 12 }, (_, i) => `<path d="M24 ${i % 2 ? 4.5 : 1.5}l2.3 ${i % 2 ? 7 : 10}h-4.6z" transform="rotate(${i * 30} 24 24)"/>`).join("")}</g><circle cx="24" cy="24" r="10.6" fill="#FFC53D"/><circle cx="21.6" cy="21.4" r="5.4" fill="#FFE08A" opacity=".75"/></svg>`;
   const BRAND = `<span class="brand-name"><span class="brand-small">Sunnyvale</span><span class="brand-big">Wellness Hub</span></span>`;
 
-  /* ---------- Moon art & line decorations ---------- */
-  // A moon in a given phase: 0 new, .5 half, 1 full. Negative = waning.
-  let moonN = 0;
-  function phaseMoon(phase, cls = "tile-moon") {
-    const id = "pm" + (++moonN);
-    const k = Math.min(1, Math.abs(phase));
-    const rx = (Math.abs(1 - 2 * k) * 48).toFixed(2);
-    const lit = k >= 0.999 ? '<circle cx="50" cy="50" r="48"/>' : `<path d="M50 2A48 48 0 0 1 50 98A${rx} 48 0 0 ${k > 0.5 ? 1 : 0} 50 2Z"/>`;
-    return `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><mask id="${id}"><g fill="#fff"${phase < 0 ? ' transform="matrix(-1 0 0 1 100 0)"' : ""}>${lit}</g></mask></defs>` +
-      `<image href="img/moon.svg" width="100" height="100" opacity=".13"/><image href="img/moon.svg" width="100" height="100" mask="url(#${id})"/></svg>`;
+  /* ---------- Sun and flower art, line decorations ---------- */
+  // One flower seen from above, built from rings of petals: `flower` on each
+  // category in js/data.js picks which. Ring: [petals, length, half-width, shape,
+  // tip colour, base colour, outline, turn (in petals)].
+  const FLOWERS = {
+    daisy: { rings: [[18, 45, 5.6, "round", "#FFFFFF", "#FFF3D6", "#D9BE92", 0], [18, 40, 5, "round", "#FFFFFF", "#FFE9B8", "#E2C9A0", 0.5]], heart: [11, "#FFD75A", "#EE9A1B"] },
+    sunflower: { rings: [[20, 47, 6, "point", "#FFB21F", "#F08A12", "#C96F0B", 0], [20, 41, 5.6, "point", "#FFD04A", "#F7A01C", "#D07F10", 0.5]], heart: [17, "#8A4B1C", "#4C260C"], seeds: "#D78A35" },
+    marigold: { rings: [[16, 46, 9, "frill", "#FFA62B", "#E8650E", "#C9540A", 0], [15, 37, 8.6, "frill", "#FFB63C", "#EE7413", "#CF5C0B", 0.5], [12, 28, 8, "frill", "#FFC650", "#F3861B", "#D56A10", 0.2], [9, 19, 7, "frill", "#FFD86C", "#F79A25", "#DE7A16", 0.6]], heart: [6, "#FFE28A", "#F2A02A"] },
+    cosmos: { rings: [[8, 46, 15, "notch", "#A78BE8", "#DDD0FA", "#7C60C9", 0]], heart: [8.5, "#FFD75A", "#EE9A1B"], veins: "#8268D0" },
+    bluebell: { rings: [[5, 45, 20, "round", "#6FA8EA", "#CFE3FB", "#3F78BF", 0]], heart: [8, "#FFE27A", "#F2A51E"], star: "#FFFFFF", veins: "#4B82C8" },
+    blossom: { rings: [[5, 46, 20, "notch", "#F8A5C2", "#FFE9F0", "#D9688F", 0]], heart: [5, "#F9D36A", "#E9892B"], stamens: "#D45C86" },
+    lotus: { rings: [[10, 47, 9.5, "point", "#F0719A", "#FFE3EA", "#CF4F7B", 0], [10, 40, 9, "point", "#F48DAE", "#FFF0F3", "#D9668D", 0.5], [8, 30, 8, "point", "#F9AEC4", "#FFF7F6", "#E0829F", 0.2]], heart: [9, "#FFE27A", "#EFA624"], seeds: "#C77E12" }
+  };
+  let flowerN = 0;
+  function bloom(kind, cls = "tile-bloom") {
+    if (kind === "sun") return `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><image href="img/sun-rays.svg" width="100" height="100"/><image href="img/sun.svg" x="25" y="25" width="50" height="50"/></svg>`;
+    const f = FLOWERS[kind] || FLOWERS.daisy, id = "fl" + (++flowerN);
+    const SHAPE = {
+      round: (l, w) => `M0 -4C${-w * 0.55} ${-l * 0.35} ${-w * 1.25} ${-l} 0 ${-l}C${w * 1.25} ${-l} ${w * 0.55} ${-l * 0.35} 0 -4Z`,
+      point: (l, w) => `M0 -3C${-w} ${-l * 0.3} ${-w * 1.05} ${-l * 0.72} 0 ${-l}C${w * 1.05} ${-l * 0.72} ${w} ${-l * 0.3} 0 -3Z`,
+      notch: (l, w) => `M0 -3C${-w * 0.8} ${-l * 0.35} ${-w * 1.3} ${-l * 0.98} ${-w * 0.3} ${-l}Q0 ${-l * 0.98} 0 ${-l * 0.9}Q0 ${-l * 0.98} ${w * 0.3} ${-l}C${w * 1.3} ${-l * 0.98} ${w * 0.8} ${-l * 0.35} 0 -3Z`,
+      frill: (l, w) => `M0 -3C${-w * 0.6} ${-l * 0.4} ${-w * 1.1} ${-l * 0.8} ${-w * 0.75} ${-l * 0.93}Q${-w * 0.4} ${-l * 1.02} ${-w * 0.2} ${-l * 0.95}Q0 ${-l * 1.05} ${w * 0.2} ${-l * 0.95}Q${w * 0.4} ${-l * 1.02} ${w * 0.75} ${-l * 0.93}C${w * 1.1} ${-l * 0.8} ${w * 0.6} ${-l * 0.4} 0 -3Z`
+    };
+    const fix = (d) => d.replace(/-?\d+\.\d+/g, (n) => (+n).toFixed(1));
+    const defs = f.rings.map(([, l, , , tip, base], r) => `<radialGradient id="${id}r${r}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${l}"><stop offset=".18" stop-color="${base}"/><stop offset=".85" stop-color="${tip}"/></radialGradient>`).join("") +
+      `<radialGradient id="${id}h" cx=".4" cy=".36" r=".7"><stop offset="0" stop-color="${f.heart[1]}"/><stop offset="1" stop-color="${f.heart[2]}"/></radialGradient>`;
+    const around = (n, turn, draw) => Array.from({ length: n }, (_, i) => `<g transform="rotate(${((i + turn) * 360 / n).toFixed(1)})">${draw(i)}</g>`).join("");
+    const petals = f.rings.map(([n, l, w, shape, , , line, turn], r) => around(n, turn, () =>
+      `<path d="${fix(SHAPE[shape](l, w))}" fill="url(#${id}r${r})" stroke="${line}" stroke-width=".45" stroke-opacity=".7"/>` +
+      (f.veins ? [-0.3, 0, 0.3].map((k) => `<path d="M${(k * w * 0.4).toFixed(1)} ${-l * 0.26}Q${(k * w * 0.9).toFixed(1)} ${(-l * 0.5).toFixed(1)} ${(k * w * 1.1).toFixed(1)} ${(-l * 0.78).toFixed(1)}" fill="none" stroke="${f.veins}" stroke-width=".5" stroke-opacity=".45"/>`).join("") : ""))).join("");
+    const R = f.heart[0];
+    const extra = (f.star ? around(5, 0.5, () => `<path d="M0 0L-3.2 -10L0 -15L3.2 -10Z" fill="${f.star}" opacity=".9"/>`) : "") +
+      (f.stamens ? around(14, 0, (i) => `<path d="M0 -3V${i % 2 ? -15 : -19}" stroke="${f.stamens}" stroke-width=".6"/><circle cy="${i % 2 ? -15 : -19}" r="1.3" fill="#F6B23C"/>`) : "");
+    const seeds = f.seeds ? Array.from({ length: 34 }, (_, i) => { const a = i * 2.39996, d = R * 0.9 * Math.sqrt((i + 0.5) / 34); return `<circle cx="${(Math.cos(a) * d).toFixed(1)}" cy="${(Math.sin(a) * d).toFixed(1)}" r="${(R / 22).toFixed(2)}" fill="${f.seeds}"/>`; }).join("") : "";
+    return `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs>${defs}</defs><g transform="translate(50 50)">${petals}${extra}<circle r="${R}" fill="url(#${id}h)"/>${seeds}</g></svg>`;
   }
   function starPath(cx, cy, outer, inner, n) {
     let d = "";
@@ -99,14 +124,15 @@
     return d + "Z";
   }
   const DECOR = {
-    // A small made-up constellation: faint lines joining stars, two of them brighter sparkles.
-    constellation: `<svg viewBox="0 0 140 110" fill="none"><path d="M8 82 L36 64 L60 72 L86 42 L120 32 M86 42 L98 12 M60 72 L72 100" stroke="currentColor" stroke-width=".7" stroke-opacity=".55"/><g fill="currentColor"><circle cx="8" cy="82" r="1.8"/><circle cx="36" cy="64" r="2.2"/><circle cx="60" cy="72" r="1.6"/><circle cx="120" cy="32" r="1.8"/><circle cx="72" cy="100" r="1.5"/></g><path d="${starPath(86, 42, 7, 1.4, 4)}" fill="#EAF0FF"/><path d="${starPath(98, 12, 5, 1.1, 4)}" fill="#F3D2BC"/></svg>`,
-    orbit: `<svg viewBox="0 0 400 400" fill="none"><circle cx="200" cy="200" r="198" stroke="currentColor" stroke-width=".7"/><circle cx="200" cy="200" r="150" stroke="currentColor" stroke-width=".5" stroke-opacity=".5"/><path class="sparkle" d="${starPath(340, 60, 15, 4, 12)}" fill="#F3D2BC" style="filter:drop-shadow(0 0 8px rgba(243,210,188,.9))"/></svg>`,
-    ornament: '<svg viewBox="0 0 40 120" fill="none" stroke="currentColor" stroke-width="1"><path d="M20 0v120"/><circle cx="20" cy="46" r="10"/><path d="M6 62q14 16 28 0"/><path d="M13 100l7 9 7-9"/><circle cx="20" cy="22" r="2" fill="currentColor"/></svg>',
-    twinkle: `<svg viewBox="0 0 24 24"><path d="${starPath(12, 12, 12, 2.2, 4)}" fill="currentColor"/></svg>`
+    // A line-drawn cloud with a little sun peeping over it.
+    cloud: `<svg viewBox="0 0 140 90" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M78 26a15 15 0 0 1 28 8M92 8v-6M107 14l4-4M114 28l6-2M77 14l-4-4"/><path d="M28 78a17 17 0 0 1-1-34 22 22 0 0 1 41-9 18 18 0 0 1 29 10 16.5 16.5 0 0 1 3 33zM12 86h54M76 86h20"/></svg>`,
+    orbit: `<svg viewBox="0 0 400 400" fill="none"><circle cx="200" cy="200" r="198" stroke="currentColor" stroke-width=".7"/><circle cx="200" cy="200" r="150" stroke="currentColor" stroke-width=".5" stroke-opacity=".5"/><path d="${starPath(340, 60, 15, 4, 12)}" fill="#F39A1F"/><circle cx="340" cy="60" r="8" fill="#FFCB4B"/></svg>`,
+    // A flower on a stem.
+    ornament: `<svg viewBox="0 0 40 120" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M20 32v86M20 84q-13-1-14-14 13 1 14 14M20 100q13-1 14-14-13 1-14 14"/>${Array.from({ length: 8 }, (_, i) => `<path d="M20 15.5c-3.6-4-3.6-9 0-12 3.6 3 3.6 8 0 12" transform="rotate(${i * 45} 20 20)"/>`).join("")}<circle cx="20" cy="20" r="3.6" fill="currentColor"/></svg>`,
+    blossom: bloom("blossom", "deco-bloom")
   };
-  const MARQUEE = "You're not alone ✦ It's okay to ask for help ✦ ";
-  const SCENE = `<div class="ph-scene" aria-hidden="true"><img class="ph-moon" src="img/moon.svg" alt="" data-hero=".22"><span class="deco constellation" data-deco="constellation" data-hero=".1"></span><span class="deco twinkle" data-deco="twinkle" data-hero=".3"></span></div>`;
+  const MARQUEE = "You're not alone ✿ It's okay to ask for help ✿ ";
+  const SCENE = `<div class="ph-scene" aria-hidden="true"><img class="ph-sun" src="img/sun-full.svg" alt="" data-hero=".22"><span class="deco cloud" data-deco="cloud" data-hero=".1"></span><span class="deco blossom" data-deco="blossom" data-hero=".3"></span></div>`;
 
   /* ---------- Language toggle ----------
      The key safety words (the 988 bar and "Get help now") are translated by
@@ -295,7 +321,7 @@
             <li style="--j:${c.subs.length}"><a class="all" href="resources.html?c=${c.id}">All of ${esc(c.short)} <span class="arrow-line" aria-hidden="true"></span></a></li></ul>
         </div></div>
       </li>`).join("") +
-      `<li class="nav-item" style="--c:#AED6D2;--i:${CATEGORIES.length + 1}"><div class="nav-row"><a class="nav-top${plainEn ? " is-rolled" : ""}" data-n="${num(CATEGORIES.length)}" href="calm.html"${document.body.dataset.page === "calm" ? ' aria-current="page"' : ""}${label("Breathe")}</a></div></li>`;
+      `<li class="nav-item" style="--c:#17706A;--i:${CATEGORIES.length + 1}"><div class="nav-row"><a class="nav-top${plainEn ? " is-rolled" : ""}" data-n="${num(CATEGORIES.length)}" href="calm.html"${document.body.dataset.page === "calm" ? ' aria-current="page"' : ""}${label("Breathe")}</a></div></li>`;
     const langName = (SITE_LANGS.find((l) => l.code === LANG) || SITE_LANGS[0]).label;
 
     $("#site-header").innerHTML = `
@@ -552,7 +578,7 @@
     const SHAPES = ["arch", "leaf", "circle", "pill", "pill", "circle", "arch", "leaf"];
     $("#tiles").innerHTML = CATEGORIES.map((c, i) => `
       <li class="tile-item shape-${SHAPES[i % SHAPES.length]}"><a class="tile${c.id === "now" ? " tile-now" : ""}" href="resources.html?c=${c.id}" style="--c:${c.color}">
-        <span class="tile-art">${phaseMoon(c.phase == null ? 1 : c.phase).replace("<svg ", `<svg data-speed="${(0.06 + (i % 3) * 0.04).toFixed(2)}" `)}</span>
+        <span class="tile-art">${bloom(c.flower).replace("<svg ", `<svg data-speed="${(0.06 + (i % 3) * 0.04).toFixed(2)}" `)}</span>
         <span class="tile-flare" aria-hidden="true"></span>
         <span class="tile-body">
           <h3>${esc(c.name)}</h3>
@@ -599,7 +625,7 @@
     const mode = state.saved ? "saved" : state.id && resById[state.id] ? "single" : cat ? "cat" : aud ? "aud" : state.q ? "search" : lng ? "lang" : cst ? "cost" : "all";
 
     // ---- Page heading ----
-    let title, lede = "", crumbs = `<a href="index.html">Home</a>`, color = "#F3D2BC", ic = "search";
+    let title, lede = "", crumbs = `<a href="index.html">Home</a>`, color = "#96390A", ic = "search";
     if (mode === "saved") { title = "My saved list"; lede = "Saved only on this device — nothing is sent anywhere. Print it or share it with someone you trust."; ic = "bookmark"; }
     else if (mode === "single") { const r = resById[state.id]; const pc = catById[catsOf(r)[0].c]; title = r.name; ({ color, icon: ic } = pc); crumbs += ` › <a href="resources.html?c=${pc.id}">${esc(pc.name)}</a>`; }
     else if (mode === "cat") { title = cat.name; lede = cat.blurb; ({ color, icon: ic } = cat); crumbs += ` › <a href="resources.html?c=${cat.id}">${esc(cat.name)}</a>` + (state.s ? ` › ${esc(subName(cat.id, state.s))}` : ""); }
@@ -740,7 +766,7 @@
       const key = "s" in b.dataset ? "s" : "fc";
       if (state[key] === b.dataset[key]) return;
       state[key] = b.dataset[key];
-      // The peach pill slides over to the chosen chip straight away…
+      // The highlight pill slides over to the chosen chip straight away…
       $$("#toolbar .chip").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
       pill($("#toolbar .subchips"), true);
       // …while the old results leave and the new ones arrive.
@@ -858,7 +884,7 @@
 
 
   /* ---------- Directory state changes ----------
-     Switching a filter is a little scene change: the peach pill slides to the
+     Switching a filter is a little scene change: the highlight pill slides to the
      chosen chip, the old results fade out and the new cards rise in one by one. */
   let swapTimer = 0;
   function swap(after) {
@@ -908,7 +934,7 @@
      or trackpad. Pointer offsets use the CSS `translate` property so they never
      fight the scroll-driven `transform`s above. */
   const interact = (function () {
-    /* 1. Night curtain between pages. It never delays phone, text, email or
+    /* 1. Sunny curtain between pages. It never delays phone, text, email or
           outside links or new tabs. */
     function curtain() {
       document.addEventListener("click", (e) => {
@@ -934,7 +960,7 @@
       window.addEventListener("pageshow", (e) => { if (e.persisted) $$(".curtain").forEach((c) => c.remove()); });
     }
 
-    /* 2. Moonlight ring that trails the pointer. */
+    /* 2. Sunlit ring that trails the pointer. */
     function cursor() {
       const el = document.createElement("div");
       el.className = "cursor"; el.setAttribute("aria-hidden", "true");
@@ -971,7 +997,7 @@
     /* 3. The camera. unseen.co renders one Three.js scene and every frame eases
           its camera toward the mouse (lerp) and re-aims it with lookAt(), so
           near things swing further than far things. We do the same with one
-          shared camera: the starfield canvas and the hero's layers each move by
+          shared camera: the sky canvas and the hero's layers each move by
           their own depth, and the near layers also turn slightly in 3D. With
           no mouse (or a still one) the camera sways slowly on its own. */
     const cam = { x: 0, y: 0, tx: 0, ty: 0, has: false };
@@ -994,86 +1020,78 @@
       });
     }
 
-    /* Ripples. unseen.co runs a GPU fluid simulation pushed by mouse speed and
-       adds a constant sine swell to its water. Here, moving the pointer drops
-       expanding rings into the night sky; stars ride the rings outward and
-       brighten as they pass, and now and then a ring forms by itself like a
-       drop on still water. */
-    const ripples = [];
-    const RIP = { speed: 170, life: 2.6, width: 24 };
-    // quiet = an unseen wave: it still pushes and lights the stars, but draws no ring
-    function addRipple(x, y, strength, quiet) {
-      ripples.push({ x, y, t0: performance.now(), s: Math.min(1.2, strength), quiet: !!quiet });
-      if (ripples.length > 26) ripples.shift();
+    /* Gusts. unseen.co runs a GPU fluid simulation pushed by mouse speed. Here,
+       moving the pointer sends unseen waves of air through the sky; petals and
+       daisy chains are nudged along as each wave passes. */
+    const gusts = [];
+    const GUST = { speed: 170, life: 2.6, width: 24 };
+    function addGust(x, y, strength) {
+      gusts.push({ x, y, t0: performance.now(), s: Math.min(1.2, strength) });
+      if (gusts.length > 26) gusts.shift();
     }
-    // Sum of every ring's effect at a point: [push outward (px), brightness 0…1, dx, dy]
-    function rippleAt(px, py, now, width) {
-      let push = 0, glow = 0, dx = 0, dy = 0;
-      for (let i = 0; i < ripples.length; i++) {
-        const r = ripples[i], age = (now - r.t0) / 1000;
-        if (age > RIP.life) continue;
-        const k = 1 - age / RIP.life, R = 24 + age * RIP.speed;
+    // Sum of every gust's effect at a point: [strength 0…1, dx, dy]
+    function gustAt(px, py, now, width) {
+      let sum = 0, dx = 0, dy = 0;
+      for (let i = 0; i < gusts.length; i++) {
+        const r = gusts[i], age = (now - r.t0) / 1000;
+        if (age > GUST.life) continue;
+        const k = 1 - age / GUST.life, R = 24 + age * GUST.speed;
         const ex = px - r.x, ey = py - r.y, d = Math.hypot(ex, ey) || 1, delta = d - R;
         if (Math.abs(delta) > width * 3) continue;
         const g = Math.exp(-(delta * delta) / (2 * width * width)) * r.s * k * k;
-        push += g; glow += g; dx += (ex / d) * g; dy += (ey / d) * g;
+        sum += g; dx += (ex / d) * g; dy += (ey / d) * g;
       }
-      return [push, Math.min(1, glow), dx, dy];
+      return [Math.min(1, sum), dx, dy];
     }
 
     /* 3a + 4a. Home hero: its layers sit at different depths for the camera,
-          and the moon can be grabbed, pulled, and springs back into orbit. */
+          and the sun can be grabbed, pulled, and springs back into place. */
     function hero() {
       const stage = $(".hero-stage"); if (!stage) return;
-      const moon = $(".moon-rig", stage);
+      const sun = $(".sun-rig", stage), top = $("#hero");
       // [layer, how far it swings (px), how much it turns (deg)] — bigger = nearer
-      const LAYERS = [[".nebula", 18, 0], [".deco.twinkle", 68, 0], [".ground", 50, 4.5], [".hero-copy", -28, 3.6]]
+      const LAYERS = [[".haze", 18, 0], [".deco.blossom", 68, 0], [".ground", 40, 0], [".hero-copy", -28, 3.6]]
         .map(([sel, k, rot]) => [$(sel, stage), k, rot]).filter((l) => l[0]);
-      const MOON_K = 58;
-      const bench = $(".bench", stage), lamp = $(".lamp", stage);
-      let dx = 0, dy = 0, vx = 0, vy = 0, held = false, sx = 0, sy = 0, ox = 0, oy = 0;   // moon drag
+      const SUN_K = 58;
+      let dx = 0, dy = 0, vx = 0, vy = 0, held = false, sx = 0, sy = 0, ox = 0, oy = 0;   // sun drag
       frames.push(() => {
         if (stage.getBoundingClientRect().bottom <= 0) return;
         if (!held) { vx = (vx - dx * 0.075) * 0.84; vy = (vy - dy * 0.075) * 0.84; dx += vx; dy += vy; }
         const cx = cam.x, cy = cam.y, mag = Math.min(1.4, Math.hypot(cx, cy));
-        // The ground, bench and lamp are one WebGL scene (js/props3d.js) whose own
-        // camera follows the cursor; while it shows, the ground layer stays put.
-        const gl3d = !!(window.Props3D && window.Props3D.pose(cx, cy));
+        if (sun) sun.style.translate = `${(dx - cx * SUN_K).toFixed(2)}px ${(dy - cy * SUN_K * 0.6).toFixed(2)}px`;
+        // The lake is a WebGL scene (js/lake3d.js) with its own camera, which follows the
+        // cursor and glides forward as you scroll; while it shows, its layer stays put.
+        const gl3d = !!(window.Lake3D && window.Lake3D.pose(cx, cy, parseFloat(top.style.getPropertyValue("--p")) || 0));
         LAYERS.forEach(([el, k, rot]) => {
           if (gl3d && el.classList.contains("ground")) { el.style.translate = ""; el.style.rotate = ""; return; }
           el.style.translate = `${(-cx * k).toFixed(2)}px ${(-cy * k * 0.6).toFixed(2)}px`;
           if (rot) el.style.rotate = `${(cy).toFixed(3)} ${(-cx).toFixed(3)} 0 ${(mag * rot).toFixed(3)}deg`;
         });
-        if (moon) moon.style.translate = `${(dx - cx * MOON_K).toFixed(2)}px ${(dy - cy * MOON_K * 0.6).toFixed(2)}px`;
-        // Until the 3D scene loads (or without WebGL2), the CSS bench and lamp turn instead.
-        if (gl3d) return;
-        if (bench) bench.style.transform = `rotateX(${(-4 - cy * 7).toFixed(2)}deg) rotateY(${(20 - cx * 30).toFixed(2)}deg)`;
-        if (lamp) lamp.style.transform = `rotateX(${(-cy * 4).toFixed(2)}deg) rotateY(${(32 - cx * 38).toFixed(2)}deg)`;
       });
-      if (!moon) return;
-      moon.dataset.drag = "";
-      moon.addEventListener("pointerdown", (e) => {
+      if (!sun) return;
+      sun.dataset.drag = "";
+      sun.addEventListener("pointerdown", (e) => {
         if (e.button !== 0) return;
         held = true; sx = e.clientX; sy = e.clientY; ox = dx; oy = dy; vx = vy = 0;
-        moon.classList.add("held");
-        try { moon.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+        sun.classList.add("held");
+        try { sun.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
         e.preventDefault();
       });
-      moon.addEventListener("pointermove", (e) => {
+      sun.addEventListener("pointermove", (e) => {
         if (!held) return;
         // A soft rubber band: the further you pull, the harder it resists.
         const rx = e.clientX - sx + ox, ry = e.clientY - sy + oy, dist = Math.hypot(rx, ry) || 1;
         const k = Math.min(1, 220 / (dist + 60));
         dx = rx * k; dy = ry * k;
       });
-      const drop = () => { if (!held) return; held = false; moon.classList.remove("held"); };
-      moon.addEventListener("pointerup", drop);
-      moon.addEventListener("pointercancel", drop);
-      moon.addEventListener("lostpointercapture", drop);
+      const drop = () => { if (!held) return; held = false; sun.classList.remove("held"); };
+      sun.addEventListener("pointerup", drop);
+      sun.addEventListener("pointercancel", drop);
+      sun.addEventListener("lostpointercapture", drop);
     }
 
-    /* 3b. Small page heroes (directory, resource, about, calm): their moon and
-           sparkles follow the same camera. */
+    /* 3b. Small page heroes (directory, resource, about, calm): their sun,
+           cloud and flower follow the same camera. */
     function pageHeroes() {
       frames.push(() => {
         const ph = $(".page-hero"); if (!ph) return;
@@ -1085,78 +1103,87 @@
       });
     }
 
-    /* The living night sky: a canvas behind every page that takes over from
-       the CSS star tiles. Stars sit at different depths (camera parallax and
-       scroll parallax), twinkle, and ride the ripples; a faint trail of
-       stardust follows the pointer; small moons and four-point sparkles drift
-       down like petals; and once in a while a shooting star crosses. */
+    /* The living sky: a canvas behind every page that takes over from the CSS
+       clouds. Clouds drift at different depths (camera and scroll parallax);
+       flower petals tumble down and are pushed aside by the pointer; a few
+       petals and specks of pollen trail behind it; and now and then some
+       birds cross. */
     function sky() {
       const host = $(".sky"); if (!host) return;
       const cv = document.createElement("canvas");
       const ctx = cv.getContext && cv.getContext("2d"); if (!ctx) return;
       cv.className = "sky-canvas"; host.appendChild(cv); host.classList.add("live");
-      let W = 0, H = 0, stars = [], petals = [], dust = [], cons = [], shoot = null;
-      const SHAPES = [   // points in px around the figure's centre, and which points join
-        { pts: [[-70, 20], [-38, 2], [-8, 10], [22, -20], [60, -30], [30, -58], [-2, 40]], lines: [[0, 1], [1, 2], [2, 3], [3, 4], [3, 5], [2, 6]] },
-        { pts: [[-64, -10], [-34, 22], [0, -6], [32, 24], [64, -12]], lines: [[0, 1], [1, 2], [2, 3], [3, 4]] },
-        { pts: [[-40, -44], [-12, -18], [-30, 20], [10, 30], [34, 4], [52, -34]], lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 1], [4, 5]] },
-        { pts: [[-56, 30], [-20, 12], [0, -26], [22, 10], [58, 26], [0, 34]], lines: [[0, 1], [1, 2], [2, 3], [3, 4], [1, 5], [5, 3]] }
-      ];
-      let nextShoot = performance.now() + 6000, nextDrop = performance.now() + 2500, lastX = null, lastY = null, lastDust = 0;
-      const sprite = (draw) => { const c = document.createElement("canvas"); c.width = c.height = 64; draw(c.getContext("2d")); return c; };
-      const GLOW = sprite((g) => {
+      let W = 0, H = 0, clouds = [], petals = [], dust = [], flock = null;
+      let nextFlock = performance.now() + 5000, lastX = null, lastY = null, lastDust = 0;
+      const sprite = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); return c; };
+
+      // Four soft clouds, built from overlapping puffs with a flat, faintly shaded base.
+      const CLOUDS = [[7, 1.0], [9, 0.8], [6, 1.15], [11, 0.7]].map(([n, tall], v) => sprite(640, 300, (g, w, h) => {
+        const rnd = (i) => { const x = Math.sin((v + 1) * 91.7 + i * 47.3) * 43758.5; return x - Math.floor(x); };
+        const puff = (x, y, r, a) => {
+          const gr = g.createRadialGradient(x, y, 0, x, y, r);
+          gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(0.55, `rgba(255,255,255,${a * 0.75})`); gr.addColorStop(1, "rgba(255,255,255,0)");
+          g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+        };
+        for (let i = 0; i < n; i++) {
+          const k = (i + 0.5) / n, up = Math.sin(k * Math.PI);
+          puff(110 + k * 420 + (rnd(i) - 0.5) * 40, 205 - up * 62 * tall * (0.55 + rnd(i + 20) * 0.75), 46 + up * 50 * (0.7 + rnd(i + 40) * 0.5), 0.92);
+        }
+        for (let i = 0; i < 9; i++) puff(90 + i * 57, 216, 34 + rnd(i + 60) * 16, 0.7);
+        g.globalCompositeOperation = "source-atop";
+        const sh = g.createLinearGradient(0, h * 0.42, 0, h * 0.86);
+        sh.addColorStop(0, "rgba(255,240,214,0)"); sh.addColorStop(1, "rgba(172,206,230,.55)");
+        g.fillStyle = sh; g.fillRect(0, 0, w, h);
+      }));
+      // Petals: [tip, base] colours, drawn as one curled petal each.
+      const PETALS = [["#FFB3C6", "#FFE6EC"], ["#FFFFFF", "#FFF0D2"], ["#FFC93F", "#FFE79A"], ["#FF9C75", "#FFD8BC"]].map(([tip, base]) => sprite(64, 64, (g) => {
+        const gr = g.createLinearGradient(32, 60, 32, 4); gr.addColorStop(0, base); gr.addColorStop(1, tip);
+        g.fillStyle = gr; g.shadowColor = "rgba(150,90,40,.28)"; g.shadowBlur = 3; g.shadowOffsetY = 1;
+        g.fill(new Path2D("M32 60C12 48 8 20 27 6Q32 11 37 6C56 20 52 48 32 60Z"));
+      }));
+      const POLLEN = sprite(64, 64, (g) => {
         const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-        gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.16, "rgba(236,242,255,.9)");
-        gr.addColorStop(0.42, "rgba(170,196,255,.22)"); gr.addColorStop(1, "rgba(150,180,255,0)");
+        gr.addColorStop(0, "rgba(255,190,40,1)"); gr.addColorStop(0.28, "rgba(255,205,80,.75)"); gr.addColorStop(1, "rgba(255,220,130,0)");
         g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
       });
-      const WARM = sprite((g) => {   // a warm four-point star
-        g.shadowColor = "rgba(243,210,188,.95)"; g.shadowBlur = 8;
-        g.fillStyle = "#FBE3D1"; g.fill(new Path2D(starPath(32, 32, 20, 3.6, 4)));
+      const DAISY = sprite(96, 96, (g) => {
+        g.translate(48, 48); g.shadowColor = "rgba(120,80,40,.45)"; g.shadowBlur = 5;
+        g.fillStyle = "#FFFFFF";
+        for (let i = 0; i < 11; i++) { g.save(); g.rotate(i / 11 * Math.PI * 2); g.beginPath(); g.ellipse(0, -25, 8.4, 17, 0, 0, Math.PI * 2); g.fill(); g.restore(); }
+        g.shadowBlur = 0; const c = g.createRadialGradient(-3, -3, 1, 0, 0, 13); c.addColorStop(0, "#FFE27A"); c.addColorStop(1, "#F2A51E");
+        g.fillStyle = c; g.beginPath(); g.arc(0, 0, 12, 0, Math.PI * 2); g.fill();
       });
-      const SPARK = sprite((g) => {  // a four-point sparkle, like the site's twinkles
-        g.shadowColor = "rgba(160,190,255,.95)"; g.shadowBlur = 8;
-        g.fillStyle = "#DCE6FF"; g.fill(new Path2D(starPath(32, 32, 22, 4, 4)));
-      });
+
       const petal = (anywhere) => ({
         x: Math.random() * W, y: anywhere ? Math.random() * H : -30 - Math.random() * 80,
-        s: 6 + Math.random() * 9, vy: 10 + Math.random() * 16, sway: 10 + Math.random() * 26, ph: Math.random() * 6.3,
-        rot: Math.random() * 6.3, vr: (Math.random() - 0.5) * 0.7, kind: Math.random() < 0.35 ? 2 : Math.random() < 0.5 ? 1 : 0, a: 0.3 + Math.random() * 0.4, z: 0.3 + Math.random() * 0.7
+        s: 6 + Math.random() * 7, vy: 13 + Math.random() * 18, sway: 14 + Math.random() * 34, ph: Math.random() * 6.3,
+        rot: Math.random() * 6.3, vr: (Math.random() - 0.5) * 0.9, tumble: 0.7 + Math.random() * 1.1, img: PETALS[(Math.random() * PETALS.length) | 0], a: 0.65 + Math.random() * 0.35, z: 0.3 + Math.random() * 0.7
       });
       function seed() {
-        const n = Math.round((W * H) / 6500);
-        stars = Array.from({ length: n }, () => {
-          const z = Math.random();
-          return { x: Math.random() * W, y: Math.random() * H, z, r: 0.45 + z * z * 1.2 + (Math.random() < 0.05 ? 0.9 : 0),
-            a: 0.35 + Math.random() * 0.6, tw: Math.random() * 6.3, ts: 0.5 + Math.random() * 1.8, blue: Math.random() < 0.3 };
-        });
-        petals = Array.from({ length: Math.max(8, Math.round((W * H) / 75000)) }, () => petal(true));
-        // Constellations: a few made-up star figures, spread across the sky.
-        const n2 = Math.max(3, Math.round((W * H) / 260000));
-        cons = Array.from({ length: n2 }, (_, i) => {
-          const shape = SHAPES[i % SHAPES.length], sc = 0.8 + Math.random() * 0.6;
-          return { x: ((i + 0.2 + Math.random() * 0.6) / n2) * W, y: H * (0.08 + Math.random() * 0.62), z: 0.35 + Math.random() * 0.3,
-            pts: shape.pts.map(([px, py]) => [px * sc, py * sc]), lines: shape.lines, ph: Math.random() * 6.3, rot: (Math.random() - 0.5) * 0.6 };
-        });
+        const n = Math.max(4, Math.round(W / 230));
+        clouds = Array.from({ length: n }, (_, i) => {
+          const z = (i * 0.618) % 1;
+          return { x: ((i + 0.15 + Math.random() * 0.7) / n) * W, y: H * (0.04 + ((i * 0.37 + Math.random() * 0.12) % 0.56)), z, w: (0.55 + z * 0.75) * Math.min(430, 210 + W * 0.13), v: 2.5 + z * 6, img: CLOUDS[i % CLOUDS.length], a: 0.62 + z * 0.33 };
+        }).sort((a, b) => a.z - b.z);
+        petals = Array.from({ length: Math.max(8, Math.round((W * H) / 70000)) }, () => petal(true));
       }
       function size() {
         const D = Math.min(window.devicePixelRatio || 1, 1.75);
         const w0 = W, h0 = H;
         W = window.innerWidth; H = window.innerHeight;
-        // drawn figures keep their shape and their place in the sky
+        // daisy chains keep their shape and their place in the sky
         if (w0) drawn.forEach((f) => { const mx = (W - w0) * f.pts[0][0] / w0, my = (H - h0) * f.pts[0][1] / h0; f.pts.forEach((q) => { q[0] += mx; q[1] += my; }); });
         cv.width = Math.round(W * D); cv.height = Math.round(H * D);
         ctx.setTransform(D, 0, 0, D, 0, 0); seed();
       }
-      /* Draw your own constellation: press on empty sky and drag. The figure is
-         made of straight lines only: a line stretches from the last star to the
-         pointer, and a new star drops where you turn a corner or when the line
-         gets long. On release it settles to look like the other constellations.
-         Points are kept in sky coordinates, so the figure moves with the camera
-         and the scroll like the rest of the sky. Mouse only: a finger scrolls. */
-      const DRAW = { z: 0.4, corner: 11, min: 26, long: [62, 104], snap: 26, maxStars: 60, maxFigures: 12, settle: 1.6 };
-      const drawn = [];      // finished figures (and the one in progress, last)
-      let live = null;       // the figure being drawn
+      /* Draw your own daisy chain: press on empty sky and drag. Straight green
+         stems join the daisies: a stem stretches from the last daisy to the
+         pointer, and a new daisy opens where you turn a corner or when the
+         stem gets long. Points are kept in sky coordinates, so the chain moves
+         with the camera and the scroll like the clouds. Mouse only: a finger scrolls. */
+      const DRAW = { z: 0.4, corner: 11, min: 26, long: [62, 104], snap: 26, maxDaisies: 60, maxFigures: 12, settle: 1.6 };
+      const drawn = [];      // finished chains (and the one in progress, last)
+      let live = null;       // the chain being drawn
       const shiftX = (z) => -cam.x * (10 + z * 78);
       const shiftY = (z) => -(window.scrollY || 0) * (0.02 + z * 0.07) - cam.y * (7 + z * 48);
       const nextLen = () => DRAW.long[0] + Math.random() * (DRAW.long[1] - DRAW.long[0]);
@@ -1167,7 +1194,7 @@
         const t = e.target; if (!t || !t.closest) return false;
         if (t.closest("a, button, input, textarea, select, label, summary, [role='button'], [role='dialog'], [contenteditable='true'], [data-drag], #site-header")) return false;
         const stage = t.closest(".hero-stage") || (t.closest(".hero") && $(".hero-stage"));
-        if (stage) { const b = stage.getBoundingClientRect(); return e.clientY < b.top + b.height * 0.71; }   // above the moon ground
+        if (stage) { const b = stage.getBoundingClientRect(); return e.clientY < b.top + b.height * 0.64; }   // above the lake
         if (t.closest("p, h1, h2, h3, h4, h5, h6, li, dt, dd, blockquote, figcaption, table, address")) return false;
         for (let n = t; n && n !== document.body; n = n.parentElement) {
           if (n.classList.contains("page-hero")) continue;   // its tint is see-through
@@ -1176,7 +1203,7 @@
         }
         return true;
       }
-      function addStar(q) {
+      function addDaisy(q) {
         live.pts.push([q[0], q[1]]); live.born.push(performance.now());
         if (live.pts.length > 1) live.lines.push([live.pts.length - 2, live.pts.length - 1]);
         live.trail = []; live.len = nextLen();
@@ -1185,12 +1212,12 @@
         if (!live) return;
         const f = live, last = f.pts[f.pts.length - 1];
         document.documentElement.classList.remove("drawing");
-        // Ending on one of its own stars closes the shape; otherwise the last star lands here.
+        // Ending on one of its own daisies closes the chain; otherwise the last daisy lands here.
         if (f.moved && gap(last, f.tip) > 6) {
           let near = -1, best = DRAW.snap;
           f.pts.forEach((q, i) => { const d = gap(q, f.tip); if (i < f.pts.length - 2 && d < best) { best = d; near = i; } });
           if (near >= 0) f.lines.push([f.pts.length - 1, near]);
-          else if (gap(last, f.tip) > 14 || f.pts.length < 2) addStar(f.tip);
+          else if (gap(last, f.tip) > 14 || f.pts.length < 2) addDaisy(f.tip);
         }
         live = null; f.done = performance.now();
         if (f.pts.length < 2) { drawn.splice(drawn.indexOf(f), 1); return; }   // just a click
@@ -1202,7 +1229,7 @@
         endDraw();
         const q = [e.clientX - shiftX(DRAW.z), e.clientY - shiftY(DRAW.z)];
         live = { z: DRAW.z, pts: [], born: [], lines: [], trail: [], tip: q, sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY, ph: Math.random() * 6.3, moved: false, done: 0, gone: 0 };
-        addStar(q); drawn.push(live);
+        addDaisy(q); drawn.push(live);
       });
       window.addEventListener("pointermove", (e) => {
         if (!live || e.pointerType !== "mouse") return;
@@ -1212,11 +1239,11 @@
           live.moved = true; document.documentElement.classList.add("drawing");
         }
         live.cx = e.clientX; live.cy = e.clientY;
-        // On the home hero the moon ground hides the sky, so the line stops at the horizon.
+        // On the home hero the hills hide the sky, so the stem stops above them.
         const stage = $(".hero-stage"), b = stage && stage.getBoundingClientRect();
-        if (b && b.bottom > 0) live.cy = Math.min(live.cy, b.top + b.height * 0.71);
+        if (b && b.bottom > 0) live.cy = Math.min(live.cy, b.top + b.height * 0.64);
         const q = live.tip = [live.cx - shiftX(live.z), live.cy - shiftY(live.z)];
-        if (live.pts.length >= DRAW.maxStars) return;
+        if (live.pts.length >= DRAW.maxDaisies) return;
         const a = live.pts[live.pts.length - 1], L = gap(a, q);
         // The point of the path that strays furthest from the straight line is the corner.
         let far = null, off = DRAW.corner;
@@ -1226,8 +1253,8 @@
           if (o > off && gap(a, t) > DRAW.min) { off = o; far = t; }
         });
         live.trail.push(q);
-        if (far) { addStar(far); live.trail.push(q); }
-        else if (L > live.len) addStar(q);
+        if (far) { addDaisy(far); live.trail.push(q); }
+        else if (L > live.len) addDaisy(q);
       }, { passive: true });
       window.addEventListener("pointerup", endDraw);
       window.addEventListener("pointercancel", endDraw);
@@ -1238,68 +1265,74 @@
       size();
       let rz = 0; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(size, 150); });
 
-      // Moving the pointer sends unseen waves through the stars and constellations
-      // (they part and brighten around it, no rings are drawn) and leaves stardust;
-      // a click or tap sends a bigger wave.
+      // Moving the pointer sends unseen gusts through the petals and daisy chains
+      // and leaves a little pollen; a click or tap sends a bigger gust.
       window.addEventListener("pointermove", (e) => {
         const x = e.clientX, y = e.clientY;
         if (lastX === null) { lastX = x; lastY = y; return; }
         const d = Math.hypot(x - lastX, y - lastY), now = performance.now();
-        if (d > 70) { addRipple(x, y, 0.35 + Math.min(0.65, d / 260), true); lastX = x; lastY = y; }
-        if (now - lastDust > 24 && dust.length < 90) {
+        if (d > 70) { addGust(x, y, 0.35 + Math.min(0.65, d / 260)); lastX = x; lastY = y; }
+        if (now - lastDust > 30 && dust.length < 80) {
           lastDust = now;
-          dust.push({ x, y, vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.5) * 14 - 8, t0: now, life: 1000 + Math.random() * 700, s: 1.4 + Math.random() * 2.2, spark: Math.random() < 0.5, rot: Math.random() * 1.6 });
+          dust.push({ x, y, vx: (Math.random() - 0.5) * 18, vy: Math.random() * 16 - 2, t0: now, life: 1000 + Math.random() * 800, s: 1.6 + Math.random() * 2, img: Math.random() < 0.38 ? PETALS[(Math.random() * PETALS.length) | 0] : null, rot: Math.random() * 6.3 });
         }
       }, { passive: true });
-      window.addEventListener("pointerdown", (e) => addRipple(e.clientX, e.clientY, 1.1, true), { passive: true });
+      window.addEventListener("pointerdown", (e) => addGust(e.clientX, e.clientY, 1.1), { passive: true });
 
-      // One constellation: thin straight lines, then its stars. lift (0…1) brightens it while it is drawn.
-      function figure(P, lines, ph, t, fade, lift) {
-        const breathe = 0.75 + 0.25 * Math.sin(t * 0.6 + ph);
-        ctx.globalAlpha = (0.16 * breathe + 0.34 * lift) * fade; ctx.strokeStyle = "#B4C6FF"; ctx.lineWidth = 0.8;
+      // One daisy chain: straight stems with a small leaf on each, then its daisies.
+      // Each point is [x, y, how freshly opened or pushed 0…1, size 0…1].
+      function chain(P, lines, ph, t, fade) {
+        ctx.globalAlpha = fade; ctx.strokeStyle = "#5C9A48"; ctx.fillStyle = "#74B255"; ctx.lineWidth = 1.7; ctx.lineCap = "round";
         ctx.beginPath(); lines.forEach(([a, b]) => { ctx.moveTo(P[a][0], P[a][1]); ctx.lineTo(P[b][0], P[b][1]); }); ctx.stroke();
-        P.forEach(([x, y, glow], k) => {
-          const r = (k % 3 === 0 ? 2.2 : 1.6) * (1 + glow);
-          ctx.globalAlpha = Math.max(0, Math.min(1, (0.55 + 0.35 * Math.sin(t * 1.3 + ph + k)) * fade + glow * 0.6 * fade));
-          ctx.drawImage(GLOW, x - r * 3.2, y - r * 3.2, r * 6.4, r * 6.4);
+        lines.forEach(([a, b], i) => {
+          const L = Math.hypot(P[b][0] - P[a][0], P[b][1] - P[a][1]); if (L < 34) return;
+          ctx.save(); ctx.translate((P[a][0] + P[b][0]) / 2, (P[a][1] + P[b][1]) / 2);
+          ctx.rotate(Math.atan2(P[b][1] - P[a][1], P[b][0] - P[a][0]) + (i % 2 ? 0.65 : -0.65));
+          ctx.beginPath(); ctx.ellipse(6, 0, 6.5, 2.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        });
+        P.forEach(([x, y, fresh, grow], k) => {
+          const r = (k % 3 === 0 ? 11 : 8.8) * (grow == null ? 1 : grow) * (1 + fresh * 0.25);
+          ctx.save(); ctx.translate(x, y); ctx.rotate(k * 1.1 + Math.sin(t * 0.7 + ph + k) * 0.09); ctx.drawImage(DAISY, -r, -r, r * 2, r * 2); ctx.restore();
         });
       }
 
       frames.push((now) => {
         const dt = Math.min(0.05, (now - (frames.last || now)) / 1000); frames.last = now;
-        const y0 = window.scrollY || 0;
-        const fade = 1 - Math.max(0, Math.min(1, (y0 - H * 0.6) / H)) * 0.55;   // same fade as the old stars
+        const y0 = window.scrollY || 0, t = now / 1000;
+        const away = Math.max(0, Math.min(1, (y0 - H * 0.6) / H));   // 0 on the first screen … 1 further down
         ctx.clearRect(0, 0, W, H);
-        // A ring now and then, like a drop on still water.
-        if (now > nextDrop) { addRipple(Math.random() * W, Math.random() * H * 0.85, 0.3 + Math.random() * 0.25); nextDrop = now + 1800 + Math.random() * 2600; }
-        while (ripples.length && (now - ripples[0].t0) / 1000 > RIP.life) ripples.shift();
+        while (gusts.length && (now - gusts[0].t0) / 1000 > GUST.life) gusts.shift();
 
-        // Ripple rings: a bright leading ring and two fainter ones behind it.
-        ctx.lineWidth = 1;
-        ripples.forEach((r) => {
-          if (r.quiet) return;
-          const age = (now - r.t0) / 1000, k = 1 - age / RIP.life, R = 24 + age * RIP.speed, al = 0.2 * r.s * k * k;
-          [[1, 1], [0.72, 0.5], [0.46, 0.25]].forEach(([m, f]) => {
-            ctx.strokeStyle = `rgba(196,214,255,${(al * f).toFixed(3)})`;
-            ctx.beginPath(); ctx.arc(r.x, r.y, R * m, 0, Math.PI * 2); ctx.stroke();
-          });
+        // Clouds, far ones first.
+        clouds.forEach((c) => {
+          c.x += c.v * dt;
+          const span = W + c.w * 1.5, hh = c.w * 300 / 640, tall = H + hh * 1.5;
+          let x = c.x - cam.x * (12 + c.z * 80), y = c.y - y0 * (0.02 + c.z * 0.07) - cam.y * (7 + c.z * 46);
+          x = ((x + c.w) % span + span) % span - c.w; y = ((y + hh) % tall + tall) % tall - hh;
+          ctx.globalAlpha = c.a * (1 - away * 0.35);
+          ctx.drawImage(c.img, x, y, c.w, hh);
         });
 
-        const t = now / 1000;
-        // Constellations: faint lines between brighter, slowly breathing stars.
-        cons.forEach((c) => {
-          let ox = c.x - cam.x * (10 + c.z * 78), oy = c.y - y0 * (0.02 + c.z * 0.07) - cam.y * (7 + c.z * 48);
-          ox = ((ox % (W + 200)) + W + 200) % (W + 200) - 100; oy = ((oy % (H + 200)) + H + 200) % (H + 200) - 100;
-          const cr = Math.cos(c.rot), sr = Math.sin(c.rot);
-          const P = c.pts.map(([px, py]) => {
-            let x = ox + px * cr - py * sr, y = oy + px * sr + py * cr;
-            const [push, glow, rx, ry] = rippleAt(x, y, now, RIP.width);
-            if (push) { x += rx * 10; y += ry * 10; }
-            return [x, y, glow];
-          });
-          figure(P, c.lines, c.ph, t, fade, 0);
-        });
-        // The ones the visitor drew: brighter while drawing, then the same as the rest.
+        // Birds now and then: a small loose group, gliding and flapping.
+        if (!flock && now > nextFlock) {
+          const dir = Math.random() < 0.5 ? 1 : -1;
+          flock = { dir, x: dir > 0 ? -60 : W + 60, y: H * (0.10 + Math.random() * 0.22), v: 62 + Math.random() * 26, t0: now,
+            birds: Array.from({ length: 3 + ((Math.random() * 3) | 0) }, (_, i) => ({ x: -i * 30 - Math.random() * 14, y: (i % 2 ? 1 : -1) * i * 8 + Math.random() * 8, s: 7 + Math.random() * 4, ph: Math.random() * 6.3 })) };
+        }
+        if (flock) {
+          const fx = flock.x + flock.dir * flock.v * (now - flock.t0) / 1000;
+          if (fx < -260 || fx > W + 260) { flock = null; nextFlock = now + 12000 + Math.random() * 14000; }
+          else {
+            ctx.strokeStyle = "#6B4A34"; ctx.lineWidth = 1.5; ctx.lineCap = "round"; ctx.globalAlpha = 0.6 * (1 - away * 0.6);
+            flock.birds.forEach((b) => {
+              const x = fx + b.x * flock.dir - cam.x * 34, y = flock.y + b.y + Math.sin(t * 0.8 + b.ph) * 5 - cam.y * 20;
+              const flap = Math.sin(t * 7 + b.ph) * (0.5 + 0.5 * Math.sin(t * 0.9 + b.ph)) * b.s * 0.55;   // flaps, then glides
+              ctx.beginPath(); ctx.moveTo(x - b.s, y - flap); ctx.quadraticCurveTo(x - b.s * 0.45, y - b.s * 0.5 - flap * 0.3, x, y); ctx.quadraticCurveTo(x + b.s * 0.45, y - b.s * 0.5 - flap * 0.3, x + b.s, y - flap); ctx.stroke();
+            });
+          }
+        }
+
+        // The daisy chains the visitor drew.
         for (let i = drawn.length - 1; i >= 0; i--) {
           const f = drawn[i], out = f.gone ? 1 - (now - f.gone) / 1500 : 1;
           if (out <= 0) { drawn.splice(i, 1); continue; }
@@ -1307,74 +1340,38 @@
           const ox = shiftX(f.z), oy = shiftY(f.z);
           const P = f.pts.map(([px, py], k) => {
             let x = ox + px, y = oy + py;
-            const [push, glow, rx, ry] = rippleAt(x, y, now, RIP.width);
-            if (push) { x += rx * 10 * calm; y += ry * 10 * calm; }   // stars hold still while being drawn
-            return [x, y, Math.min(1, glow * calm + Math.max(0, 1 - (now - f.born[k]) / 700))];
+            const [glow, rx, ry] = gustAt(x, y, now, GUST.width);
+            if (glow) { x += rx * 10 * calm; y += ry * 10 * calm; }   // daisies hold still while being drawn
+            const age = (now - f.born[k]) / 420, open = Math.min(1, age);
+            return [x, y, Math.min(1, glow * calm + Math.max(0, 1 - age / 1.7)), 1 - Math.pow(1 - open, 3)];
           });
           let lines = f.lines;
-          if (f === live && f.moved) { P.push([f.cx, f.cy, 0.3]); lines = lines.concat([[P.length - 2, P.length - 1]]); }
-          figure(P, lines, f.ph, t, fade * out, 1 - calm);
+          if (f === live && f.moved) { P.push([f.cx, f.cy, 0, 0.55]); lines = lines.concat([[P.length - 2, P.length - 1]]); }
+          chain(P, lines, f.ph, t, 0.95 * out);
         }
 
-        // Stars.
-        for (let i = 0; i < stars.length; i++) {
-          const st = stars[i];
-          let x = st.x - cam.x * (10 + st.z * 78), y = st.y - y0 * (0.02 + st.z * 0.07) - cam.y * (7 + st.z * 48);
-          x = ((x % W) + W) % W; y = ((y % H) + H) % H;
-          const [push, glow, rx, ry] = rippleAt(x, y, now, RIP.width);
-          if (push) { x += rx * 10; y += ry * 10; }
-          const a = st.a * (0.62 + 0.38 * Math.sin(t * st.ts + st.tw)) * fade + glow * 0.7;
-          const r = st.r * (1 + glow * 0.9);
-          ctx.globalAlpha = Math.min(1, a);
-          if (r < 1.05 && glow < 0.05) { ctx.fillStyle = st.blue ? "#C8D7FF" : "#FFFFFF"; ctx.fillRect(x - r / 2, y - r / 2, r, r); }
-          else ctx.drawImage(GLOW, x - r * 3.2, y - r * 3.2, r * 6.4, r * 6.4);
-        }
-
-        // Moon petals drifting down.
+        // Petals tumbling down.
         petals.forEach((p, i) => {
           p.y += p.vy * dt; p.rot += p.vr * dt; p.ph += dt * 0.9;
           if (p.y > H + 30) petals[i] = p = petal(false);
           let x = p.x + Math.sin(p.ph) * p.sway - cam.x * p.z * 68, y = p.y - cam.y * p.z * 40;
-          const [push, , rx, ry] = rippleAt(x, y, now, RIP.width * 1.4);
-          if (push) { x += rx * 14; y += ry * 14; }
-          ctx.globalAlpha = p.a * (0.75 + 0.25 * Math.sin(p.ph * 1.7));
-          ctx.save(); ctx.translate(x, y); ctx.rotate(p.rot);
-          // 0: cool sparkle, 1: warm sparkle, 2: soft round star
-          const sz = p.s * (p.kind === 2 ? 0.75 : 0.9);
-          ctx.drawImage(p.kind === 0 ? SPARK : p.kind === 1 ? WARM : GLOW, -sz, -sz, sz * 2, sz * 2);
+          const [glow, rx, ry] = gustAt(x, y, now, GUST.width * 1.4);
+          if (glow) { x += rx * 20; y += ry * 20; }
+          ctx.globalAlpha = p.a;
+          ctx.save(); ctx.translate(x, y); ctx.rotate(p.rot + Math.sin(p.ph) * 0.5 + glow * 0.8); ctx.scale(0.35 + 0.65 * Math.abs(Math.cos(p.ph * p.tumble)), 1);
+          ctx.drawImage(p.img, -p.s, -p.s, p.s * 2, p.s * 2);
           ctx.restore();
         });
 
-        // Stardust trail behind the pointer.
+        // Pollen and tiny petals behind the pointer.
         for (let i = dust.length - 1; i >= 0; i--) {
           const d = dust[i], age = now - d.t0;
           if (age > d.life) { dust.splice(i, 1); continue; }
           const k = 1 - age / d.life;
           d.x += d.vx * dt; d.y += d.vy * dt;
-          ctx.globalAlpha = k * k * 0.9;
-          if (d.spark) {   // a four-point star, slowly turning
-            ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(d.rot + age * 0.002);
-            ctx.drawImage(SPARK, -d.s * 2.4, -d.s * 2.4, d.s * 4.8, d.s * 4.8); ctx.restore();
-          } else ctx.drawImage(GLOW, d.x - d.s * 3, d.y - d.s * 3, d.s * 6, d.s * 6);
-        }
-
-        // A shooting star every so often.
-        if (!shoot && now > nextShoot) {
-          const ang = (18 + Math.random() * 20) * Math.PI / 180;
-          shoot = { x: Math.random() * W * 0.6, y: Math.random() * H * 0.35, vx: Math.cos(ang) * 900, vy: Math.sin(ang) * 900, t0: now };
-        }
-        if (shoot) {
-          const age = (now - shoot.t0) / 1000;
-          if (age > 0.9) { shoot = null; nextShoot = now + 9000 + Math.random() * 9000; }
-          else {
-            const hx = shoot.x + shoot.vx * age, hy = shoot.y + shoot.vy * age, tl = 0.16;
-            const g = ctx.createLinearGradient(hx - shoot.vx * tl, hy - shoot.vy * tl, hx, hy);
-            g.addColorStop(0, "rgba(220,230,255,0)"); g.addColorStop(1, "rgba(240,244,255,.85)");
-            ctx.globalAlpha = Math.sin((age / 0.9) * Math.PI);
-            ctx.strokeStyle = g; ctx.lineWidth = 1.4;
-            ctx.beginPath(); ctx.moveTo(hx - shoot.vx * tl, hy - shoot.vy * tl); ctx.lineTo(hx, hy); ctx.stroke();
-            ctx.drawImage(GLOW, hx - 5, hy - 5, 10, 10);
-          }
+          ctx.globalAlpha = k * k * 0.95;
+          if (d.img) { ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(d.rot + age * 0.003); const s = d.s * 2.1; ctx.drawImage(d.img, -s, -s, s * 2, s * 2); ctx.restore(); }
+          else ctx.drawImage(POLLEN, d.x - d.s * 2.4, d.y - d.s * 2.4, d.s * 4.8, d.s * 4.8);
         }
         ctx.globalAlpha = 1;
       });
@@ -1490,7 +1487,7 @@
             // Place the band on this letter: CSS measures a gradient from the box's edge along its angle.
             const pad = c.fs * 0.3, W = c.w + pad * 2, H = c.h + pad * 2, mid = (Math.abs(W * ux) + Math.abs(H * uy)) / 2 + pos;
             const p = (k) => (mid + k * band).toFixed(1) + "px", deg = (Math.atan2(ux, -uy) * 180 / Math.PI).toFixed(1);
-            c.el.style.setProperty("--shine", `linear-gradient(${deg}deg, rgba(150,186,255,0) ${p(-2.1)}, rgba(150,186,255,.6) ${p(-1)}, #fff ${p(-0.3)}, #fff ${p(0.3)}, rgba(255,216,165,.6) ${p(1)}, rgba(255,216,165,0) ${p(2.1)})`);
+            c.el.style.setProperty("--shine", `linear-gradient(${deg}deg, rgba(240,110,20,0) ${p(-2.1)}, rgba(244,120,20,.85) ${p(-1)}, #FFC22E ${p(-0.3)}, #FFC22E ${p(0.3)}, rgba(244,120,20,.85) ${p(1)}, rgba(240,110,20,0) ${p(2.1)})`);
             c.el.style.setProperty("--lit", a.toFixed(3));
             if (!c.lit) { c.lit = true; c.el.classList.add("lit"); }
           } else if (c.lit) { c.lit = false; c.el.classList.remove("lit"); c.el.style.removeProperty("--shine"); c.el.style.removeProperty("--lit"); }
@@ -1526,7 +1523,7 @@
       m.addEventListener("lostpointercapture", up);
     }
 
-    /* 7. Cards and moon tiles lean toward the pointer, with a soft light in
+    /* 7. Cards and flower tiles lean toward the pointer, with a soft light in
           their own topic colour following it. 11. Pill buttons are drawn
           gently toward the pointer. */
     function pointerToys() {
@@ -1548,9 +1545,9 @@
             el.style.setProperty("--lx", st.lx.toFixed(1) + "%"); el.style.setProperty("--ly", st.ly.toFixed(1) + "%");
             el.style.setProperty("--glow", st.h.toFixed(3));
           } else if (st.kind === "tile") {
-            const art = $(".tile-art", el), moonEl = $(".tile-moon", el), flare = $(".tile-flare", el);
+            const art = $(".tile-art", el), bloomEl = $(".tile-bloom", el), flare = $(".tile-flare", el);
             if (art) art.style.transform = done && !st.th ? "" : `perspective(900px) rotateX(${(-st.y * 7).toFixed(2)}deg) rotateY(${(st.x * 8).toFixed(2)}deg)`;
-            if (moonEl) moonEl.style.translate = `${(st.x * 14).toFixed(2)}px ${(st.y * 14).toFixed(2)}px`;
+            if (bloomEl) bloomEl.style.translate = `${(st.x * 14).toFixed(2)}px ${(st.y * 14).toFixed(2)}px`;
             if (flare && art) flare.style.translate = `${(st.x * art.offsetWidth * 0.5).toFixed(1)}px ${((st.y + 1) * art.offsetHeight * 0.4).toFixed(1)}px`;
           } else {
             el.style.translate = done && !st.th ? "" : `${(st.x * 7).toFixed(2)}px ${(st.y * 5).toFixed(2)}px`;
@@ -1597,7 +1594,7 @@
     };
   })();
 
-  /* ---------- Night sky, decorations, parallax & scroll reveal ----------
+  /* ---------- Sky, decorations, parallax & scroll reveal ----------
      Parallax is decorative only. Everything is skipped when the visitor has
      asked their device to reduce motion. */
   function decorate(root) {
@@ -1606,7 +1603,7 @@
   }
   const motion = (function () {
     const reduce = REDUCE;
-    let hero = null, stage = null, par = [], rows = [], stars = null, layers = [], orn = null, ticking = false, io = null, lastY = 0;
+    let hero = null, stage = null, par = [], rows = [], warm = null, orn = null, ticking = false, io = null, lastY = 0;
     // Marquee: extra offset from dragging it, and each row's repeat width.
     let mq = 0; const rowW = new Map();
     // Card and tile grids lean a little with scroll speed, then settle.
@@ -1621,7 +1618,6 @@
     }
     const pending = new Set();
     const show = (el) => { el.classList.add("in"); pending.delete(el); if (io) io.unobserve(el); };
-    const SKY_SPEEDS = [0.02, 0.05, 0.09];
     const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
     function measureHeader() {
@@ -1632,17 +1628,16 @@
     function collect() {
       hero = $("#hero"); stage = hero && $(".hero-stage", hero);
       par = $$("[data-speed]"); rows = $$("[data-marquee]");
-      stars = $(".sky .stars"); layers = $$(".sky i");
+      warm = $(".sky .warm");
       grids = $$(".cards, .tiles");
       measureRows();
     }
     function update() {
       ticking = false;
       const y = window.scrollY || 0, vh = window.innerHeight;
-      // Stars drift slowly and fade once you leave the first screen.
-      layers.forEach((l, i) => { l.style.backgroundPosition = `0 ${(-y * SKY_SPEEDS[i]).toFixed(1)}px`; });
-      if (stars) stars.style.opacity = (1 - clamp((y - vh * 0.6) / vh, 0, 1) * 0.55).toFixed(3);
-      // Pinned hero: the moon grows as you scroll.
+      // The sky turns from light blue to warm cream once you leave the first screen.
+      if (warm) warm.style.opacity = (clamp((y - vh * 0.95) / (vh * 0.55), 0, 1) * 0.94).toFixed(3);
+      // Pinned hero: the sun grows as you scroll.
       if (hero && stage) {
         const r = hero.getBoundingClientRect(), travel = Math.max(1, hero.offsetHeight - stage.offsetHeight);
         if (r.bottom > -50) {
@@ -1711,7 +1706,7 @@
     }
 
     const HEADINGS = ".hero h1, .big-title, .deco-title, .page-hero h1, .prose > h2, .split > div > h2, .breathe-card > h2";
-    const REVEAL = ".title-block > .title-notes, .tiles > li, .picker-box, .hotlines > li, .cards > li, .calm-grid .breathe-card, .prose > :not(h2), .split > aside, .split > div > :not(h2), .marquee-moon";
+    const REVEAL = ".title-block > .title-notes, .tiles > li, .picker-box, .hotlines > li, .cards > li, .calm-grid .breathe-card, .prose > :not(h2), .split > aside, .split > div > :not(h2), .marquee-sun";
     function observe(root) {
       if (!("IntersectionObserver" in window)) return;
       if (!io) io = new IntersectionObserver((entries) => entries.forEach((e) => {
@@ -1739,7 +1734,7 @@
       start() {
         const sky = document.createElement("div");
         sky.className = "sky"; sky.setAttribute("aria-hidden", "true");
-        sky.innerHTML = '<b class="stars"><i class="s1"></i><i class="s2"></i><i class="s3"></i></b>';
+        sky.innerHTML = '<i class="warm"></i><i class="clouds"></i>';
         document.body.prepend(sky);
         orn = document.createElement("div");
         orn.className = "scroll-orn"; orn.setAttribute("aria-hidden", "true"); orn.innerHTML = DECOR.ornament;

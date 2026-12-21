@@ -35,13 +35,13 @@ const SITE = {
   contactEmail: "hello@sunnyvalewellbeing.org"
 };
 
-/* Need-based categories. The site is dark navy, so `color` is a soft, light
-   accent that reads well on dark backgrounds. `phase` is the moon phase drawn
-   on the category's card (0 = new moon, 0.5 = half, 1 = full; negative values
-   are waning). */
+/* Need-based categories. The site is light, so `color` is a deep accent that
+   reads well on cream. `flower` is the picture on the category's card: "sun",
+   "daisy", "cosmos", "bluebell", "sunflower", "marigold", "blossom" or "lotus"
+   (drawn by bloom() in js/app.js). */
 const CATEGORIES = [
   {
-    id: "now", name: "Get help now", short: "Help now", color: "#F2AE9C", phase: 1,
+    id: "now", name: "Get help now", short: "Help now", color: "#A52C19", flower: "sun",
     icon: "lifebuoy",
     blurb: "If you're in crisis or worried about someone, you can talk to a caring person right now — free, any time.",
     subs: [
@@ -52,7 +52,7 @@ const CATEGORIES = [
     ]
   },
   {
-    id: "counseling", name: "Counseling you can afford", short: "Counseling", color: "#93CFD6", phase: 0.75,
+    id: "counseling", name: "Counseling you can afford", short: "Counseling", color: "#0A616C", flower: "daisy",
     icon: "chat",
     blurb: "Therapy can cost $150–$200 a session. These places offer free, sliding-scale or Medi-Cal counseling instead.",
     subs: [
@@ -63,7 +63,7 @@ const CATEGORIES = [
     ]
   },
   {
-    id: "school", name: "School & teen stress", short: "School stress", color: "#B9B2F2", phase: 0.5,
+    id: "school", name: "School & teen stress", short: "School stress", color: "#5F45B4", flower: "cosmos",
     icon: "book",
     blurb: "Grades, college pressure, not enough sleep. Free help at school, places made for teens, and people your age to talk to.",
     subs: [
@@ -74,7 +74,7 @@ const CATEGORIES = [
     ]
   },
   {
-    id: "work", name: "Job loss & career stress", short: "Job stress", color: "#A3C4EA", phase: 0.22,
+    id: "work", name: "Job loss & career stress", short: "Job stress", color: "#23599A", flower: "bluebell",
     icon: "briefcase",
     blurb: "Layoffs and job worries weigh on the whole family. Get support for your mind and practical help finding what's next.",
     note: "Recently laid off? Ask your former employer's HR whether your Employee Assistance Program (EAP) still covers free counseling sessions. Some plans continue for a while after you leave.",
@@ -85,7 +85,7 @@ const CATEGORIES = [
     ]
   },
   {
-    id: "money", name: "Stressed about money or housing?", short: "Money & housing", color: "#EBCB95", phase: -0.75,
+    id: "money", name: "Stressed about money or housing?", short: "Money & housing", color: "#804C00", flower: "sunflower",
     icon: "home",
     blurb: "Rent, bills and debt can keep anyone up at night. Emotional support plus real help with rent, food and costs.",
     subs: [
@@ -96,7 +96,7 @@ const CATEGORIES = [
     ]
   },
   {
-    id: "culture", name: "In your language & culture", short: "Language & culture", color: "#A6DBB9", phase: 0.95,
+    id: "culture", name: "In your language & culture", short: "Language & culture", color: "#276435", flower: "marigold",
     icon: "globe",
     blurb: "Talk with people who understand your language, your culture and your family — without having to explain everything.",
     subs: [
@@ -108,7 +108,7 @@ const CATEGORIES = [
     ]
   },
   {
-    id: "support", name: "Support groups & someone to talk to", short: "Support groups", color: "#E8B3D5", phase: -0.5,
+    id: "support", name: "Support groups & someone to talk to", short: "Support groups", color: "#9C2D69", flower: "blossom",
     icon: "people",
     blurb: "You don't have to be in crisis to reach out. Warmlines, peer support and groups for people going through the same thing.",
     subs: [
@@ -119,7 +119,7 @@ const CATEGORIES = [
     ]
   },
   {
-    id: "calm", name: "Everyday calm", short: "Everyday calm", color: "#AED6D2", phase: 0.15,
+    id: "calm", name: "Everyday calm", short: "Everyday calm", color: "#14625D", flower: "lotus",
     icon: "leaf",
     blurb: "Small things that help: a breathing exercise, sleep tips, quiet places in Sunnyvale and free apps.",
     subs: [

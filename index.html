@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Imbue:opsz,wght@10..100,100..700&family=Kalnia:wdth,wght@100..125,100..700&family=Manrope:wght@300;400;500;600;700&family=Instrument+Serif:ital@1&family=Ms+Madi&display=swap" rel="stylesheet">
   <script>try{if(sessionStorage.getItem("hub-curtain")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("curtain-in");sessionStorage.removeItem("hub-curtain")}catch(e){}</script>
-  <link rel="stylesheet" href="css/style.css?v=26">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23071229'/%3E%3Cpath d='M40 14a19 19 0 1 0 12 30 15 15 0 1 1-12-30z' fill='%23F3D2BC'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css?v=31">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23A9DCF7'/%3E%3Cg stroke='%23F08A1D' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M32 8v6M32 50v6M8 32h6M50 32h6M15 15l4.3 4.3M44.7 44.7l4.3 4.3M49 15l-4.3 4.3M19.3 44.7l-4.3 4.3'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='13' fill='%23FFC53D'/%3E%3C/svg%3E">
 </head>
 <body data-page="home">
   <div id="site-header"></div>
@@ -19,77 +19,11 @@
     <section class="hero" id="hero" aria-labelledby="hero-title">
       <div class="hero-stage">
         <div class="scene" aria-hidden="true">
-          <div class="nebula"></div>
-          <div class="moon-rig"><img class="hero-moon" src="img/moon.svg" alt=""></div>
-          <span class="deco twinkle t1" data-deco="twinkle"></span>
-          <!-- Ground: far moon ground, then a silver bench (left) and a glowing street
-               lamp (right), then the near ground in front of their feet.
-               js/props3d.js draws the 3D models (assets-3d/*.glb) into each
-               .prop on a WebGL canvas; the CSS planes below are the fallback. -->
-          <div class="ground">
-            <div class="ground-box">
-              <img class="dunes" src="img/dunes-far.svg" alt="">
-              <div class="prop prop-bench">
-                <div class="bench">
-                  <div class="b-back"><i></i><i></i><i></i></div>
-                  <div class="b-seat"><i></i><i></i><i></i><i></i></div>
-                  <div class="b-apron"></div>
-                  <div class="b-side b-left"><svg viewBox="0 0 48 108"><use href="#bench-side"/></svg></div>
-                  <div class="b-side b-right"><svg viewBox="0 0 48 108"><use href="#bench-side"/></svg></div>
-                  <div class="b-post b-fl"></div><div class="b-post b-fr"></div>
-                  <div class="b-post b-bl"></div><div class="b-post b-br"></div>
-                  <div class="b-arm b-al"></div><div class="b-arm b-ar"></div>
-                </div>
-              </div>
-              <div class="prop prop-lamp">
-                <div class="lamp-halo"></div>
-                <div class="lamp">
-                  <div class="l-x l-base"><svg viewBox="0 0 44 60"><use href="#lamp-base"/></svg></div>
-                  <div class="l-x l-base l-y"><svg viewBox="0 0 44 60"><use href="#lamp-base"/></svg></div>
-                  <div class="l-x l-pole"></div><div class="l-x l-pole l-y"></div>
-                  <div class="l-x l-collar"><svg viewBox="0 0 40 40"><use href="#lamp-collar"/></svg></div>
-                  <div class="l-x l-collar l-y"><svg viewBox="0 0 40 40"><use href="#lamp-collar"/></svg></div>
-                  <div class="l-core"></div><div class="l-core l-y"></div>
-                  <div class="l-glass g1"></div><div class="l-glass g2"></div><div class="l-glass g3"></div><div class="l-glass g4"></div>
-                  <div class="l-x l-cap"><svg viewBox="0 0 60 44"><use href="#lamp-cap"/></svg></div>
-                  <div class="l-x l-cap l-y"><svg viewBox="0 0 60 44"><use href="#lamp-cap"/></svg></div>
-                </div>
-              </div>
-              <img class="dunes" src="img/dunes-near.svg" alt="">
-              <div class="lamp-pool"></div>
-              <svg class="prop-defs" width="0" height="0" aria-hidden="true">
-                <defs>
-                  <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="#FBFDFF"/><stop offset=".35" stop-color="#C6CFDF"/><stop offset=".7" stop-color="#8B96AC"/><stop offset="1" stop-color="#5C667B"/>
-                  </linearGradient>
-                  <linearGradient id="iron" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0" stop-color="#262D40"/><stop offset=".4" stop-color="#9AA6BE"/><stop offset=".6" stop-color="#4A5369"/><stop offset="1" stop-color="#1E2434"/>
-                  </linearGradient>
-                  <g id="bench-side" fill="none" stroke="url(#silver)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M9 106 C10 88 8 72 8 60 C8 40 5 22 3 4"/>
-                    <path d="M40 106 C38 94 42 84 41 72 C40 62 42 50 42 40"/>
-                    <path d="M6 37 C18 33 32 33 42 38 C47 41 47 47 42 47 C38 47 38 43 41 42"/>
-                    <path d="M7 60 H44"/>
-                    <path d="M9 104 c-3 0-5 2-5 4M40 104 c3 0 5 2 5 4" stroke-width="2.4"/>
-                    <path d="M10 82 C18 74 30 74 38 82" stroke-width="2"/>
-                  </g>
-                  <g id="lamp-base">
-                    <path d="M4 60 H40 L36 52 H8 Z M9 52 C9 40 14 34 16 18 H28 C30 34 35 40 35 52 Z M14 18 H30 L28 10 H16 Z M18 10 H26 V0 H18 Z" fill="url(#iron)"/>
-                    <path d="M12 44 C16 40 28 40 32 44" fill="none" stroke="#C9D2E4" stroke-opacity=".7" stroke-width="1.2"/>
-                  </g>
-                  <g id="lamp-collar" fill="none" stroke="url(#iron)" stroke-width="2.6" stroke-linecap="round">
-                    <path d="M20 40 V8"/><path d="M20 30 C10 30 4 22 6 14 C7 10 12 10 12 14"/><path d="M20 30 C30 30 36 22 34 14 C33 10 28 10 28 14"/>
-                    <path d="M8 6 H32" stroke-width="3.4"/>
-                  </g>
-                  <g id="lamp-cap">
-                    <path d="M4 44 H56 L46 34 L30 12 L14 34 Z" fill="url(#iron)"/>
-                    <path d="M30 12 V2" stroke="url(#iron)" stroke-width="3"/><circle cx="30" cy="3" r="3" fill="#C9D2E4"/>
-                    <path d="M8 42 H52" stroke="#E7ECF5" stroke-opacity=".6" stroke-width="1"/>
-                  </g>
-                </defs>
-              </svg>
-            </div>
-          </div>
+          <div class="haze"></div>
+          <div class="sun-rig"><img class="sun-rays" src="img/sun-rays.svg" alt=""><img class="hero-sun" src="img/sun.svg" alt=""></div>
+          <span class="deco blossom t1" data-deco="blossom"></span>
+          <!-- The lake: js/lake3d.js draws it in 3D here; the picture is the fallback. -->
+          <div class="ground"><img class="lake-img" src="img/lake.svg" alt=""></div>
         </div>
         <div class="wrap hero-copy">
           <p class="eyebrow">Community wellness &amp; resource center</p>
@@ -117,9 +51,9 @@
 
     <section class="section topics" aria-labelledby="tiles-title">
       <div class="deco-layer" aria-hidden="true">
-        <span class="deco constellation c1" data-deco="constellation" data-speed=".25"></span>
-        <span class="deco constellation c2" data-deco="constellation" data-speed="-.15"></span>
-        <span class="deco twinkle t2" data-deco="twinkle" data-speed=".3"></span>
+        <span class="deco cloud c1" data-deco="cloud" data-speed=".25"></span>
+        <span class="deco cloud c2" data-deco="cloud" data-speed="-.15"></span>
+        <span class="deco blossom t2" data-deco="blossom" data-speed=".3"></span>
       </div>
       <div class="wrap">
         <div class="title-block">
@@ -133,7 +67,7 @@
     </section>
 
     <section class="marquee" aria-label="You're not alone. It's okay to ask for help.">
-      <img class="marquee-moon" src="img/moon.svg" alt="" data-speed=".18">
+      <img class="marquee-sun" src="img/sun.svg" alt="" data-speed=".18">
       <div class="marquee-rows" aria-hidden="true">
         <div class="marquee-row outline" data-marquee="-1"></div>
         <div class="marquee-row solid" data-marquee="1"></div>
@@ -166,8 +100,8 @@
   <footer class="site-footer" id="site-footer"></footer>
 
   <noscript><p style="padding:20px;text-align:center">This guide needs JavaScript to show listings. If you need to talk to someone, call or text <a href="tel:988">988</a>, any time.</p></noscript>
-  <script src="js/data.js?v=20"></script>
-  <script src="js/app.js?v=24"></script>
-  <script src="js/props3d.js?v=26"></script>
+  <script src="js/data.js?v=31"></script>
+  <script src="js/app.js?v=31"></script>
+  <script src="js/lake3d.js?v=2"></script>
 </body>
 </html>
