@@ -1020,7 +1020,7 @@
       const stage = $(".hero-stage"); if (!stage) return;
       const moon = $(".moon-rig", stage);
       // [layer, how far it swings (px), how much it turns (deg)] — bigger = nearer
-      const LAYERS = [[".nebula", 18, 0], [".planet-wrap", 46, 0], [".deco.twinkle", 68, 0], [".ground", 50, 4.5], [".hero-copy", -28, 3.6]]
+      const LAYERS = [[".nebula", 18, 0], [".deco.twinkle", 68, 0], [".ground", 50, 4.5], [".hero-copy", -28, 3.6]]
         .map(([sel, k, rot]) => [$(sel, stage), k, rot]).filter((l) => l[0]);
       const MOON_K = 58;
       const bench = $(".bench", stage), lamp = $(".lamp", stage);
@@ -1134,10 +1134,100 @@
       }
       function size() {
         const D = Math.min(window.devicePixelRatio || 1, 1.75);
+        const w0 = W, h0 = H;
         W = window.innerWidth; H = window.innerHeight;
+        // drawn figures keep their shape and their place in the sky
+        if (w0) drawn.forEach((f) => { const mx = (W - w0) * f.pts[0][0] / w0, my = (H - h0) * f.pts[0][1] / h0; f.pts.forEach((q) => { q[0] += mx; q[1] += my; }); });
         cv.width = Math.round(W * D); cv.height = Math.round(H * D);
         ctx.setTransform(D, 0, 0, D, 0, 0); seed();
       }
+      /* Draw your own constellation: press on empty sky and drag. The figure is
+         made of straight lines only: a line stretches from the last star to the
+         pointer, and a new star drops where you turn a corner or when the line
+         gets long. On release it settles to look like the other constellations.
+         Points are kept in sky coordinates, so the figure moves with the camera
+         and the scroll like the rest of the sky. Mouse only: a finger scrolls. */
+      const DRAW = { z: 0.4, corner: 11, min: 26, long: [62, 104], snap: 26, maxStars: 60, maxFigures: 12, settle: 1.6 };
+      const drawn = [];      // finished figures (and the one in progress, last)
+      let live = null;       // the figure being drawn
+      const shiftX = (z) => -cam.x * (10 + z * 78);
+      const shiftY = (z) => -(window.scrollY || 0) * (0.02 + z * 0.07) - cam.y * (7 + z * 48);
+      const nextLen = () => DRAW.long[0] + Math.random() * (DRAW.long[1] - DRAW.long[0]);
+      const gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+      // Only bare sky counts: no controls, cards, draggable things, text to select or solid panels.
+      function onSky(e) {
+        if (e.clientX >= document.documentElement.clientWidth) return false;   // the scrollbar
+        const t = e.target; if (!t || !t.closest) return false;
+        if (t.closest("a, button, input, textarea, select, label, summary, [role='button'], [role='dialog'], [contenteditable='true'], [data-drag], #site-header")) return false;
+        const stage = t.closest(".hero-stage") || (t.closest(".hero") && $(".hero-stage"));
+        if (stage) { const b = stage.getBoundingClientRect(); return e.clientY < b.top + b.height * 0.71; }   // above the sand
+        if (t.closest("p, h1, h2, h3, h4, h5, h6, li, dt, dd, blockquote, figcaption, table, address")) return false;
+        for (let n = t; n && n !== document.body; n = n.parentElement) {
+          if (n.classList.contains("page-hero")) continue;   // its tint is see-through
+          const c = getComputedStyle(n), a = c.backgroundColor.match(/[\d.]+/g) || [];
+          if (c.backgroundImage !== "none" || (a.length === 3 || +a[3] > 0.3)) return false;
+        }
+        return true;
+      }
+      function addStar(q) {
+        live.pts.push([q[0], q[1]]); live.born.push(performance.now());
+        if (live.pts.length > 1) live.lines.push([live.pts.length - 2, live.pts.length - 1]);
+        live.trail = []; live.len = nextLen();
+      }
+      function endDraw() {
+        if (!live) return;
+        const f = live, last = f.pts[f.pts.length - 1];
+        document.documentElement.classList.remove("drawing");
+        // Ending on one of its own stars closes the shape; otherwise the last star lands here.
+        if (f.moved && gap(last, f.tip) > 6) {
+          let near = -1, best = DRAW.snap;
+          f.pts.forEach((q, i) => { const d = gap(q, f.tip); if (i < f.pts.length - 2 && d < best) { best = d; near = i; } });
+          if (near >= 0) f.lines.push([f.pts.length - 1, near]);
+          else if (gap(last, f.tip) > 14 || f.pts.length < 2) addStar(f.tip);
+        }
+        live = null; f.done = performance.now();
+        if (f.pts.length < 2) { drawn.splice(drawn.indexOf(f), 1); return; }   // just a click
+        const keep = drawn.filter((g) => !g.gone);
+        if (keep.length > DRAW.maxFigures) keep[0].gone = performance.now();   // the oldest fades away
+      }
+      window.addEventListener("pointerdown", (e) => {
+        if (e.pointerType !== "mouse" || e.button !== 0 || e.shiftKey || e.ctrlKey || e.metaKey || !onSky(e)) return;
+        endDraw();
+        const q = [e.clientX - shiftX(DRAW.z), e.clientY - shiftY(DRAW.z)];
+        live = { z: DRAW.z, pts: [], born: [], lines: [], trail: [], tip: q, sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY, ph: Math.random() * 6.3, moved: false, done: 0, gone: 0 };
+        addStar(q); drawn.push(live);
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!live || e.pointerType !== "mouse") return;
+        if (!(e.buttons & 1)) { endDraw(); return; }   // let go outside the window
+        if (!live.moved) {
+          if (Math.hypot(e.clientX - live.sx, e.clientY - live.sy) < 7) return;
+          live.moved = true; document.documentElement.classList.add("drawing");
+        }
+        live.cx = e.clientX; live.cy = e.clientY;
+        // On the home hero the sand hides the sky, so the line stops at the horizon.
+        const stage = $(".hero-stage"), b = stage && stage.getBoundingClientRect();
+        if (b && b.bottom > 0) live.cy = Math.min(live.cy, b.top + b.height * 0.71);
+        const q = live.tip = [live.cx - shiftX(live.z), live.cy - shiftY(live.z)];
+        if (live.pts.length >= DRAW.maxStars) return;
+        const a = live.pts[live.pts.length - 1], L = gap(a, q);
+        // The point of the path that strays furthest from the straight line is the corner.
+        let far = null, off = DRAW.corner;
+        live.trail.forEach((t) => {
+          const d = L > 1 ? Math.abs((q[0] - a[0]) * (a[1] - t[1]) - (a[0] - t[0]) * (q[1] - a[1])) / L : gap(a, t);
+          const o = Math.max(d, gap(a, t) - L);   // the second part catches doubling straight back
+          if (o > off && gap(a, t) > DRAW.min) { off = o; far = t; }
+        });
+        live.trail.push(q);
+        if (far) { addStar(far); live.trail.push(q); }
+        else if (L > live.len) addStar(q);
+      }, { passive: true });
+      window.addEventListener("pointerup", endDraw);
+      window.addEventListener("pointercancel", endDraw);
+      window.addEventListener("blur", endDraw);
+      // Don't select text or drag pictures while drawing.
+      ["selectstart", "dragstart"].forEach((n) => document.addEventListener(n, (e) => { if (live) e.preventDefault(); }));
+
       size();
       let rz = 0; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(size, 150); });
 
@@ -1155,6 +1245,18 @@
         }
       }, { passive: true });
       window.addEventListener("pointerdown", (e) => addRipple(e.clientX, e.clientY, 1.1, true), { passive: true });
+
+      // One constellation: thin straight lines, then its stars. lift (0…1) brightens it while it is drawn.
+      function figure(P, lines, ph, t, fade, lift) {
+        const breathe = 0.75 + 0.25 * Math.sin(t * 0.6 + ph);
+        ctx.globalAlpha = (0.16 * breathe + 0.34 * lift) * fade; ctx.strokeStyle = "#B4C6FF"; ctx.lineWidth = 0.8;
+        ctx.beginPath(); lines.forEach(([a, b]) => { ctx.moveTo(P[a][0], P[a][1]); ctx.lineTo(P[b][0], P[b][1]); }); ctx.stroke();
+        P.forEach(([x, y, glow], k) => {
+          const r = (k % 3 === 0 ? 2.2 : 1.6) * (1 + glow);
+          ctx.globalAlpha = Math.max(0, Math.min(1, (0.55 + 0.35 * Math.sin(t * 1.3 + ph + k)) * fade + glow * 0.6 * fade));
+          ctx.drawImage(GLOW, x - r * 3.2, y - r * 3.2, r * 6.4, r * 6.4);
+        });
+      }
 
       frames.push((now) => {
         const dt = Math.min(0.05, (now - (frames.last || now)) / 1000); frames.last = now;
@@ -1188,15 +1290,24 @@
             if (push) { x += rx * 10; y += ry * 10; }
             return [x, y, glow];
           });
-          const breathe = 0.75 + 0.25 * Math.sin(t * 0.6 + c.ph);
-          ctx.globalAlpha = 0.16 * breathe * fade; ctx.strokeStyle = "#B4C6FF"; ctx.lineWidth = 0.8;
-          ctx.beginPath(); c.lines.forEach(([a, b]) => { ctx.moveTo(P[a][0], P[a][1]); ctx.lineTo(P[b][0], P[b][1]); }); ctx.stroke();
-          P.forEach(([x, y, glow], k) => {
-            const r = (k % 3 === 0 ? 2.2 : 1.6) * (1 + glow);
-            ctx.globalAlpha = Math.min(1, (0.55 + 0.35 * Math.sin(t * 1.3 + c.ph + k)) * fade + glow * 0.6);
-            ctx.drawImage(GLOW, x - r * 3.2, y - r * 3.2, r * 6.4, r * 6.4);
-          });
+          figure(P, c.lines, c.ph, t, fade, 0);
         });
+        // The ones the visitor drew: brighter while drawing, then the same as the rest.
+        for (let i = drawn.length - 1; i >= 0; i--) {
+          const f = drawn[i], out = f.gone ? 1 - (now - f.gone) / 1500 : 1;
+          if (out <= 0) { drawn.splice(i, 1); continue; }
+          const calm = f.done ? Math.min(1, (now - f.done) / 1000 / DRAW.settle) : 0;   // 0 drawing … 1 settled
+          const ox = shiftX(f.z), oy = shiftY(f.z);
+          const P = f.pts.map(([px, py], k) => {
+            let x = ox + px, y = oy + py;
+            const [push, glow, rx, ry] = rippleAt(x, y, now, RIP.width);
+            if (push) { x += rx * 10 * calm; y += ry * 10 * calm; }   // stars hold still while being drawn
+            return [x, y, Math.min(1, glow * calm + Math.max(0, 1 - (now - f.born[k]) / 700))];
+          });
+          let lines = f.lines;
+          if (f === live && f.moved) { P.push([f.cx, f.cy, 0.3]); lines = lines.concat([[P.length - 2, P.length - 1]]); }
+          figure(P, lines, f.ph, t, fade * out, 1 - calm);
+        }
 
         // Stars.
         for (let i = 0; i < stars.length; i++) {
@@ -1264,7 +1375,7 @@
 
     /* 3c. The headline's ripple. On unseen.co the letters under the pointer
            react first and the effect then travels outward through the rest of
-           the title. Touching a letter of "Because everyone deserves support"
+           the title. Touching a letter of "Supporting every step forward"
            (with the pointer, or a tap) starts a wave at that letter. As the wave passes,
            each letter wavers strongly as if seen through water (an SVG
            turbulence filter per letter whose strength and pattern change every

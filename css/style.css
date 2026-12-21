@@ -318,8 +318,6 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
   filter: blur(18px);
   transform: translate3d(0, calc(var(--s, 0) * -.35px), 0);
 }
-.planet-wrap { right: -70px; top: calc(var(--head-h, 200px) * .75); width: clamp(180px, 22vw, 300px); transform: translate3d(calc(var(--p, 0) * 6vw), calc(var(--s, 0) * -.6px), 0); opacity: calc(1 - var(--p, 0) * 1.3); }
-.planet { width: 100%; filter: drop-shadow(0 0 40px rgba(120, 160, 240, .35)); }
 .moon-rig {
   --mx: 34vw; --my: 10vh; --ms: 2.3;
   left: 8%; top: calc(var(--head-h, 200px) + 3%); width: clamp(80px, 8vw, 128px); aspect-ratio: 1;
@@ -407,7 +405,6 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes eyebrow-in { from { opacity: 0; letter-spacing: .6em; } }
 .motion-ok .hero-moon { animation: moon-in 2.2s var(--ease-out) calc(.2s + var(--enter, 0s)) backwards; }
-.motion-ok .planet { animation: drift-in 2.4s var(--ease-out) calc(.35s + var(--enter, 0s)) backwards; }
 .motion-ok .ground { animation: rise-in 1.8s var(--ease-out) calc(.05s + var(--enter, 0s)) backwards; }
 .motion-ok .nebula { animation: fade-in 2.6s ease calc(.4s + var(--enter, 0s)) backwards; }
 .motion-ok .eyebrow { animation: eyebrow-in 1.8s var(--ease-out) calc(.25s + var(--enter, 0s)) backwards; }
@@ -758,14 +755,12 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
   .strength { padding: 110px 36px 40px; }
   .section { padding-top: 80px; padding-bottom: 80px; }
   .moon-rig { left: 6%; --mx: 30vw; }
-  .planet-wrap { top: calc(var(--head-h, 200px) + 16px); }
 }
 @media (max-width: 720px) {
   .cards { grid-template-columns: 1fr; }
   .page-title { padding-right: 0; }
   .ph-moon { right: -30px; top: 20px; width: 130px; opacity: .55; }
   .ph-scene .deco { display: none; }
-  .planet-wrap { right: -100px; top: calc(var(--head-h, 200px) + 40px); width: 170px; }
   .moon-rig { left: 58%; top: auto; bottom: calc(var(--land) * .5 + 60px); width: 64px; --mx: -14vw; --my: -14svh; --ms: 2.9; }
   /* the 3D dunes stand taller than the SVG ones, so the moon rises above their ridge */
   .has-gl-ground .moon-rig { bottom: calc(31svh + 14px); transition: bottom 1s var(--ease-out); }
@@ -911,6 +906,8 @@ html.curtain-in::after {
    canvas is running it replaces the CSS star tiles above; with reduced motion
    the CSS stars stay. */
 .sky-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* while a constellation is being drawn on the sky (sky() in js/app.js) */
+html.drawing, html.drawing * { cursor: crosshair !important; }
 .sky.live .stars { display: none; }
 /* Depth for the hero's near layers, which turn slightly toward the camera. */
 .motion-ok .hero-stage, .motion-ok .hero .scene { perspective: 1400px; }
