@@ -303,7 +303,9 @@ main:focus { outline: none; }
    and --p (0 → 1). */
 body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right: 0; z-index: 20; }
 .hero { --travel: 100svh; --land: clamp(150px, min(22vw, 38svh), 320px); position: relative; height: calc(100svh + var(--travel)); }
-.hero-stage { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; display: flex; flex-direction: column; justify-content: center; padding-top: 0; }
+/* the hero text is centred in the sky: between the top bar and the horizon,
+   which sits about 29% of the screen up from the bottom */
+.hero-stage { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; display: flex; flex-direction: column; justify-content: center; padding-top: var(--head-h, 72px); padding-bottom: 29svh; }
 .scene { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
 /* the camera moves these layers with the translate/rotate properties, so name them
    too: the compositor then slides them instead of repainting them every frame */
