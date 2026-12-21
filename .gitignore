@@ -1,0 +1,7 @@
+# Local Claude Code app settings (machine-specific)
+.claude/
+
+# macOS and Python clutter
+.DS_Store
+__pycache__/
+*.pyc

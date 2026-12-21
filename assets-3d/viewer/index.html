@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bench &amp; Lamp - GLB test viewer</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; background: #050D22; color: #E9EDF6; font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; touch-action: none; cursor: grab; }
+  #ui { position: fixed; left: 14px; top: 12px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; max-width: 92vw; }
+  #ui button, #ui select { background: rgba(7, 18, 41, .7); color: #E9EDF6; border: 1px solid rgba(170, 192, 235, .32); border-radius: 999px; padding: 5px 12px; font: inherit; cursor: pointer; }
+  #ui button[aria-pressed="true"] { background: #F3D2BC; color: #0A1430; border-color: #F3D2BC; }
+  #info { position: fixed; left: 14px; bottom: 10px; color: #A6B2CC; font-size: 12px; white-space: pre; }
+  body.clean #ui, body.clean #info { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <select id="scene" aria-label="Scene">
+    <option value="bench">Bench</option>
+    <option value="lamp">Lamp</option>
+    <option value="both">Bench + lamp</option>
+    <option value="ground">Ground (hero camera)</option>
+    <option value="hero">Hero: ground + bench + lamp</option>
+    <option value="hero_mobile">Hero, mobile layout</option>
+  </select>
+  <button id="lampBtn" aria-pressed="true">Lamp light</button>
+  <button id="spinBtn" aria-pressed="false">Turntable</button>
+  <select id="debug" aria-label="Debug view">
+    <option value="0">Lit</option><option value="1">Normals</option><option value="2">Base colour</option>
+    <option value="3">Roughness</option><option value="4">Metalness</option><option value="5">Occlusion</option>
+    <option value="6">Wireframe-ish (UV checker)</option>
+  </select>
+</div>
+<div id="info"></div>
+<script src="viewer.js"></script>
+</body>
+</html>
