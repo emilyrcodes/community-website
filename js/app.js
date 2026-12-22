@@ -1108,7 +1108,7 @@
       const ctx = cv.getContext && cv.getContext("2d"); if (!ctx) return;
       cv.className = "sky-canvas"; host.appendChild(cv); host.classList.add("live");
       let W = 0, H = 0, clouds = [], flock = null;
-      let nextFlock = performance.now() + 5000, lastX = null, lastY = null;
+      let nextFlock = performance.now() + ENTER, first = true, lastX = null, lastY = null;
       const sprite = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); return c; };
 
       // Four soft clouds, built from overlapping puffs with a flat, faintly shaded base.
@@ -1274,9 +1274,10 @@
         });
 
         // Birds now and then: a small loose group, gliding and flapping.
+        // The first group comes in as the page opens, starting right at the edge of the screen.
         if (!flock && now > nextFlock) {
-          const dir = Math.random() < 0.5 ? 1 : -1;
-          flock = { dir, x: dir > 0 ? -60 : W + 60, y: H * (0.10 + Math.random() * 0.22), v: 62 + Math.random() * 26, t0: now,
+          const dir = Math.random() < 0.5 ? 1 : -1, edge = first ? 8 : 60; first = false;
+          flock = { dir, x: dir > 0 ? -edge : W + edge, y: H * (0.10 + Math.random() * 0.22), v: 62 + Math.random() * 26, t0: now,
             birds: Array.from({ length: 3 + ((Math.random() * 3) | 0) }, (_, i) => ({ x: -i * 30 - Math.random() * 14, y: (i % 2 ? 1 : -1) * i * 8 + Math.random() * 8, s: 7 + Math.random() * 4, ph: Math.random() * 6.3 })) };
         }
         if (flock) {
