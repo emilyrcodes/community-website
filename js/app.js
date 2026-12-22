@@ -442,8 +442,7 @@
       <div class="wrap footer-grid">
         <div>
           <a class="brand" href="index.html">${BRAND}</a>
-          <p>Free and low-cost mental health support from dozens of agency websites and PDFs, gathered in one searchable place for every Sunnyvale neighbor.</p>
-          <p class="footer-988"><strong>In crisis?</strong> Call or text <a href="tel:988">988</a>, any time. If someone is in immediate danger, call <a href="tel:911">911</a>.</p>
+          <p>Free and low-cost mental health support, gathered in one searchable place for every Sunnyvale neighbor.</p>
         </div>
         <div><h2>Explore all resources</h2><ul>${CATEGORIES.map((c) => `<li><a href="resources.html?c=${c.id}">${esc(c.name)}</a></li>`).join("")}</ul></div>
         <div><h2>Help for…</h2><ul>${AUDIENCES.map((a) => `<li><a href="resources.html?for=${a.id}">${esc(a.name)}</a></li>`).join("")}</ul>
@@ -1662,7 +1661,7 @@
       el.classList.add("is-split");
     }
 
-    const HEADINGS = ".hero h1, .big-title, .deco-title, .page-hero h1, .prose > h2, .split > div > h2, .breathe-card > h2";
+    const HEADINGS = ".hero h1, .big-title, .page-hero h1, .prose > h2, .split > div > h2, .breathe-card > h2";
     const REVEAL = ".title-block > .title-notes, .tiles > li, .picker-box, .hotlines > li, .cards > li, .calm-grid .breathe-card, .prose > :not(h2), .split > aside, .split > div > :not(h2)";
     function observe(root) {
       if (!("IntersectionObserver" in window)) return;
