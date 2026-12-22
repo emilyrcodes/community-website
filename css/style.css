@@ -850,9 +850,10 @@ html.drawing, html.drawing * { cursor: crosshair !important; }
 .motion-ok .hero-stage, .motion-ok .hero .scene { perspective: 1400px; }
 /* Letter shine: js/app.js (letterShine) lights the letter under the pointer and
    sends a glint on through the next ones. ::after is a copy of the letter filled
-   with that glint (--shine), laid over the real one; --lit is its strength. */
+   with that glint (--shine), laid over the real one; --lit is its strength and
+   --hot how white it is (white at the touch, then blue). */
 .hero .ch { position: relative; display: inline-block; }
-.hero .ch.lit { z-index: 1; text-shadow: 0 0 .07em rgba(24, 104, 232, calc(var(--lit) * .95)), 0 0 .34em rgba(40, 132, 255, calc(var(--lit) * .95)); }
+.hero .ch.lit { z-index: 1; text-shadow: 0 0 .07em rgba(24, 104, 232, calc(var(--lit) * .95)), 0 0 .3em rgba(40, 132, 255, calc(var(--lit) * .95)), 0 0 .62em rgba(255, 255, 255, calc(var(--lit) * var(--hot, 0))); }
 .hero .ch.lit::after { content: attr(data-c); position: absolute; left: -.3em; top: -.3em; padding: .3em; white-space: pre; pointer-events: none; color: transparent; text-shadow: none;
   background: var(--shine); -webkit-background-clip: text; background-clip: text; opacity: var(--lit); }
 .hero .eyebrow .word { display: inline-block; white-space: nowrap; }
