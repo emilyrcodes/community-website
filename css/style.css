@@ -391,7 +391,12 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 /* ---------- The panel that rises over the hero (crisis lines) ---------- */
 .after-hero { --band: 46svh; position: relative; z-index: 3; margin-top: calc(-1 * var(--band)); min-height: var(--band); display: flex; align-items: center; padding: 64px 0 80px; overflow: hidden; }
 .after-hero > .wrap { width: 100%; }
-.intro-grid { max-width: 1100px; }
+/* Glass behind a whole home page section */
+.glass-panel {
+  padding: 46px 48px 40px; border-radius: 32px; border: 1px solid rgba(255, 255, 255, .65);
+  background: var(--glass); box-shadow: var(--glass-edge), 0 14px 38px rgba(28, 84, 150, .14);
+  -webkit-backdrop-filter: blur(7px) saturate(1.1); backdrop-filter: blur(7px) saturate(1.1);
+}
 .after-hero .big-title { margin-bottom: 30px; }
 .hotlines { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(max-content, 1fr)); border-top: 1px solid var(--line); }
 .hotlines a { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 20px 16px 18px 0; text-decoration: none; color: var(--text); height: 100%; }
@@ -751,6 +756,8 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
   .tiles { grid-template-columns: repeat(2, 1fr); gap: 56px 40px; }
   .tiles > li:nth-child(4n+2), .tiles > li:nth-child(4n+4) { margin-top: 0; }
   .tiles > li:nth-child(even) { margin-top: 80px; }
+}
+@media (max-width: 1200px) {
   .hotlines { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hotlines li:nth-child(3) a { padding-left: 0; border-left: 0; }
   .hotlines li:nth-child(n+3) a { border-top: 1px solid var(--line); }
@@ -795,7 +802,9 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
   .shape-circle .tile-art { margin-top: 0; }
   .tile-body { padding-top: 0; }
   .audiences, .tip-cards { grid-template-columns: 1fr; }
-  .hotlines a { padding-right: 10px; }
+  .glass-panel { padding: 30px 18px 22px; border-radius: 24px; }
+  .hotlines { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }   /* room for the long county number */
+  .hotlines a { padding-right: 6px; }
   .hotlines li + li a { padding-left: 14px; }
   .hotlines strong { font-size: 1.65rem; overflow-wrap: anywhere; }
   .strength { padding: 96px 22px 30px; border-radius: 50% 50% 24px 24px / 110px 110px 24px 24px; }
@@ -824,7 +833,7 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
   h1, h2, h3, .card h3, .desc, .details, .lede { color: #000 !important; }
   .page-hero { background: none; min-height: 0; padding: 10px 0; }
   .cards { grid-template-columns: 1fr 1fr; }
-  .card, .sos-panel a { break-inside: avoid; border: 1px solid #999; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .card, .sos-panel a, .glass-panel { break-inside: avoid; border: 1px solid #999; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .badge { color: #000 !important; border-color: #999 !important; }
   .site-footer { background: none; color: #000; }
   .details a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; }
