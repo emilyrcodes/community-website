@@ -152,9 +152,10 @@ main:focus { outline: none; }
 .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 
 /* ---------- Utility bar ---------- */
-/* Language, text size and My list: one icon each, on the same row as the logo
-   and the menu button. Language and text size open a small pop-up of choices. */
-.head-tools { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+/* Language, text size and My list: one icon each, beside the search box in the
+   menu. Language and text size open a small pop-up of choices. */
+.menu-row { position: relative; z-index: 2; display: flex; align-items: center; gap: 14px; margin: 0 0 30px; }
+.head-tools { flex: none; display: flex; align-items: center; gap: 4px; }
 .util-pop { position: static; }
 .util-icon {
   position: relative; display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 50%;
@@ -165,7 +166,7 @@ main:focus { outline: none; }
 .util-icon .icon { width: 1.15em; height: 1.15em; }
 .util-list .saved-count { position: absolute; top: -2px; right: -4px; font-size: .64rem; line-height: 1.55; padding: 0 5px; }
 .pop {
-  position: absolute; right: 28px; top: calc(100% - 2px); z-index: 80; padding: 5px; white-space: nowrap; font-size: .82rem;
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 80; padding: 5px; white-space: nowrap; font-size: .82rem;
   background: rgba(255, 253, 255, .98); border: 1px solid var(--line-2); border-radius: 999px; box-shadow: 0 16px 40px rgba(98, 78, 160, .22);
   visibility: hidden; opacity: 0; translate: 0 -6px; transition: opacity .2s, translate .35s var(--ease-out), visibility 0s linear .35s;
 }
@@ -201,15 +202,15 @@ main:focus { outline: none; }
 .motion-ok .menu-toggle.flip .icon { animation: spin-in .5s var(--ease-out); }
 
 /* ---------- Category bar ----------
-   Small category names beside the language and text size icons, each with a
-   drop-down of its subcategories. app.js (catBar) sets data-cats: "row" beside
-   the icons, "below" on a second row, "off" when even that is too narrow. */
+   Small category names on the right, level with the logo, each with a drop-down
+   of its subcategories. app.js (catBar) sets data-cats: "row" on the logo's
+   row, "below" on a second row, "off" when even that is too narrow. */
 .cats { margin-left: auto; }
 .cat-list { list-style: none; margin: 0; padding: 0; display: flex; width: max-content; font-size: .74rem; line-height: 1.4; }
-.site-header[data-cats="row"] .head-tools { margin-left: 0; }
+.site-header:not([data-cats="row"]) .menu-toggle { margin-left: auto; }
 .site-header[data-cats] .wrap { column-gap: 10px; }
 .site-header[data-cats="below"] .wrap { flex-wrap: wrap; row-gap: 2px; }
-.site-header[data-cats="below"] .cats { order: 5; flex: 0 0 100%; margin: 0 -7.5px; }
+.site-header[data-cats="below"] .cats { order: 5; margin-right: -7.5px; }
 .site-header[data-cats="off"] .cats { position: absolute; width: 0; height: 0; overflow: hidden; visibility: hidden; }
 .cat { position: relative; }
 .cat-top { display: block; padding: 9px 7.5px; color: var(--text); text-decoration: none; white-space: nowrap; font-weight: 500; }
@@ -239,10 +240,10 @@ main:focus { outline: none; }
 }
 .mainnav.open { transform: none; visibility: visible; transition: transform .75s var(--ease-out), visibility 0s; }
 .mainnav .wrap { padding: 0 clamp(24px, 4vw, 48px); }
-.menu-search { margin: 0 0 30px; }
+.menu-search { flex: 1; min-width: 0; }
 .nav-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.mainnav .nav-item, .menu-search { opacity: 0; translate: 48px 0; transition: opacity .3s, translate .3s; }
-.mainnav.open .nav-item, .mainnav.open .menu-search { opacity: 1; translate: none; transition: opacity .6s ease calc(.15s + var(--i, 0) * .045s), translate .9s var(--ease-out) calc(.15s + var(--i, 0) * .045s); }
+.mainnav .nav-item, .menu-row { opacity: 0; translate: 48px 0; transition: opacity .3s, translate .3s; }
+.mainnav.open .nav-item, .mainnav.open .menu-row { opacity: 1; translate: none; transition: opacity .6s ease calc(.15s + var(--i, 0) * .045s), translate .9s var(--ease-out) calc(.15s + var(--i, 0) * .045s); }
 .nav-top {
   display: flex; align-items: baseline; gap: 16px; padding: 7px 0; text-decoration: none; color: var(--text);
   font-family: var(--font-display); font-size: clamp(1.7rem, 3.2vw, 2.6rem); font-weight: 400; letter-spacing: .01em; line-height: 1.05; text-transform: uppercase;
@@ -323,9 +324,9 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
    too: the compositor then slides them instead of repainting them every frame */
 .scene > * { position: absolute; will-change: transform, translate, rotate; }
 .haze {
-  left: 22%; top: 6%; width: 56%; height: 56%;
+  left: 20%; top: 14%; width: 60%; height: 50%;
   background:
-    radial-gradient(ellipse 50% 42% at 48% 52%, rgba(255, 255, 255, .22), transparent 70%);
+    radial-gradient(ellipse 50% 50% at 50% 50%, rgba(142, 206, 247, .7) 45%, rgba(142, 206, 247, 0) 100%);   /* sky blue, so a cloud passing behind the white title is toned down */
   filter: blur(18px);
   transform: translate3d(0, calc(var(--s, 0) * -.35px), 0);
 }
@@ -352,14 +353,14 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 .ground.has-gl .lake-img { opacity: 0; visibility: hidden; transition: opacity 1s var(--ease-out), visibility 0s 1s; }
 .hero-copy { width: 100%; text-align: center; pointer-events: none; will-change: transform, translate, rotate, opacity; padding-top: 0; padding-bottom: 0; transform: translate3d(0, calc(var(--s, 0) * -1px), 0); opacity: calc(1 - var(--p, 0) * 1.6); }
 /* The small line above the headline */
-.eyebrow { display: block; font-family: var(--font-deco); font-size: clamp(.8rem, 1.15vw, 1.1rem); font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: #182C63; margin: 0 0 .5em; text-shadow: 0 0 12px rgba(255, 252, 255, .9), 0 0 3px rgba(255, 252, 255, .8); }
-.hero h1 { font-size: clamp(2.6rem, min(8.4vw, calc((100svh - var(--head-h, 200px) - var(--land) * .45 - 7rem) / 2)), 8.2rem); line-height: .92; margin: 0; max-width: none; font-weight: 400; letter-spacing: .005em; filter: drop-shadow(0 0 22px rgba(255, 252, 238, .75)); }
+.eyebrow { display: block; font-family: var(--font-deco); font-size: clamp(.8rem, 1.15vw, 1.1rem); font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: #fff; margin: 0 0 .5em; text-shadow: 0 0 2px rgba(20, 72, 150, .55), 0 1px 10px rgba(20, 72, 150, .6); }
+.hero h1 { font-size: clamp(2.6rem, min(8.4vw, calc((100svh - var(--head-h, 200px) - var(--land) * .45 - 7rem) / 2)), 8.2rem); line-height: .92; margin: 0; max-width: none; font-weight: 400; letter-spacing: .005em; filter: drop-shadow(0 2px 16px rgba(20, 78, 160, .42)); }
 .hero h1 > span { display: block; }
 /* Two typefaces: a soft, round cursive line over the site's tall display capitals. */
-.hero h1 .l1 { font-family: var(--font-soft); font-weight: 400; text-transform: none; font-size: .84em; letter-spacing: 0; line-height: 1.1; color: #182C63; }
-.hero h1 .l2 { color: #182C63; }
-/* a hairline of blue shade keeps the pastel letters crisp against the sky */
-.hero h1 { text-shadow: 0 1px 2px rgba(48, 74, 120, .42); }
+.hero h1 .l1 { font-family: var(--font-soft); font-weight: 400; text-transform: none; font-size: .84em; letter-spacing: 0; line-height: 1.1; color: #fff; }
+.hero h1 .l2 { color: #fff; }
+/* a soft blue shade keeps the white letters readable where a cloud drifts behind them */
+.hero h1 { text-shadow: 0 1px 3px rgba(18, 62, 135, .5); }
 .lede { font-size: 1.12rem; color: var(--muted); max-width: 34em; font-weight: 400; }
 
 /* Entrance when the page first opens (only when motion is OK) */
@@ -747,9 +748,9 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
   .wrap { padding: 0 20px; }
   .langs button { padding: 4px 9px; }
   .site-header .wrap { gap: 6px; }
+  .menu-row { gap: 8px; }
   .head-tools { gap: 0; }
   .util-icon { width: 32px; height: 32px; }
-  .pop { right: 20px; }
   .brand-mark { width: 38px; height: 38px; }
   .brand-name { font-size: 1.15rem; }
   .tiles { grid-template-columns: 1fr; gap: 26px; }
@@ -806,7 +807,7 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
   .hero-stage { position: relative; height: auto; min-height: 100svh; }
   .after-hero { margin-top: 0; }
   .tile-bloom, .toast, .arrow-line { transition: none; }
-  .mainnav, .mainnav li, .menu-search, .menu-scrim, .nav-top, .hotlines strong, .pop, .cat-drop, .cat-drop a, .nav-subs, .nav-subs-h, .nav-subs a, .sub-toggle, .nt-label span span { transition: none !important; }
+  .mainnav, .mainnav li, .menu-row, .menu-scrim, .nav-top, .hotlines strong, .pop, .cat-drop, .cat-drop a, .nav-subs, .nav-subs-h, .nav-subs a, .sub-toggle, .nt-label span span { transition: none !important; }
 }
 
 /* ---------- Interaction layer (see INTERACTION-AUDIT.md) ----------

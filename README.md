@@ -38,7 +38,7 @@ Also:
 
 ## Look and feel
 
-A pastel morning theme: a light blue sky and lake with lilac, pink and mint, plus a soft sun, a lotus lake, flowers and thin line art. The colors are the variables at the top of `css/style.css`; the title's three colors are on `.eyebrow`, `.hero h1 .l1` and `.hero h1 .l2` in the same file. Big headings use Imbue (tall and condensed), the plum titles use Kalnia, body text Manrope and handwritten notes Ms Madi, all from Google Fonts. Each topic card shows the sun or a different flower (set by `flower` on each category in `js/data.js`, drawn by `bloom()` in `js/app.js`).
+A pastel morning theme: a light blue sky and lake with lilac, pink and mint, plus a soft sun, a lotus lake, flowers and thin line art. The colors are the variables at the top of `css/style.css`; the title is white, set on `.eyebrow`, `.hero h1 .l1` and `.hero h1 .l2` in the same file. Big headings use Imbue (tall and condensed), the plum titles use Kalnia, body text Manrope and handwritten notes Ms Madi, all from Google Fonts. Each topic card shows the sun or a different flower (set by `flower` on each category in `js/data.js`, drawn by `bloom()` in `js/app.js`).
 
 Motion, all in the `motion` part of `js/app.js`:
 
@@ -48,17 +48,19 @@ Motion, all in the `motion` part of `js/app.js`:
 - **Parallax:** `data-speed` on an element sets how fast it drifts.
 - The small symbol fixed at the right edge turns over when you scroll back up.
 
-After you change `css/style.css`, `js/app.js` or `js/data.js`, raise the `?v=` number on their links in all five HTML pages (`css/style.css` is at `?v=57`, `js/app.js` at `?v=51`, `js/data.js` at `?v=33`; `js/lake3d.js` and `js/lake-models.js`, linked from `index.html` only, are at `?v=8` and `?v=2`). Browsers then fetch the new files instead of reusing old copies they saved.
+After you change `css/style.css`, `js/app.js` or `js/data.js`, raise the `?v=` number on their links in all five HTML pages (`css/style.css` is at `?v=58`, `js/app.js` at `?v=52`, `js/data.js` at `?v=33`; `js/lake3d.js` and `js/lake-models.js`, linked from `index.html` only, are at `?v=8` and `?v=2`). Browsers then fetch the new files instead of reusing old copies they saved.
 
 Visitors whose device is set to reduce motion get a still page: no pinning, no parallax and no entrance animations.
 
 ## Motion and interactions
 
-The top bar names every category in small type; hover one for a drop-down of its subcategories (`catBar()` in `js/app.js`, names from `CATEGORIES` in `js/data.js`). On narrower windows the names move to a second row, and phones leave them to the menu.
+The top bar names every category in small type on the right, level with the logo; hover one for a drop-down of its subcategories (`catBar()` in `js/app.js`, names from `CATEGORIES` in `js/data.js`). On narrower windows the names move to a second row, and phones leave them to the menu.
 
-Language, text size and My list are three icons on the same row as the logo and the ☰ button; the first two open small pop-ups. Every topic, its subtopics (hover a topic, or tap its chevron on a phone) and the search box live in the menu that slides in from the right.
+Language, text size and My list are three icons beside the search box in the ☰ menu; the first two open small pop-ups. Every topic, its subtopics (hover a topic, or tap its chevron on a phone) and the search box live in the menu that slides in from the right.
 
 The sky on every page is drawn on a canvas by `sky()` in `js/app.js`: clouds at different depths and a few birds now and then. Visitors can draw a cloud: press on empty sky with a mouse and drag, and let go to finish it (tune it with `DRAW` in `sky()`; it drifts until the page is reloaded). `camera()` gives everything its 3D pan, and `letterShine()` lights the letter under the cursor, in the hero headline and the small line above it, and sends a glint on through the next letters in the direction the cursor was going (tune it with `S`).
+
+The home title moves, turns and slants with the cursor; `SLANT` in `hero()` in `js/app.js` sets how much it slants.
 
 The lake at the bottom of the home hero is a real 3D scene drawn by `js/lake3d.js` on one see-through WebGL canvas (`.ground-gl` in `css/style.css`), with the models from `js/lake-models.js`. Its camera moves toward the cursor, so near and far lily pads slide past each other. Moving the cursor over the water pushes it like a hand: a small fluid simulation carries the push along and a wave simulation spreads it, so a soft wake follows the cursor, rocks the pads and flowers, and melts away in a couple of seconds. The water mirrors the sky and flowers, the glitter follows the sun (also while you drag it), and a click or tap makes a ring. Everything to tune is in `SCENE` at the top of that file: the camera (`eye`, `target`, `fov`, `swing`, `dolly`), the waves (`waves`), how far open flowers tip toward you (`lean`), the cursor's wake (`ripple`: `push` is strength, `radius` is width, `fade` is how fast it settles, `lift` is how strongly it is shaded) and the lily pads (`pads`: place, depth, size, and the lotus on each). `img/lake.svg` is the fallback for browsers without WebGL2 or with Save-Data on.
 
@@ -70,7 +72,7 @@ Each HTML page has a one-line `<script>` in its `<head>` (the line mentioning `h
 
 ## Language toggle
 
-The language icon at the top of every page opens English / Español / 中文 / हिन्दी, which switch the whole site. Everything else uses Google Translate. If you add a language, add it to both `SITE_LANGS` and `I18N`.
+The language icon in the ☰ menu opens English / Español / 中文 / हिन्दी, which switch the whole site. Everything else uses Google Translate. If you add a language, add it to both `SITE_LANGS` and `I18N`.
 
 ## Safety features
 

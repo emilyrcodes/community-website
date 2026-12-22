@@ -320,7 +320,7 @@
         </div></div>
       </li>`).join("") +
       `<li class="nav-item" style="--c:#17706A;--i:${CATEGORIES.length + 1}"><div class="nav-row"><a class="nav-top${plainEn ? " is-rolled" : ""}" data-n="${num(CATEGORIES.length)}" href="calm.html"${document.body.dataset.page === "calm" ? ' aria-current="page"' : ""}${label("Breathe")}</a></div></li>`;
-    // The bar beside the language and text size icons: every category, each with a
+    // The bar on the right, level with the logo: every category, each with a
     // drop-down of its subcategories (behaviour: catBar() below).
     const bar = CATEGORIES.map((c) => `
       <li class="cat">
@@ -334,6 +334,15 @@
       <header class="site-header"><div class="wrap">
         <a class="brand" href="index.html" aria-label="${esc(SITE.name)} home">${BRAND}</a>
         <nav class="cats" aria-label="Categories"><ul class="cat-list">${bar}</ul></nav>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mainnav" aria-label="Menu">${icon("menu")}</button>
+      </div></header>
+      <nav class="mainnav" id="mainnav" aria-label="Menu"><div class="wrap">
+        <div class="menu-row">
+        <form class="menu-search searchbox" action="resources.html" role="search">
+          <label class="sr-only" for="hq">Search for support</label>
+          <input id="hq" name="q" type="search" autocomplete="off">
+          <button type="submit" aria-label="Search">${icon("search")}</button>
+        </form>
         <div class="head-tools">
         <div class="util-pop">
           <button type="button" class="util-icon" aria-expanded="false" aria-controls="pop-lang" aria-label="Language: ${esc(langName)}" title="Language">${icon("translate")}</button>
@@ -352,14 +361,7 @@
         </div>
         <a class="util-icon util-list" href="resources.html?saved=1" aria-label="My list" title="My list">${icon("bookmark")}<span class="saved-count" hidden>0</span></a>
         </div>
-        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mainnav" aria-label="Menu">${icon("menu")}</button>
-      </div></header>
-      <nav class="mainnav" id="mainnav" aria-label="Menu"><div class="wrap">
-        <form class="menu-search searchbox" action="resources.html" role="search">
-          <label class="sr-only" for="hq">Search for support</label>
-          <input id="hq" name="q" type="search" autocomplete="off">
-          <button type="submit" aria-label="Search">${icon("search")}</button>
-        </form>
+        </div>
         <ul class="nav-list">${nav}</ul>
       </div></nav>
       <div class="menu-scrim" aria-hidden="true"></div>`;
@@ -368,7 +370,7 @@
     applySize(store.get("hub-size", "md"));
     $$(".langs button").forEach((b) => b.addEventListener("click", () => { if (b.dataset.lang !== LANG) setLang(b.dataset.lang); }));
 
-    // Language and text size: one icon each, opening a small pop-up of choices.
+    // Language and text size, in the menu: one icon each, opening a small pop-up of choices.
     const pops = $$(".util-pop");
     const closePops = (except) => pops.forEach((w) => {
       if (w === except) return;
@@ -387,7 +389,7 @@
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
       const w = pops.find((x) => $(".pop", x).classList.contains("open"));
-      if (w) { closePops(); $(".util-icon", w).focus(); }
+      if (w) { closePops(); $(".util-icon", w).focus(); e.stopImmediatePropagation(); }   // this Esc closes the pop-up, not the menu
     });
 
     // The menu: a panel that slides in from the right with the search box and
@@ -445,7 +447,7 @@
     catBar();
   }
 
-  // The category bar. It sits beside the icons when there is room, on a second
+  // The category bar. It sits on the logo's row when there is room, on a second
   // row when there isn't, and is left out on phones, where the menu lists the
   // same categories. Hover (or Tab to) a category to open its drop-down; on a
   // touch screen the first tap opens it and the second follows the link.
@@ -453,7 +455,7 @@
     const head = $(".site-header"), wrap = $(".wrap", head), list = $(".cat-list", head), cats = $$(".cat", list);
     const fit = () => {
       const s = getComputedStyle(wrap), room = wrap.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
-      const rest = [".brand", ".head-tools", ".menu-toggle"].reduce((n, q) => n + $(q, wrap).offsetWidth, 0) + 3 * parseFloat(s.columnGap) + 2;
+      const rest = [".brand", ".menu-toggle"].reduce((n, q) => n + $(q, wrap).offsetWidth, 0) + 3 * parseFloat(s.columnGap) + 2;
       const need = list.offsetWidth;
       head.dataset.cats = need + rest <= room ? "row" : need <= room ? "below" : "off";
     };
@@ -1073,7 +1075,8 @@
           shared camera: the sky canvas and the hero's layers each move by
           their own depth, and the near layers also turn slightly in 3D. With
           no mouse (or a still one) the camera sways slowly on its own. */
-    const cam = { x: 0, y: 0, tx: 0, ty: 0, has: false };
+    const cam = { x: 0, y: 0, tx: 0, ty: 0, has: false, fast: 0, slow: 0 };
+    const tilt = { roll: 0, lean: 0 };   // the title's slant right now (deg), set in hero()
     const frames = [];
     let mouseX = -1, mouseY = -1;
     function camera() {
@@ -1088,6 +1091,7 @@
         const sx = Math.sin(now * 0.00031) * 0.16, sy = Math.cos(now * 0.00023) * 0.1;
         cam.x = lerp(cam.x, (cam.has ? cam.tx : 0) + sx, 0.045);
         cam.y = lerp(cam.y, (cam.has ? cam.ty : 0) + sy, 0.045);
+        cam.fast = lerp(cam.fast, cam.has ? cam.tx : 0, 0.075); cam.slow = lerp(cam.slow, cam.has ? cam.tx : 0, 0.02);
         for (let i = 0; i < frames.length; i++) frames[i](now);
         return true;
       });
@@ -1126,8 +1130,13 @@
       const LAYERS = [[".haze", 18, 0], [".ground", 40, 0], [".hero-copy", -28, 3.6]]
         .map(([sel, k, rot]) => [$(sel, stage), k, rot]).filter((l) => l[0]);
       const SUN_K = 58;
+      // The title also slants, as unseen.co's does. Their camera follows the pointer at two
+      // speeds and rolls by the difference, so the words tip while the pointer moves; and seen
+      // from the side they stay slanted: uphill with the pointer on the right, downhill on the left.
+      // lean: how slanted they stay (deg); roll: how far they tip while moving (deg); sway: with no mouse (deg)
+      const SLANT = { lean: 2.8, roll: 3.4, sway: 0.5 };
       let dx = 0, dy = 0, vx = 0, vy = 0, held = false, sx = 0, sy = 0, ox = 0, oy = 0;   // sun drag
-      frames.push(() => {
+      frames.push((now) => {
         if (stage.getBoundingClientRect().bottom <= 0) return;
         if (!held) { vx = (vx - dx * 0.075) * 0.84; vy = (vy - dy * 0.075) * 0.84; dx += vx; dy += vy; }
         const cx = cam.x, cy = cam.y, mag = Math.min(1.4, Math.hypot(cx, cy));
@@ -1138,7 +1147,10 @@
         LAYERS.forEach(([el, k, rot]) => {
           if (gl3d && el.classList.contains("ground")) { el.style.translate = ""; el.style.rotate = ""; return; }
           el.style.translate = `${(-cx * k).toFixed(2)}px ${(-cy * k * 0.6).toFixed(2)}px`;
-          if (rot) el.style.rotate = `${(cy).toFixed(3)} ${(-cx).toFixed(3)} 0 ${(mag * rot).toFixed(3)}deg`;
+          if (!rot) return;
+          el.style.rotate = `${(cy).toFixed(3)} ${(-cx).toFixed(3)} 0 ${(mag * rot).toFixed(3)}deg`;
+          tilt.roll = -(cam.fast - cam.slow) * SLANT.roll + Math.sin(now * 0.00047) * SLANT.sway; tilt.lean = -cx * SLANT.lean;
+          el.style.transform = `translate3d(0, calc(var(--s, 0) * -1px), 0) rotate(${tilt.roll.toFixed(3)}deg) skewY(${tilt.lean.toFixed(3)}deg)`;
         });
       });
       if (!sun) return;
@@ -1466,7 +1478,10 @@
         const under = fx < 0 && $(".cat-drop:hover");   // the pointer is on a drop-down that covers the title
         const px = fx >= 0 ? fx : under ? -1 : mouseX, py = fx >= 0 ? fy : mouseY, touched = new Set();
         if (px >= 0) {
-          const sc = copy.offsetWidth / (r.width || 1), x = (px - r.left) * sc, y = (py - r.top) * sc;
+          // Where the pointer is on the text, with the title's slant undone.
+          const qx = px - (r.left + r.right) / 2, qy = py - (r.top + r.bottom) / 2, a = tilt.roll * Math.PI / 180;
+          const x0 = qx * Math.cos(a) + qy * Math.sin(a), y0 = qy * Math.cos(a) - qx * Math.sin(a) - x0 * Math.tan(tilt.lean * Math.PI / 180);
+          const x = x0 + copy.offsetWidth / 2, y = y0 + copy.offsetHeight / 2;
           if (!has) { lx = x; ly = y; vx = vy = 0; path = 0; on = null; }
           const dx = x - lx, dy = y - ly, far = Math.hypot(dx, dy), was = on;
           vx = lerp(vx, dx / dt, 0.4); vy = lerp(vy, dy / dt, 0.4);
@@ -1508,7 +1523,7 @@
             // Place the band on this letter: CSS measures a gradient from the box's edge along its angle.
             const pad = c.fs * 0.3, W = c.w + pad * 2, H = c.h + pad * 2, mid = (Math.abs(W * ux) + Math.abs(H * uy)) / 2 + pos;
             const p = (k) => (mid + k * band).toFixed(1) + "px", deg = (Math.atan2(ux, -uy) * 180 / Math.PI).toFixed(1);
-            c.el.style.setProperty("--shine", `linear-gradient(${deg}deg, rgba(38,128,255,0) ${p(-2.1)}, rgba(30,122,255,.95) ${p(-1)}, #7CCBFF ${p(-0.22)}, #7CCBFF ${p(0.22)}, rgba(30,122,255,.95) ${p(1)}, rgba(38,128,255,0) ${p(2.1)})`);
+            c.el.style.setProperty("--shine", `linear-gradient(${deg}deg, rgba(38,128,255,0) ${p(-2.1)}, rgba(16,96,238,.98) ${p(-1)}, #2C80FF ${p(-0.22)}, #2C80FF ${p(0.22)}, rgba(16,96,238,.98) ${p(1)}, rgba(38,128,255,0) ${p(2.1)})`);
             c.el.style.setProperty("--lit", a.toFixed(3));
             if (!c.lit) { c.lit = true; c.el.classList.add("lit"); }
           } else if (c.lit) { c.lit = false; c.el.classList.remove("lit"); c.el.style.removeProperty("--shine"); c.el.style.removeProperty("--lit"); }
