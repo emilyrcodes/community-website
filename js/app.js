@@ -76,7 +76,7 @@
   const icon = (name, cls = "icon") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[name] || ""}</svg>`;
 
   // A small sun: disc and twelve rays.
-  const LOGO = `<svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><g fill="#F2A0A8">${Array.from({ length: 12 }, (_, i) => `<path d="M24 ${i % 2 ? 4.5 : 1.5}l2.3 ${i % 2 ? 7 : 10}h-4.6z" transform="rotate(${i * 30} 24 24)"/>`).join("")}</g><circle cx="24" cy="24" r="10.6" fill="#FFE0B0"/><circle cx="21.6" cy="21.4" r="5.4" fill="#FFE08A" opacity=".75"/></svg>`;
+  const LOGO = `<svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><g fill="#FFB04F">${Array.from({ length: 12 }, (_, i) => `<path d="M24 ${i % 2 ? 4.5 : 1.5}l2.3 ${i % 2 ? 7 : 10}h-4.6z" transform="rotate(${i * 30} 24 24)"/>`).join("")}</g><circle cx="24" cy="24" r="10.6" fill="#FFD98A"/><circle cx="21.6" cy="21.4" r="5.4" fill="#FFF0B8" opacity=".75"/></svg>`;
   const BRAND = `<span class="brand-name"><span class="brand-small">Sunnyvale</span><span class="brand-big">Wellness Hub</span></span>`;
 
   /* ---------- Sun and flower art, line decorations ---------- */
