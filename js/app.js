@@ -59,6 +59,7 @@
     pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
     clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
     bookmark: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
+    filter: '<path d="M21 4H3l7 8.5V18l4 2v-7.5z"/>',
     printer: '<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
     x: '<path d="M18 6 6 18M6 6l12 12"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
@@ -745,8 +746,6 @@
           <a href="tel:18007040900"><strong>1-800-704-0900</strong><span>Santa Clara County, 24/7, any language</span></a>
           <a href="tel:911" class="sos-911"><strong>911</strong><span>If someone is in immediate danger</span></a>
         </div>`;
-    } else if (mode === "cat" && cat.note) {
-      extras.innerHTML = `<div class="dv-note"><p>${icon("info")}<span>${esc(cat.note)}</span></p></div>`;
     }
 
     // ---- Filter ----
@@ -787,7 +786,7 @@
             <button type="submit" aria-label="Search">${icon("search")}</button>
           </form>
           <div class="filter">
-            <button type="button" class="filter-btn" id="filter-btn" aria-expanded="${filterOpen}" aria-controls="filter-panel">Filter${on ? ` <span class="filter-n">${on}<span class="sr-only"> on</span></span>` : ""}</button>
+            <button type="button" class="filter-btn" id="filter-btn" aria-expanded="${filterOpen}" aria-controls="filter-panel">${icon("filter")}Filter${on ? ` <span class="filter-n">(${on}<span class="sr-only"> on</span>)</span>` : ""}</button>
             <div class="filter-panel" id="filter-panel" role="group" aria-label="Filter" tabindex="-1">
               <label class="select"><span>Language</span>
                 <select id="lang-select">
@@ -821,7 +820,7 @@
     meta.innerHTML = mode === "single" ? "" : `<span role="status"${mode === "cat" ? ' class="sr-only"' : ""}>${n} ${n === 1 ? "resource" : "resources"}${bits.length ? " · " + esc(bits.join(" · ")) : ""}</span>
       ${state.lang && mode !== "saved" ? `<span class="meta-note">${icon("translate")}Includes services with free interpreters</span>` : ""}
       <span class="spacer"></span>
-      ${n ? `<button type="button" class="act" id="print-btn">${icon("printer")}Print this list</button>` : ""}
+      ${n && mode !== "cat" ? `<button type="button" class="act" id="print-btn">${icon("printer")}Print this list</button>` : ""}
       ${mode === "saved" && n ? `<button type="button" class="act" id="clear-saved">${icon("x")}Clear list</button>` : ""}`;
 
     // ---- Results ----
@@ -834,7 +833,6 @@
       out.innerHTML = `<ul class="cards">${list.map((r) => card(r, state.c || state.fc)).join("")}</ul>`;
     }
     enterCards(out);
-    pill($("#toolbar .subchips"));
     if (typeof motion !== "undefined") motion.refresh();
 
     // ---- Wire up ----
@@ -857,9 +855,8 @@
       const key = "s" in b.dataset ? "s" : "fc";
       if (state[key] === b.dataset[key]) return;
       state[key] = b.dataset[key];
-      // The highlight pill slides over to the chosen chip straight away…
+      // The chosen topic is marked straight away…
       $$("#toolbar .chip").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-      pill($("#toolbar .subchips"), true);
       // …while the old results leave and the new ones arrive.
       swap(() => { const again = $(`#toolbar .chip[data-${key}="${b.dataset[key]}"]`); if (again) again.focus(); });
     }));
@@ -992,30 +989,6 @@
       if (li.getBoundingClientRect().top >= vh) return;   // further down: the normal scroll reveal
       li.dataset.mo = "1"; li.classList.add("card-in"); li.style.setProperty("--i", Math.min(i, 8));
     });
-  }
-  // The sliding pill behind the chosen chip. animate=false just places it.
-  let pillRO = null;
-  function pill(box, animate) {
-    if (!box || REDUCE) return;
-    const a = $(".chip[aria-pressed='true']", box);
-    let p = $(".chip-pill", box);
-    if (!a) { if (p) p.remove(); box.classList.remove("has-pill"); return; }
-    if (!p) { p = document.createElement("span"); p.className = "chip-pill"; p.setAttribute("aria-hidden", "true"); box.prepend(p); }
-    box.classList.add("has-pill");
-    const place = () => {
-      const act = $(".chip[aria-pressed='true']", box); if (!act) return;
-      p.style.width = act.offsetWidth + "px"; p.style.height = act.offsetHeight + "px";
-      p.style.transform = `translate(${act.offsetLeft}px, ${act.offsetTop}px)`;
-    };
-    p.classList.toggle("moving", !!animate);
-    place();
-    // Keep it lined up when text size, language or window width changes.
-    if ("ResizeObserver" in window) {
-      if (pillRO) pillRO.disconnect();
-      let first = true;   // the observer reports once straight away; skip that so the slide can play
-      pillRO = new ResizeObserver(() => { if (first) { first = false; return; } p.classList.remove("moving"); place(); });
-      pillRO.observe(box); pillRO.observe(a);
-    }
   }
 
   /* ---------- Interaction layer ----------

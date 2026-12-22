@@ -77,7 +77,6 @@ const CATEGORIES = [
     id: "work", name: "Job loss & career stress", short: "Job stress", color: "#20518C", flower: "bluebell",
     icon: "briefcase",
     blurb: "Layoffs and job worries weigh on the whole family. Get support for your mind and practical help finding what's next.",
-    note: "Recently laid off? Ask your former employer's HR whether your Employee Assistance Program (EAP) still covers free counseling sessions. Some plans continue for a while after you leave.",
     subs: [
       { id: "talk", name: "Someone to talk to" },
       { id: "jobs", name: "Job search & training" },

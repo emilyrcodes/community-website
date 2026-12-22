@@ -147,15 +147,13 @@ main:focus { outline: none; }
 .btn.ghost:hover { border-color: var(--accent); color: var(--accent); box-shadow: none; }
 .btn.small { padding: .5em 1.1em; font-size: .92rem; }
 
-.chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.chip {
-  display: inline-flex; align-items: center; gap: .4em;
-  border: 1px solid var(--line-2); background: rgba(255, 253, 255, .6); color: var(--text);
-  padding: .38em 1em; border-radius: 999px; font: inherit; font-size: .92rem; text-decoration: none; cursor: pointer;
-  transition: border-color .2s, background .2s, color .2s;
-}
-.chip:hover { border-color: var(--accent); color: var(--accent); }
-.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+/* Topics above a list: plain words with a thin line between them. The box clips the
+   line in front of the first word of every row. */
+.chips { display: flex; flex-wrap: wrap; row-gap: 2px; margin: 0 -6px; padding: 0 6px; overflow: hidden; }
+.chip { position: relative; margin-right: 32px; border: 0; background: none; color: var(--text); padding: 7px 0; border-radius: 6px; font: inherit; font-size: .95rem; text-align: left; cursor: pointer; transition: color .2s; }
+.chip::before { content: ""; position: absolute; left: -17px; top: 50%; height: 1.1em; border-left: 1px solid var(--line-2); translate: 0 -50%; }
+.chip:hover { color: var(--accent-2); }
+.chip[aria-pressed="true"] { color: var(--accent-2); -webkit-text-stroke: .5px; }   /* thickened rather than bold, so choosing one never moves the others */
 
 /* ---------- Utility bar ---------- */
 /* Language, text size and My list: one icon each, beside the search box in the
@@ -566,18 +564,18 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 .sos-panel span { font-size: .92rem; }
 .sos-panel .sos-911 { background: var(--text); }
 .sos-panel .sos-911:hover { background: #211A38; }
-.dv-note { background: rgba(255, 253, 255, .8); border: 1px solid var(--line); border-radius: 18px; padding: 16px 20px; margin: 16px 0; color: var(--muted); }
-.dv-note p { margin: 0; display: flex; gap: 12px; align-items: flex-start; }
-.dv-note .icon { margin-top: 4px; color: var(--accent); }
 
 .toolbar { position: relative; z-index: 3; display: flex; gap: 14px; margin: 34px 0 16px; }   /* over the cards, so the Filter panel is too */
-.toolbar .searchbox { flex: 1; min-width: 0; }
+.toolbar .searchbox { flex: 1; min-width: 0; border-color: rgba(255, 255, 255, .65); background: var(--glass); box-shadow: var(--glass-edge), 0 6px 18px rgba(28, 84, 150, .1); -webkit-backdrop-filter: blur(7px) saturate(1.1); backdrop-filter: blur(7px) saturate(1.1); }
+.toolbar .searchbox:focus-within { border-color: var(--accent); }
 .toolbar .searchbox input { text-overflow: ellipsis; }
+.toolbar .searchbox input::placeholder { color: var(--muted); }
 .filter { position: relative; flex: none; display: flex; }
-.filter-btn { display: inline-flex; align-items: center; gap: 8px; padding: .65em 1.5em; border: 1px solid var(--line-2); border-radius: 999px; background: rgba(255, 253, 255, .8); color: var(--text); font: inherit; cursor: pointer; transition: border-color .2s; }
-.filter-btn:hover, .filter-btn[aria-expanded="true"] { border-color: var(--accent); }
-.filter-btn:focus-visible { border-radius: 999px; }
-.filter-n { min-width: 1.7em; padding: 0 .5em; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: .78rem; line-height: 1.7; font-weight: 700; text-align: center; }
+.filter-btn { display: inline-flex; align-items: center; gap: 8px; padding: .65em 4px .65em 8px; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; transition: color .2s; }
+.filter-btn .icon { width: 1.15em; height: 1.15em; }
+.filter-btn:hover, .filter-btn[aria-expanded="true"] { color: var(--accent-2); }
+.filter-btn:focus-visible { border-radius: 8px; }
+.filter-n { font-weight: 700; color: var(--accent-2); }
 .filter-panel {
   position: absolute; right: 0; top: calc(100% + 8px); width: min(320px, 100vw - 40px); display: grid; gap: 14px; justify-items: start; padding: 18px; scroll-margin: 16px;
   border-radius: 22px; border: 1px solid rgba(255, 255, 255, .65); background: var(--glass); box-shadow: var(--glass-edge), 0 14px 34px rgba(28, 84, 150, .2);
@@ -593,7 +591,7 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
   appearance: none; -webkit-appearance: none; cursor: pointer;
 }
 .select select option { background: var(--panel); color: var(--text); }
-.subchips { margin: 16px 0 6px; padding-top: 16px; border-top: 1px solid var(--line); }
+.toolbar:not(:last-child) { padding-bottom: 16px; border-bottom: 1px solid var(--line); }
 .results-meta { display: flex; align-items: center; gap: 14px; margin: 20px 0 16px; color: var(--muted); flex-wrap: wrap; font-size: .95rem; }
 .results-meta .spacer { flex: 1; }
 .meta-note { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; border: 1px solid var(--line-2); padding: 2px 12px; border-radius: 999px; }
@@ -881,12 +879,7 @@ html.curtain-in::after {
 .fine .card::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: var(--glow, 0); background: radial-gradient(260px circle at var(--lx, 50%) var(--ly, 50%), rgba(255, 255, 255, .45), transparent 70%); }
 .fine .tile-art { will-change: transform; }
 
-/* 8. Directory: sliding chip pill, results leave and arrive. */
-.subchips { position: relative; }
-.chip-pill { position: absolute; left: 0; top: 0; z-index: 0; border-radius: 999px; background: var(--accent); pointer-events: none; }
-.chip-pill.moving { transition: transform .6s var(--ease-out), width .6s var(--ease-out), height .6s var(--ease-out); }
-.has-pill .chip { position: relative; z-index: 1; transition: border-color .2s, background .2s, color .35s ease .1s; }
-.has-pill .chip[aria-pressed="true"] { background: transparent; border-color: transparent; }
+/* 8. Directory: results leave and arrive. */
 #results > * { transition: opacity .22s ease, translate .3s ease; }
 #results.is-leaving > * { translate: 0 -12px; }
 #results.is-leaving > .empty { opacity: 0; }
