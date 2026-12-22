@@ -1166,13 +1166,15 @@
       let live = null;       // the cloud being drawn
       const shiftX = (z) => -cam.x * (10 + z * 78);
       const shiftY = (z) => -(window.scrollY || 0) * (0.02 + z * 0.07) - cam.y * (7 + z * 48);
+      // the lake on the home hero: where its water starts and ends on the screen
+      const lake = () => { const g = $(".hero .ground"), r = g && g.getBoundingClientRect(); return r && r.bottom > 0 ? [r.top + r.height * 0.64, r.bottom] : null; };
       // Only bare sky counts: no controls, cards, draggable things, text to select or solid panels.
       function onSky(e) {
         if (e.clientX >= document.documentElement.clientWidth) return false;   // the scrollbar
         const t = e.target; if (!t || !t.closest) return false;
         if (t.closest("a, button, input, textarea, select, label, summary, [role='button'], [role='dialog'], [contenteditable='true'], [data-drag], #site-header")) return false;
         const stage = t.closest(".hero-stage") || (t.closest(".hero") && $(".hero-stage"));
-        if (stage) { const b = stage.getBoundingClientRect(); return e.clientY < b.top + b.height * 0.64; }   // above the lake
+        if (stage) { const w = lake(); return !w || e.clientY < w[0] || e.clientY > w[1]; }   // above the lake, or under it once it scrolls up
         if (t.closest("p, h1, h2, h3, h4, h5, h6, li, dt, dd, blockquote, figcaption, table, address")) return false;
         for (let n = t; n && n !== document.body; n = n.parentElement) {
           if (n.classList.contains("page-hero")) continue;   // its tint is see-through
@@ -1218,9 +1220,8 @@
           if (Math.hypot(e.clientX - live.sx, e.clientY - live.sy) < 7) return;
           live.moved = true; document.documentElement.classList.add("drawing"); billow(live.at[0], live.at[1]);
         }
-        // On the home hero the lake hides the sky, so the cloud stays above it.
-        const stage = $(".hero-stage"), b = stage && stage.getBoundingClientRect();
-        const cy = b && b.bottom > 0 ? Math.min(e.clientY, b.top + b.height * 0.64) : e.clientY;
+        // On the home hero the lake hides the sky, so the cloud stays on the side of it where it began.
+        const w = lake(), cy = !w ? e.clientY : live.sy < w[1] ? Math.min(e.clientY, w[0]) : Math.max(e.clientY, w[1]);
         const x = e.clientX - shiftX(live.z), y = cy - shiftY(live.z);
         for (let d = Math.hypot(x - live.at[0], y - live.at[1]); d >= DRAW.every; d -= DRAW.every) {
           live.dir = [(x - live.at[0]) / d, (y - live.at[1]) / d];

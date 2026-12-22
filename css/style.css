@@ -10,6 +10,8 @@
   --bg: #AEDDF8;   /* shows only when you pull past the ends of a page */
   --panel: #FFFDFF;
   --sun: #FFE3A8;
+  --block: #8EC1F2;     /* solid blue blocks: crisis lines and footer */
+  --block-2: #7DB5EC;   /* a little deeper: the banner */
   --line: rgba(98, 78, 160, .20);
   /* the pastels, for backgrounds and art */
   --pink: #FBDDEA;
@@ -75,7 +77,8 @@ main:focus { outline: none; }
 
 /* ---------- Morning sky (fixed, behind everything) ----------
    Clear blue, fading a little lighter toward the lake. It stays the same all the
-   way down every page: the sections, banner and footer have no color of their own. */
+   way down every page. The crisis lines, the banner and the footer are solid blue
+   blocks over it (--block, --block-2); everything else shows the sky. */
 .sky {
   position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
@@ -308,8 +311,10 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 /* The lake fills the bottom of the hero: js/lake3d.js draws it in 3D on one
    WebGL canvas; the picture is the fallback and fades out once that is running. */
 .ground { inset: 0; }
-/* it melts into the sky as you scroll, before the crisis lines rise over it */
-.motion-ok .hero .ground { opacity: calc(2 - var(--p, 0) * 3.4); }
+/* It scrolls away with the page, a little faster than the title. Its lower edge
+   softens as it leaves the bottom of the screen, so the water has no hard cut. */
+.hero .ground { transform: translate3d(0, calc(var(--s, 0) * -1.2px), 0);
+  -webkit-mask-image: linear-gradient(to top, transparent, #000 min(calc(var(--s, 0) * .5px), 90px)); mask-image: linear-gradient(to top, transparent, #000 min(calc(var(--s, 0) * .5px), 90px)); }
 .lake-img { position: absolute; left: 50%; bottom: 0; width: max(calc(100% + 120px), calc(33svh * 3.6)); height: 43svh; max-width: none; transform: translateX(-50%); object-fit: cover; object-position: 50% 0; transition: opacity 1s var(--ease-out); }
 .ground-gl { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 66%; display: block; pointer-events: none; opacity: 0; transition: opacity 1.2s var(--ease-out); }
 .ground.has-gl .ground-gl { opacity: 1; }
@@ -339,7 +344,9 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 .motion-ok .eyebrow { animation: eyebrow-in 1.8s var(--ease-out) calc(.25s + var(--enter, 0s)) backwards; }
 
 /* ---------- The panel that rises over the hero (crisis lines) ---------- */
-.after-hero { --band: 46svh; position: relative; z-index: 3; margin-top: calc(-1 * var(--band)); min-height: var(--band); display: flex; align-items: center; padding: 64px 0 80px; overflow: hidden; }
+.after-hero { --band: 46svh; position: relative; z-index: 3; margin-top: calc(-1 * var(--band)); min-height: var(--band); display: flex; align-items: center; padding: 64px 0 80px; background: var(--block); border-top: 1px solid rgba(255, 255, 255, .6); overflow: hidden; }
+/* darker text colors on the solid blue blocks, so everything stays easy to read */
+.after-hero, .site-footer { --muted: #3F3560; --accent: #57246B; --coral: #84142F; --line: rgba(50, 42, 100, .28); }
 .after-hero > .wrap { width: 100%; }
 .intro-grid { max-width: 1100px; }
 .after-hero .deco-title { font-size: clamp(1.8rem, 3.6vw, 3.1rem); margin-bottom: 34px; }
@@ -440,12 +447,12 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 .tile-now .tile-body h3 { color: var(--coral); }
 
 /* ---------- Marquee band ---------- */
-.marquee { position: relative; overflow: hidden; padding: 80px 0; }
+.marquee { position: relative; overflow: hidden; padding: 80px 0; background: var(--block-2); }
 .marquee-sun { position: absolute; left: 14%; top: 50%; margin-top: -150px; width: 300px; z-index: 0; filter: drop-shadow(0 0 46px rgba(255, 226, 150, .95)); }
 .marquee-rows { position: relative; z-index: 1; }
 .marquee-row { white-space: nowrap; font-family: var(--font-display); font-weight: 400; font-size: clamp(3.6rem, 10.5vw, 9.4rem); line-height: .94; text-transform: uppercase; will-change: transform; transform: translate3d(-25%, 0, 0); }
 .marquee-row span { padding-right: .4em; }
-.marquee-row.outline { color: #6A50BE; }
+.marquee-row.outline { color: #5540AE; }
 .marquee-row.solid { color: #4A3580; text-shadow: 0 0 26px rgba(255, 246, 252, .8); }
 
 /* Topic pictures: a different pair of pastels each (--t1 top, --t2 bottom) */
@@ -618,7 +625,7 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 .hint { font-weight: 400; color: var(--muted); font-size: .88rem; }
 
 /* ---------- Footer ---------- */
-.site-footer { border-top: 1px solid rgba(120, 98, 190, .35); color: var(--muted); padding: 64px 0 0; position: relative; z-index: 1; }
+.site-footer { border-top: 1px solid rgba(255, 255, 255, .6); background: var(--block); color: var(--muted); padding: 64px 0 0; position: relative; z-index: 1; }
 .site-footer a { color: var(--text); }
 .site-footer .brand { margin-bottom: 18px; }
 .site-footer p { font-size: .95rem; }
