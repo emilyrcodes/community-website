@@ -1313,57 +1313,6 @@
       });
     }
 
-    /* 3b+. Blue flower petals trail behind the pointer (or a dragging finger). They
-            leave the path with a little of its speed, then flutter down and fade. */
-    function petalTrail() {
-      const cv = document.createElement("canvas"), ctx = cv.getContext && cv.getContext("2d"); if (!ctx) return;
-      cv.className = "petal-trail"; cv.setAttribute("aria-hidden", "true"); document.body.appendChild(cv);
-      // every: px of path between petals; max: most at once; life: seconds; size: px
-      const P = { every: 24, max: 70, life: [1.1, 2.1], size: [6, 11.5] };
-      const between = ([a, b]) => a + Math.random() * (b - a);
-      const ART = [["#4F8FE6", "#DCEBFF"], ["#6FA9F0", "#EEF6FF"], ["#3F7DD8", "#C8DFFC"], ["#8DBEF6", "#F7FBFF"]].map(([tip, base], n) => {
-        const c = document.createElement("canvas"); c.width = c.height = 72; const g = c.getContext("2d"); g.translate(4, 4);
-        const gr = g.createLinearGradient(32, 60, 30, 4); gr.addColorStop(0, base); gr.addColorStop(0.35, base); gr.addColorStop(1, tip);
-        g.fillStyle = gr; g.shadowColor = "rgba(36,84,160,.38)"; g.shadowBlur = 3; g.shadowOffsetY = 1;
-        g.fill(new Path2D(n % 2 ? "M32 60C12 48 8 20 27 6Q32 11 37 6C56 20 52 48 32 60Z" : "M30 61C10 45 10 16 34 4C54 20 54 46 30 61Z"));
-        g.shadowColor = "transparent"; g.strokeStyle = tip; g.globalAlpha = 0.45; g.lineWidth = 1.1;
-        g.stroke(new Path2D("M31 56Q32 34 33 16M29 52Q23 38 24 24M34 52Q41 38 41 24"));
-        return c;
-      });
-      let W = 0, H = 0, lx = null, ly = 0, path = 0, last = 0, clean = true; const petals = [];
-      const size = () => { const D = Math.min(window.devicePixelRatio || 1, 2); W = window.innerWidth; H = window.innerHeight; cv.width = Math.round(W * D); cv.height = Math.round(H * D); ctx.setTransform(D, 0, 0, D, 0, 0); };
-      size(); let rz = 0; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(size, 150); });
-      window.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") lx = null; }, { passive: true });
-      document.addEventListener("mouseout", (e) => { if (!e.relatedTarget) lx = null; });
-      window.addEventListener("pointermove", (e) => {
-        const x = e.clientX, y = e.clientY; if (document.documentElement.classList.contains("drawing")) { lx = null; return; }   // no petals while drawing a cloud
-        if (lx === null) { lx = x; ly = y; return; }
-        const dx = x - lx, dy = y - ly, d = Math.hypot(dx, dy); if (!d) return;
-        for (let at = P.every - path; at <= d; at += P.every) {
-          if (petals.length >= P.max) petals.shift();
-          const k = at / d, push = Math.min(70, d * 2.2);
-          petals.push({ x: lx + dx * k + (Math.random() - 0.5) * 14, y: ly + dy * k + (Math.random() - 0.5) * 14, vx: dx / d * push * 0.6 + (Math.random() - 0.5) * 34, vy: dy / d * push * 0.4 - 8 + Math.random() * 14,
-            s: between(P.size), rot: Math.random() * 6.3, vr: (Math.random() - 0.5) * 3.4, ph: Math.random() * 6.3, spin: 2.2 + Math.random() * 2.6, t0: performance.now(), life: between(P.life) * 1000, img: ART[(Math.random() * ART.length) | 0] });
-        }
-        path = (path + d) % P.every; lx = x; ly = y;
-      }, { passive: true });
-      frames.push((now) => {
-        const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
-        if (!petals.length) { if (!clean) { ctx.clearRect(0, 0, W, H); clean = true; } return; }
-        ctx.clearRect(0, 0, W, H); clean = false;
-        for (let i = petals.length - 1; i >= 0; i--) {
-          const p = petals[i], age = (now - p.t0) / p.life; if (age >= 1) { petals.splice(i, 1); continue; }
-          const drag = Math.exp(-1.9 * dt); p.vx *= drag; p.vy = p.vy * drag + 62 * dt; p.ph += p.spin * dt; p.rot += p.vr * dt;
-          p.x += (p.vx + Math.sin(p.ph) * 20) * dt; p.y += p.vy * dt;
-          const s = p.s * Math.min(1, age * 9 + 0.35);
-          ctx.globalAlpha = 0.95 * Math.min(1, (1 - age) * 2.2);
-          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot + Math.sin(p.ph) * 0.4); ctx.scale(0.35 + 0.65 * Math.abs(Math.cos(p.ph * 0.8)), 1);
-          ctx.drawImage(p.img, -s, -s, s * 2, s * 2); ctx.restore();
-        }
-        ctx.globalAlpha = 1;
-      });
-    }
-
     /* 3c. Letter shine on the home hero's two lines of text. The letter under the
            pointer (or finger) lights up, and a glint then runs on through the
            next letters in the direction the pointer was going, fading as it
@@ -1575,7 +1524,6 @@
         curtain();
         camera();
         sky();
-        petalTrail();
         hero();
         letterShine();
         marquee();
@@ -1594,7 +1542,7 @@
   }
   const motion = (function () {
     const reduce = REDUCE;
-    let hero = null, stage = null, par = [], rows = [], warm = null, orn = null, ticking = false, io = null, lastY = 0;
+    let hero = null, stage = null, par = [], rows = [], orn = null, ticking = false, io = null, lastY = 0;
     // Marquee: extra offset from dragging it, and each row's repeat width.
     let mq = 0; const rowW = new Map();
     // Card and tile grids lean a little with scroll speed, then settle.
@@ -1619,15 +1567,12 @@
     function collect() {
       hero = $("#hero"); stage = hero && $(".hero-stage", hero);
       par = $$("[data-speed]"); rows = $$("[data-marquee]");
-      warm = $(".sky .warm");
       grids = $$(".cards, .tiles");
       measureRows();
     }
     function update() {
       ticking = false;
       const y = window.scrollY || 0, vh = window.innerHeight;
-      // The sky turns from light blue to warm cream once you leave the first screen.
-      if (warm) warm.style.opacity = (clamp((y - vh * 0.95) / (vh * 0.55), 0, 1) * 0.94).toFixed(3);
       // Pinned hero: the sun grows as you scroll.
       if (hero && stage) {
         const r = hero.getBoundingClientRect(), travel = Math.max(1, hero.offsetHeight - stage.offsetHeight);
@@ -1725,7 +1670,7 @@
       start() {
         const sky = document.createElement("div");
         sky.className = "sky"; sky.setAttribute("aria-hidden", "true");
-        sky.innerHTML = '<i class="warm"></i><i class="clouds"></i>';
+        sky.innerHTML = '<i class="clouds"></i>';
         document.body.prepend(sky);
         orn = document.createElement("div");
         orn.className = "scroll-orn"; orn.setAttribute("aria-hidden", "true"); orn.innerHTML = DECOR.ornament;

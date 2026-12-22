@@ -7,7 +7,7 @@
 
 :root {
   --sky: #BFE0FA;
-  --bg: #FAF6FF;
+  --bg: #AEDDF8;   /* shows only when you pull past the ends of a page */
   --panel: #FFFDFF;
   --sun: #FFE3A8;
   --line: rgba(98, 78, 160, .20);
@@ -74,14 +74,13 @@ strong, b { font-weight: 700; }
 main:focus { outline: none; }
 
 /* ---------- Morning sky (fixed, behind everything) ----------
-   Clear blue, fading a little lighter toward the lake. .warm is a pale pink, lilac
-   and mint wash that app.js fades in as you scroll down. */
+   Clear blue, fading a little lighter toward the lake. It stays the same all the
+   way down every page: the sections, banner and footer have no color of their own. */
 .sky {
   position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
     linear-gradient(180deg, #86CAF4 0%, #96D1F6 36%, #AEDDF8 58%, #C9E8FB 77%, #D3EDFC 100%);
 }
-.sky .warm { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse 60% 50% at 100% 8%, #DDEBFD, rgba(221, 235, 253, 0) 70%), radial-gradient(ellipse 60% 50% at 0% 45%, #FDE4EF, rgba(253, 228, 239, 0) 70%), radial-gradient(ellipse 70% 50% at 90% 100%, #DCF4E8, rgba(220, 244, 232, 0) 70%), #F6F0FE; }
 /* Still clouds, for when the canvas sky is off (reduced motion). */
 .sky .clouds { position: absolute; inset: 0;
   background:
@@ -113,9 +112,7 @@ main:focus { outline: none; }
 .glow { position: relative; display: inline-block; z-index: 0; }
 .glow::before {
   content: ""; position: absolute; left: -.28em; top: -.18em; width: 1em; height: 1em; border-radius: 50%; pointer-events: none; z-index: -1;
-  background:
-    radial-gradient(circle at 45% 45%, rgba(255, 250, 252, .95) 0 14%, transparent 42%),
-    conic-gradient(from 200deg, rgba(248, 180, 210, .0), rgba(248, 180, 210, .85), rgba(196, 176, 246, .8), rgba(170, 214, 250, .85), rgba(180, 232, 208, .0));
+  background: radial-gradient(circle, rgba(255, 255, 255, .95) 0 12%, rgba(255, 255, 255, .5) 42%, rgba(255, 255, 255, 0) 70%);
   filter: blur(6px); opacity: .8;
 }
 
@@ -311,6 +308,8 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 /* The lake fills the bottom of the hero: js/lake3d.js draws it in 3D on one
    WebGL canvas; the picture is the fallback and fades out once that is running. */
 .ground { inset: 0; }
+/* it melts into the sky as you scroll, before the crisis lines rise over it */
+.motion-ok .hero .ground { opacity: calc(2 - var(--p, 0) * 3.4); }
 .lake-img { position: absolute; left: 50%; bottom: 0; width: max(calc(100% + 120px), calc(33svh * 3.6)); height: 43svh; max-width: none; transform: translateX(-50%); object-fit: cover; object-position: 50% 0; transition: opacity 1s var(--ease-out); }
 .ground-gl { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 66%; display: block; pointer-events: none; opacity: 0; transition: opacity 1.2s var(--ease-out); }
 .ground.has-gl .ground-gl { opacity: 1; }
@@ -340,7 +339,7 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 .motion-ok .eyebrow { animation: eyebrow-in 1.8s var(--ease-out) calc(.25s + var(--enter, 0s)) backwards; }
 
 /* ---------- The panel that rises over the hero (crisis lines) ---------- */
-.after-hero { --band: 46svh; position: relative; z-index: 3; margin-top: calc(-1 * var(--band)); min-height: var(--band); display: flex; align-items: center; padding: 64px 0 80px; background: linear-gradient(115deg, #FDE6F0 0%, #EEE4FC 48%, #DCEBFD 100%); border-top: 1px solid rgba(255, 255, 255, .9); overflow: hidden; }
+.after-hero { --band: 46svh; position: relative; z-index: 3; margin-top: calc(-1 * var(--band)); min-height: var(--band); display: flex; align-items: center; padding: 64px 0 80px; overflow: hidden; }
 .after-hero > .wrap { width: 100%; }
 .intro-grid { max-width: 1100px; }
 .after-hero .deco-title { font-size: clamp(1.8rem, 3.6vw, 3.1rem); margin-bottom: 34px; }
@@ -441,12 +440,12 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 .tile-now .tile-body h3 { color: var(--coral); }
 
 /* ---------- Marquee band ---------- */
-.marquee { position: relative; overflow: hidden; padding: 80px 0; background: linear-gradient(100deg, #D3F1E3 0%, #D2E6FC 38%, #E4DAFB 70%, #FBDCEA 100%); }
+.marquee { position: relative; overflow: hidden; padding: 80px 0; }
 .marquee-sun { position: absolute; left: 14%; top: 50%; margin-top: -150px; width: 300px; z-index: 0; filter: drop-shadow(0 0 46px rgba(255, 226, 150, .95)); }
 .marquee-rows { position: relative; z-index: 1; }
 .marquee-row { white-space: nowrap; font-family: var(--font-display); font-weight: 400; font-size: clamp(3.6rem, 10.5vw, 9.4rem); line-height: .94; text-transform: uppercase; will-change: transform; transform: translate3d(-25%, 0, 0); }
 .marquee-row span { padding-right: .4em; }
-.marquee-row.outline { color: #8A72D2; }
+.marquee-row.outline { color: #6A50BE; }
 .marquee-row.solid { color: #4A3580; text-shadow: 0 0 26px rgba(255, 246, 252, .8); }
 
 /* Topic pictures: a different pair of pastels each (--t1 top, --t2 bottom) */
@@ -496,7 +495,7 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 .strength li .icon { color: var(--accent); margin-top: 3px; }
 
 /* ---------- Page hero (inner pages) ---------- */
-.page-hero { position: relative; overflow: hidden; overflow-x: clip; overflow-y: visible; padding: 70px 0 64px; min-height: 320px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 250, 254, .45)); }
+.page-hero { position: relative; overflow: hidden; overflow-x: clip; overflow-y: visible; padding: 70px 0 64px; min-height: 320px; border-bottom: 1px solid var(--line); }
 .ph-scene { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
 .ph-scene > * { position: absolute; will-change: transform, translate, rotate; }
 .ph-sun { right: 5%; top: 8px; width: clamp(180px, 21vw, 300px); filter: drop-shadow(0 0 22px rgba(255, 222, 130, .8)); }
@@ -619,7 +618,7 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 .hint { font-weight: 400; color: var(--muted); font-size: .88rem; }
 
 /* ---------- Footer ---------- */
-.site-footer { border-top: 1px solid rgba(120, 98, 190, .35); background: linear-gradient(100deg, #D9F0E6 0%, #D8E7FB 36%, #E6DDFA 70%, #F9DFEC 100%); color: var(--muted); padding: 64px 0 0; position: relative; z-index: 1; }
+.site-footer { border-top: 1px solid rgba(120, 98, 190, .35); color: var(--muted); padding: 64px 0 0; position: relative; z-index: 1; }
 .site-footer a { color: var(--text); }
 .site-footer .brand { margin-bottom: 18px; }
 .site-footer p { font-size: .95rem; }
@@ -840,8 +839,6 @@ html.curtain-in::after {
    js/app.js "interact" draws the sky on a canvas (clouds at different depths,
    drawn clouds, birds). When the canvas is
    running it replaces the CSS clouds above; with reduced motion those stay. */
-/* the trail of blue petals behind the pointer (petalTrail() in js/app.js) */
-.petal-trail { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 998; pointer-events: none; }
 .sky-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 /* while a cloud is being drawn on the sky (sky() in js/app.js) */
 html.drawing, html.drawing * { cursor: crosshair !important; }
