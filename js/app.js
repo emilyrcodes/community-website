@@ -1138,9 +1138,12 @@
 
       function seed() {
         const n = Math.max(7, Math.round(W / 125));   // how many clouds
+        const left = Math.round(n * 0.75);            // this many gather on the left; the sun has the right side
         clouds = Array.from({ length: n }, (_, i) => {
           const z = (i * 0.618) % 1, w = (0.42 + z * 0.80) * Math.min(430, 210 + W * 0.13), room = H * 0.55 - w * 300 / 640;   // all stay in the upper sky, clear of the lake
-          return { x: ((i + 0.15 + Math.random() * 0.7) / n) * W, y: H * 0.01 + room * ((i * 0.382 + Math.random() * 0.1) % 1), z, w, v: 2.5 + z * 6, img: CLOUDS[i % CLOUDS.length], a: 0.70 + z * 0.28 };
+          const k = i < left ? -0.04 + 0.54 * (((i * 0.618 + 0.3) % 1) * 0.9 + Math.random() * 0.1) : 0.60 + 0.36 * ((i - left + 0.5) / (n - left));   // middle of the cloud, as a share of the width
+          const row = i < left ? (i + 0.2 + Math.random() * 0.4) / left : 0.72 + Math.random() * 0.28;                                             // the few on the right hang below the sun
+          return { x: k * W - w / 2, y: H * 0.01 + room * row, z, w, far: 26 + z * 44, pace: 0.055 + z * 0.035, ph: Math.random() * 6.3, img: CLOUDS[i % CLOUDS.length], a: 0.70 + z * 0.28 };
         }).sort((a, b) => a.z - b.z);
       }
       function size() {
@@ -1262,9 +1265,9 @@
 
         // Clouds, far ones first.
         clouds.forEach((c) => {
-          c.x += c.v * dt;
           const span = W + c.w * 1.5, hh = c.w * 300 / 640, tall = H + hh * 1.5;
-          let x = c.x - cam.x * (12 + c.z * 80), y = c.y - y0 * (0.02 + c.z * 0.07) - cam.y * (7 + c.z * 46);
+          let x = c.x + Math.sin(t * c.pace + c.ph) * c.far - cam.x * (12 + c.z * 80),   // each drifts slowly to and fro around its place
+             y = c.y - y0 * (0.02 + c.z * 0.07) - cam.y * (7 + c.z * 46);
           x = ((x + c.w) % span + span) % span - c.w; y = ((y + hh) % tall + tall) % tall - hh;
           ctx.globalAlpha = c.a * (1 - away * 0.35);
           ctx.drawImage(c.img, x, y, c.w, hh);

@@ -84,12 +84,19 @@ main:focus { outline: none; }
 /* Still clouds, for when the canvas sky is off (reduced motion). */
 .sky .clouds { position: absolute; inset: 0;
   background:
-    radial-gradient(ellipse 12% 5% at 50% 9%, rgba(255,255,255,.8), transparent 72%), radial-gradient(ellipse 8% 5% at 54% 7%, rgba(255,255,255,.75), transparent 72%),
-    radial-gradient(ellipse 13% 5% at 14% 44%, rgba(255,255,255,.85), transparent 72%), radial-gradient(ellipse 8% 6% at 18% 41%, rgba(255,255,255,.8), transparent 72%),
-    radial-gradient(ellipse 14% 5% at 86% 30%, rgba(255,255,255,.75), transparent 72%), radial-gradient(ellipse 9% 5% at 32% 7%, rgba(255,255,255,.7), transparent 72%),
-    radial-gradient(ellipse 13% 5% at 70% 17%, rgba(255,255,255,.9), transparent 72%), radial-gradient(ellipse 9% 6% at 76% 14.5%, rgba(255,255,255,.85), transparent 72%),
-    radial-gradient(ellipse 12% 4.5% at 34% 30%, rgba(255,255,255,.8), transparent 72%), radial-gradient(ellipse 7% 5% at 30% 27.5%, rgba(255,255,255,.75), transparent 72%),
-    radial-gradient(ellipse 15% 5% at 90% 44%, rgba(255,255,255,.7), transparent 72%); }
+    radial-gradient(ellipse 13% 5% at 20% 9%, rgba(255,255,255,.8), transparent 72%),
+    radial-gradient(ellipse 8% 6% at 25% 6.5%, rgba(255,255,255,.8), transparent 72%),
+    radial-gradient(ellipse 12% 5% at 7% 24%, rgba(255,255,255,.8), transparent 72%),
+    radial-gradient(ellipse 8% 6% at 12% 21.5%, rgba(255,255,255,.8), transparent 72%),
+    radial-gradient(ellipse 14% 5% at 36% 20%, rgba(255,255,255,.8), transparent 72%),
+    radial-gradient(ellipse 9% 6% at 31% 17.5%, rgba(255,255,255,.8), transparent 72%),
+    radial-gradient(ellipse 13% 5% at 16% 39%, rgba(255,255,255,.8), transparent 72%),
+    radial-gradient(ellipse 8% 5% at 21% 36.5%, rgba(255,255,255,.8), transparent 72%),
+    radial-gradient(ellipse 11% 4.5% at 41% 37%, rgba(255,255,255,.8), transparent 72%),
+    radial-gradient(ellipse 12% 5% at 3% 47%, rgba(255,255,255,.8), transparent 72%),
+    radial-gradient(ellipse 9% 4% at 60% 8%, rgba(255,255,255,.8), transparent 72%),
+    radial-gradient(ellipse 12% 4.5% at 90% 44%, rgba(255,255,255,.8), transparent 72%),
+    radial-gradient(ellipse 7% 5% at 86% 42%, rgba(255,255,255,.8), transparent 72%); }
 
 /* ---------- Line art decorations (filled in by app.js) ---------- */
 .deco-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
@@ -273,7 +280,7 @@ main:focus { outline: none; }
 
 /* ---------- Home hero: pinned lake view ----------
    The stage stays put while you scroll the first screen: the title drifts
-   away, you glide out over the lake, the sun grows and travels right, and the
+   away, you glide out over the lake, the sun grows and travels left, and the
    next panel rises up over the water. app.js sets --s (pixels scrolled inside the hero)
    and --p (0 → 1). */
 body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right: 0; z-index: 20; }
@@ -293,8 +300,8 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
   transform: translate3d(0, calc(var(--s, 0) * -.35px), 0);
 }
 .sun-rig {
-  --mx: 34vw; --my: 5vh; --ms: 2.3;
-  left: 8%; top: calc(var(--head-h, 200px) + 6.5%); width: clamp(80px, 8vw, 128px); aspect-ratio: 1;
+  --mx: -34vw; --my: 2vh; --ms: 2.3;
+  right: 8%; top: calc(var(--head-h, 200px) + 6.5%); width: clamp(80px, 8vw, 128px); aspect-ratio: 1;
   transform: translate3d(calc(var(--p, 0) * var(--mx)), calc(var(--p, 0) * var(--my)), 0) scale(calc(1 + var(--p, 0) * var(--ms)));
 }
 .sun-rig::before { content: ""; position: absolute; inset: -150%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 250, 240, .95) 0 16%, rgba(255, 243, 208, .50) 25%, rgba(255, 244, 214, .16) 38%, rgba(255, 244, 214, 0) 52%); opacity: calc(.85 + var(--p, 0) * .15); pointer-events: none; }
@@ -309,7 +316,7 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
    softens as it leaves the bottom of the screen, so the water has no hard cut. */
 .hero .ground { transform: translate3d(0, calc(var(--s, 0) * -1.2px), 0);
   -webkit-mask-image: linear-gradient(to top, transparent, #000 min(calc(var(--s, 0) * .5px), 90px)); mask-image: linear-gradient(to top, transparent, #000 min(calc(var(--s, 0) * .5px), 90px)); }
-.lake-img { position: absolute; left: 50%; bottom: 0; width: max(calc(100% + 120px), calc(33svh * 3.6)); height: 43svh; max-width: none; transform: translateX(-50%); object-fit: cover; object-position: 50% 0; transition: opacity 1s var(--ease-out); }
+.lake-img { position: absolute; left: 50%; bottom: 0; width: max(calc(100% + 120px), calc(33svh * 3.6)); height: 43svh; max-width: none; transform: translateX(-50%) scaleX(-1); object-fit: cover; object-position: 50% 0; transition: opacity 1s var(--ease-out); }
 .ground-gl { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 66%; display: block; pointer-events: none; opacity: 0; transition: opacity 1.2s var(--ease-out); }
 .ground.has-gl .ground-gl { opacity: 1; }
 .ground.has-gl .lake-img { opacity: 0; visibility: hidden; transition: opacity 1s var(--ease-out), visibility 0s 1s; }
@@ -683,14 +690,14 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
   .audiences { grid-template-columns: repeat(2, 1fr); }
   .strength { padding: 110px 36px 40px; }
   .section { padding-top: 80px; padding-bottom: 80px; }
-  .sun-rig { left: 6%; --mx: 30vw; }
+  .sun-rig { right: 6%; --mx: -30vw; }
 }
 @media (max-width: 720px) {
   .cards { grid-template-columns: 1fr; }
   .page-title { padding-right: 0; }
   .ph-sun { right: -46px; top: -6px; width: 190px; opacity: .6; }
   .ph-scene .deco { display: none; }
-  .sun-rig { left: 64%; top: calc(var(--head-h, 76px) + 5.5svh); width: 68px; --mx: -22vw; --my: 8svh; --ms: 2.4; }
+  .sun-rig { left: 64%; right: auto; top: calc(var(--head-h, 76px) + 5.5svh); width: 68px; --mx: -22vw; --my: 8svh; --ms: 2.4; }
   .hero { --travel: 75svh; }
   .after-hero { --band: 44svh; padding: 48px 0 60px; }
 }
