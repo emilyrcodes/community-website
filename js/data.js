@@ -41,7 +41,7 @@ const SITE = {
    (drawn by bloom() in js/app.js). */
 const CATEGORIES = [
   {
-    id: "now", name: "Get help now", short: "Help now", color: "#A8264C", flower: "sun",
+    id: "now", name: "Get help now", short: "Help now", color: "#962244", flower: "sun",
     icon: "lifebuoy",
     blurb: "If you're in crisis or worried about someone, you can talk to a caring person right now — free, any time.",
     subs: [
@@ -52,7 +52,7 @@ const CATEGORIES = [
     ]
   },
   {
-    id: "counseling", name: "Counseling you can afford", short: "Counseling", color: "#0A616C", flower: "daisy",
+    id: "counseling", name: "Counseling you can afford", short: "Counseling", color: "#095862", flower: "daisy",
     icon: "chat",
     blurb: "Therapy can cost $150–$200 a session. These places offer free, sliding-scale or Medi-Cal counseling instead.",
     subs: [
@@ -63,7 +63,7 @@ const CATEGORIES = [
     ]
   },
   {
-    id: "school", name: "School & teen stress", short: "School stress", color: "#5F45B4", flower: "cosmos",
+    id: "school", name: "School & teen stress", short: "School stress", color: "#553EA2", flower: "cosmos",
     icon: "book",
     blurb: "Grades, college pressure, not enough sleep. Free help at school, places made for teens, and people your age to talk to.",
     subs: [
@@ -74,7 +74,7 @@ const CATEGORIES = [
     ]
   },
   {
-    id: "work", name: "Job loss & career stress", short: "Job stress", color: "#23599A", flower: "bluebell",
+    id: "work", name: "Job loss & career stress", short: "Job stress", color: "#20518C", flower: "bluebell",
     icon: "briefcase",
     blurb: "Layoffs and job worries weigh on the whole family. Get support for your mind and practical help finding what's next.",
     note: "Recently laid off? Ask your former employer's HR whether your Employee Assistance Program (EAP) still covers free counseling sessions. Some plans continue for a while after you leave.",
@@ -85,7 +85,7 @@ const CATEGORIES = [
     ]
   },
   {
-    id: "money", name: "Stressed about money or housing?", short: "Money & housing", color: "#8A3E5F", flower: "sunflower",
+    id: "money", name: "Stressed about money or housing?", short: "Money & housing", color: "#7E3856", flower: "sunflower",
     icon: "home",
     blurb: "Rent, bills and debt can keep anyone up at night. Emotional support plus real help with rent, food and costs.",
     subs: [
@@ -96,7 +96,7 @@ const CATEGORIES = [
     ]
   },
   {
-    id: "culture", name: "In your language & culture", short: "Language & culture", color: "#276435", flower: "marigold",
+    id: "culture", name: "In your language & culture", short: "Language & culture", color: "#235B30", flower: "marigold",
     icon: "globe",
     blurb: "Talk with people who understand your language, your culture and your family — without having to explain everything.",
     subs: [
@@ -108,7 +108,7 @@ const CATEGORIES = [
     ]
   },
   {
-    id: "support", name: "Support groups & someone to talk to", short: "Support groups", color: "#9C2D69", flower: "blossom",
+    id: "support", name: "Support groups & someone to talk to", short: "Support groups", color: "#8C285E", flower: "blossom",
     icon: "people",
     blurb: "You don't have to be in crisis to reach out. Warmlines, peer support and groups for people going through the same thing.",
     subs: [
@@ -119,7 +119,7 @@ const CATEGORIES = [
     ]
   },
   {
-    id: "calm", name: "Everyday calm", short: "Everyday calm", color: "#14625D", flower: "lotus",
+    id: "calm", name: "Everyday calm", short: "Everyday calm", color: "#125955", flower: "lotus",
     icon: "leaf",
     blurb: "Small things that help: a breathing exercise, sleep tips, quiet places in Sunnyvale and free apps.",
     subs: [

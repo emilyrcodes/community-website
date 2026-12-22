@@ -1126,7 +1126,7 @@
           const k = (i + 0.5) / n, up = Math.sin(k * Math.PI);
           puff(110 + k * 420 + (rnd(i) - 0.5) * 40, 205 - up * 62 * tall * (0.55 + rnd(i + 20) * 0.75), 46 + up * 50 * (0.7 + rnd(i + 40) * 0.5), 0.92);
         }
-        for (let i = 0; i < 9; i++) puff(90 + i * 57, 216, 34 + rnd(i + 60) * 16, 0.7);
+        for (let i = 0; i < 24; i++) puff(88 + i * 20, 212 + rnd(i + 90) * 5, 36 + rnd(i + 60) * 12, 0.42);
         g.globalCompositeOperation = "source-atop";
         const sh = g.createLinearGradient(0, h * 0.42, 0, h * 0.86);
         sh.addColorStop(0, "rgba(236,246,252,0)"); sh.addColorStop(1, "rgba(172,206,230,.55)");
@@ -1141,10 +1141,10 @@
       });
 
       function seed() {
-        const n = Math.max(4, Math.round(W / 230));
+        const n = Math.max(7, Math.round(W / 125));   // how many clouds
         clouds = Array.from({ length: n }, (_, i) => {
           const z = (i * 0.618) % 1;
-          return { x: ((i + 0.15 + Math.random() * 0.7) / n) * W, y: H * (0.04 + ((i * 0.37 + Math.random() * 0.12) % 0.56)), z, w: (0.55 + z * 0.75) * Math.min(430, 210 + W * 0.13), v: 2.5 + z * 6, img: CLOUDS[i % CLOUDS.length], a: 0.62 + z * 0.33 };
+          return { x: ((i + 0.15 + Math.random() * 0.7) / n) * W, y: H * (0.02 + ((i * 0.37 + Math.random() * 0.12) % 0.62)), z, w: (0.42 + z * 0.80) * Math.min(430, 210 + W * 0.13), v: 2.5 + z * 6, img: CLOUDS[i % CLOUDS.length], a: 0.70 + z * 0.28 };
         }).sort((a, b) => a.z - b.z);
       }
       function size() {
