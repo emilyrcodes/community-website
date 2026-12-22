@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
-  <!-- The sun: bright centre, peach-pink edge, soft swirls -->
+  <!-- The sun: bright centre, yellow edge, soft swirls -->
   <defs>
     <radialGradient id="body" cx="46%" cy="44%" r="56%">
-      <stop offset="0" stop-color="#FFFDF6"/><stop offset=".42" stop-color="#FFF1D2"/><stop offset=".78" stop-color="#FFDDBE"/><stop offset="1" stop-color="#FBBFC4"/>
+      <stop offset="0" stop-color="#FFFDF6"/><stop offset=".42" stop-color="#FFF1D2"/><stop offset=".78" stop-color="#FFE6A6"/><stop offset="1" stop-color="#FFD563"/>
     </radialGradient>
-    <radialGradient id="rim" cx="50%" cy="50%" r="50%"><stop offset=".86" stop-color="#FFEFF2" stop-opacity="0"/><stop offset="1" stop-color="#FFF3F8" stop-opacity=".8"/></radialGradient>
+    <radialGradient id="rim" cx="50%" cy="50%" r="50%"><stop offset=".86" stop-color="#FFF0B8" stop-opacity="0"/><stop offset="1" stop-color="#FFEFB0" stop-opacity=".8"/></radialGradient>
     <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="13"/></filter>
     <clipPath id="disc"><circle cx="200" cy="200" r="196"/></clipPath>
   </defs>
