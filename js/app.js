@@ -49,7 +49,6 @@
     people: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20v-1.5A4.5 4.5 0 0 1 7.5 14h3a4.5 4.5 0 0 1 4.5 4.5V20"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14a4 4 0 0 1 4 4v2"/>',
     leaf: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6"/>',
     wind: '<path d="M12.8 19.6A2 2 0 1 0 14 16H2M17.5 8a2.5 2.5 0 1 1 2 4H2M9.8 4.4A2 2 0 1 1 11 8H2"/>',
-    lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
     dollar: '<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
     heart: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
     senior: '<circle cx="11" cy="4" r="2"/><path d="M11 7.5V13l-3 8M11 13l3 3v5M11 9l4 2"/><path d="M17 11v10"/><path d="M17 11c0-1.2 1.6-1.2 1.6 0"/>',
@@ -129,7 +128,8 @@
     // A small sun over ripples.
     ornament: `<svg viewBox="0 0 40 120" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">${Array.from({ length: 8 }, (_, i) => `<path d="M20 9V${i % 2 ? 5 : 2}" transform="rotate(${i * 45} 20 20)"/>`).join("")}<circle cx="20" cy="20" r="6.5"/><path d="M20 42V88M6 97q3.5-4 7 0t7 0 7 0 7 0M10 106q2.5-3 5 0t5 0 5 0 5 0M15 114q2.5-3 5 0t5 0"/></svg>`
   };
-  const SCENE = `<div class="ph-scene" aria-hidden="true"><img class="ph-sun" src="img/sun-full.svg" alt="" data-hero=".22"><span class="deco cloud" data-deco="cloud" data-hero=".1"></span></div>`;
+  const scene = (deco) => `<div class="ph-scene" aria-hidden="true"><img class="ph-sun" src="img/sun-full.svg" alt="" data-hero=".22">${deco}</div>`;
+  const SCENE = scene(`<span class="deco cloud" data-deco="cloud" data-hero=".1"></span>`), SUN_ONLY = scene("");   // category pages: just the sun
 
   /* ---------- Language toggle ----------
      The key safety words (the 988 bar and "Get help now") are translated by
@@ -683,6 +683,20 @@
     history.replaceState(null, "", "resources.html" + (p.toString() ? "?" + p : ""));
   }
 
+  // The Filter panel: Language, Who it's for and Cost in one drop-down.
+  let filterOpen = false;
+  function setFilter(open) {
+    filterOpen = open;
+    $("#filter-btn").setAttribute("aria-expanded", String(open));
+    if (open) $("#filter-panel").scrollIntoView({ block: "nearest", behavior: REDUCE ? "auto" : "smooth" });
+  }
+  function wireFilter() {
+    // "pointerup" is a click or tap, not the start of a scroll with a finger. (The panel's
+    // tabindex keeps focus in it when its blank space is clicked.)
+    ["pointerup", "focusin"].forEach((type) => document.addEventListener(type, (e) => { if (filterOpen && !e.target.closest(".filter")) setFilter(false); }));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && filterOpen) { setFilter(false); $("#filter-btn").focus(); } });
+  }
+
   function renderDirectory() {
     const cat = catById[state.c];
     const aud = audById[state.aud];
@@ -694,7 +708,7 @@
     let title, lede = "", crumbs = `<a href="index.html">Home</a>`, color = "#7B3A8F", ic = "search";
     if (mode === "saved") { title = "My saved list"; lede = "Saved only on this device — nothing is sent anywhere. Print it or share it with someone you trust."; ic = "bookmark"; }
     else if (mode === "single") { const r = resById[state.id]; const pc = catById[catsOf(r)[0].c]; title = r.name; ({ color, icon: ic } = pc); crumbs += ` › <a href="resources.html?c=${pc.id}">${esc(pc.name)}</a>`; }
-    else if (mode === "cat") { title = cat.name; lede = cat.blurb; ({ color, icon: ic } = cat); crumbs += ` › <a href="resources.html?c=${cat.id}">${esc(cat.name)}</a>` + (state.s ? ` › ${esc(subName(cat.id, state.s))}` : ""); }
+    else if (mode === "cat") { title = cat.name; lede = cat.blurb; ({ color } = cat); ic = ""; crumbs += ` › <a href="resources.html?c=${cat.id}">${esc(cat.name)}</a>` + (state.s ? ` › ${esc(subName(cat.id, state.s))}` : ""); }
     else if (mode === "aud") { title = "Support for " + aud.name.toLowerCase(); lede = aud.blurb; ic = aud.icon; crumbs += ` › ${esc(aud.name)}`; }
     else if (mode === "search") { title = `Results for “${state.q}”`; crumbs += " › Search"; }
     else if (mode === "lang") { title = `Help in ${lng.en}`; lede = `Counselors, groups and helplines that speak ${lng.en} (${lng.name}), plus services with free interpreters.`; ic = "globe"; crumbs += ` › ${esc(lng.en)}`; }
@@ -712,9 +726,9 @@
     } else {
       hero.dataset.key = heroKey;
       hero.style.setProperty("--c", color);
-      hero.innerHTML = `${SCENE}<div class="wrap">
+      hero.innerHTML = `${mode === "cat" ? SUN_ONLY : SCENE}<div class="wrap">
         <nav class="crumbs" aria-label="Breadcrumb">${crumbs}</nav>
-        <div class="page-title"><span class="tile-icon">${icon(ic)}</span><h1>${esc(title)}</h1></div>
+        <div class="page-title">${ic ? `<span class="tile-icon">${icon(ic)}</span>` : ""}<h1>${esc(title)}</h1></div>
       </div>`;
       decorate(hero);
       motion.refresh();
@@ -725,15 +739,12 @@
     extras.innerHTML = "";
     if (mode === "cat" && cat.id === "now") {
       extras.innerHTML = `
-        <div class="reassure"><p><strong>Reaching out takes courage, and you did it.</strong> Whatever you're going through, there are people ready to listen right now — free, private and without judgment.</p></div>
         <div class="sos-panel">
           <a href="tel:988"><strong>988</strong><span>Call — talk to a counselor, 24/7</span></a>
           <a href="sms:988"><strong>Text 988</strong><span>If talking out loud is hard</span></a>
           <a href="tel:18007040900"><strong>1-800-704-0900</strong><span>Santa Clara County, 24/7, any language</span></a>
           <a href="tel:911" class="sos-911"><strong>911</strong><span>If someone is in immediate danger</span></a>
-        </div>
-        <div class="dv-note"><p>${icon("lock")}<span><strong>Browsing privately:</strong> If someone might check your phone or computer, use a private or incognito window so nothing is kept in your history. On a keyboard, pressing Esc twice leaves this site right away.</span></p>
-        <p>${icon("wind")}<span>Not ready to talk yet? <a href="calm.html">Take a slow breath with our breathing guide</a> — then come back when you're ready.</span></p></div>`;
+        </div>`;
     } else if (mode === "cat" && cat.note) {
       extras.innerHTML = `<div class="dv-note"><p>${icon("info")}<span>${esc(cat.note)}</span></p></div>`;
     }
@@ -758,6 +769,7 @@
     } else if (mode === "saved") {
       tb.innerHTML = "";
     } else {
+      const on = [state.lang, state.aud, state.cost].filter(Boolean).length;
       let chips = "";
       if (cat) {
         chips = `<button type="button" class="chip" data-s="" aria-pressed="${!state.s}">All</button>` +
@@ -774,21 +786,27 @@
             <input id="dq" type="search" value="${esc(state.q)}" placeholder="${cat ? "Search within " + esc(cat.short) + "…" : "Search, like “anxiety” or “grief”…"}" autocomplete="off">
             <button type="submit" aria-label="Search">${icon("search")}</button>
           </form>
-          <label class="select"><span>Language</span>
-            <select id="lang-select">
-              <option value="">Any language</option>
-              ${LANG_FILTERS.map((l) => `<option value="${l.id}"${state.lang === l.id ? " selected" : ""}>${esc(l.name)} · ${esc(l.en)}</option>`).join("")}
-            </select></label>
-          <label class="select"><span>Who it's for</span>
-            <select id="aud-select">
-              <option value="">Everyone</option>
-              ${AUDIENCES.map((a) => `<option value="${a.id}"${state.aud === a.id ? " selected" : ""}>${esc(a.name)}</option>`).join("")}
-            </select></label>
-          <label class="select"><span>Cost</span>
-            <select id="cost-select">
-              <option value="">Any cost</option>
-              ${COSTS.map((c) => `<option value="${c.id}"${state.cost === c.id ? " selected" : ""}>${esc(c.name)}</option>`).join("")}
-            </select></label>
+          <div class="filter">
+            <button type="button" class="filter-btn" id="filter-btn" aria-expanded="${filterOpen}" aria-controls="filter-panel">Filter${on ? ` <span class="filter-n">${on}<span class="sr-only"> on</span></span>` : ""}</button>
+            <div class="filter-panel" id="filter-panel" role="group" aria-label="Filter" tabindex="-1">
+              <label class="select"><span>Language</span>
+                <select id="lang-select">
+                  <option value="">Any language</option>
+                  ${LANG_FILTERS.map((l) => `<option value="${l.id}"${state.lang === l.id ? " selected" : ""}>${esc(l.name)} · ${esc(l.en)}</option>`).join("")}
+                </select></label>
+              <label class="select"><span>Who it's for</span>
+                <select id="aud-select">
+                  <option value="">Everyone</option>
+                  ${AUDIENCES.map((a) => `<option value="${a.id}"${state.aud === a.id ? " selected" : ""}>${esc(a.name)}</option>`).join("")}
+                </select></label>
+              <label class="select"><span>Cost</span>
+                <select id="cost-select">
+                  <option value="">Any cost</option>
+                  ${COSTS.map((c) => `<option value="${c.id}"${state.cost === c.id ? " selected" : ""}>${esc(c.name)}</option>`).join("")}
+                </select></label>
+              ${on ? `<button type="button" class="act" id="filter-clear">Clear filters</button>` : ""}
+            </div>
+          </div>
         </div>
         ${chips ? `<div class="chips subchips" role="group" aria-label="Filter by topic">${chips}</div>` : ""}`;
     }
@@ -800,7 +818,7 @@
     if (state.aud && mode !== "aud") bits.push("for " + audById[state.aud].name.toLowerCase());
     if (state.lang && mode !== "lang") bits.push("in " + langById[state.lang].en);
     if (state.cost && mode !== "cost") bits.push(costById[state.cost].name.toLowerCase());
-    meta.innerHTML = mode === "single" ? "" : `<span role="status">${n} ${n === 1 ? "resource" : "resources"}${bits.length ? " · " + esc(bits.join(" · ")) : ""}</span>
+    meta.innerHTML = mode === "single" ? "" : `<span role="status"${mode === "cat" ? ' class="sr-only"' : ""}>${n} ${n === 1 ? "resource" : "resources"}${bits.length ? " · " + esc(bits.join(" · ")) : ""}</span>
       ${state.lang && mode !== "saved" ? `<span class="meta-note">${icon("translate")}Includes services with free interpreters</span>` : ""}
       <span class="spacer"></span>
       ${n ? `<button type="button" class="act" id="print-btn">${icon("printer")}Print this list</button>` : ""}
@@ -822,12 +840,19 @@
     // ---- Wire up ----
     const form = $("#dir-search");
     if (form) form.addEventListener("submit", (e) => { e.preventDefault(); state.q = $("#dq").value.trim(); swap(() => $("#results").focus()); });
-    const sel = $("#aud-select");
-    if (sel) sel.addEventListener("change", () => { state.aud = sel.value; swap(() => $("#aud-select").focus()); });
-    const lsel = $("#lang-select");
-    if (lsel) lsel.addEventListener("change", () => { state.lang = lsel.value; swap(() => $("#lang-select").focus()); });
-    const csel = $("#cost-select");
-    if (csel) csel.addEventListener("change", () => { state.cost = csel.value; swap(() => $("#cost-select").focus()); });
+    // Choosing a filter redraws the toolbar: the panel stays open, with focus back where it was.
+    const refilter = (id) => swap(() => {
+      $(filterOpen ? id : "#filter-btn").focus({ preventScroll: true });
+      if (filterOpen) setFilter(true);   // "Clear filters" can make it taller: keep it all on screen
+    });
+    [["#lang-select", "lang"], ["#aud-select", "aud"], ["#cost-select", "cost"]].forEach(([id, key]) => {
+      const sel = $(id);
+      if (sel) sel.addEventListener("change", () => { state[key] = sel.value; refilter(id); });
+    });
+    const fb = $("#filter-btn");
+    if (fb) fb.addEventListener("click", () => setFilter(!filterOpen));
+    const fc = $("#filter-clear");
+    if (fc) fc.addEventListener("click", () => { state.lang = state.aud = state.cost = ""; refilter("#lang-select"); });
     $$("#toolbar .chip").forEach((b) => b.addEventListener("click", () => {
       const key = "s" in b.dataset ? "s" : "fc";
       if (state[key] === b.dataset[key]) return;
@@ -964,7 +989,7 @@
     if (REDUCE) return;
     const vh = window.innerHeight;
     $$(".cards > li", out).forEach((li, i) => {
-      if (li.getBoundingClientRect().top >= vh * 0.92) return;   // further down: the normal scroll reveal
+      if (li.getBoundingClientRect().top >= vh) return;   // further down: the normal scroll reveal
       li.dataset.mo = "1"; li.classList.add("card-in"); li.style.setProperty("--i", Math.min(i, 8));
     });
   }
@@ -1766,7 +1791,7 @@
         if (el.getBoundingClientRect().top < vh * 0.92) return;
         const n = groups.get(el.parentElement) || 0; groups.set(el.parentElement, n + 1);
         el.classList.add("reveal");
-        el.style.transitionDelay = (Math.min(n, 5) * 0.09).toFixed(2) + "s";
+        el.style.setProperty("--wait", (Math.min(n, 5) * 0.09).toFixed(2) + "s");
         pending.add(el); io.observe(el);
       });
     }
@@ -1800,7 +1825,7 @@
   renderHeader(page === "directory" ? state.c : page === "resource" ? (resById[params.get("id")] ? (catById[params.get("from")] && params.get("from")) || catsOf(resById[params.get("id")])[0].c : "") : "");
   renderFooter();
   if (page === "home") renderHome();
-  if (page === "directory") { renderDirectory(); wireCards($("#results")); }
+  if (page === "directory") { renderDirectory(); wireCards($("#results")); wireFilter(); }
   if (page === "resource") renderResource();
   if (page === "about") renderAbout();
   if (page === "calm") breathe($("#breathe"));
