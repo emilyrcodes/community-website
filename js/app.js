@@ -955,13 +955,21 @@
       window.addEventListener("pageshow", (e) => { if (e.persisted) $$(".curtain").forEach((c) => c.remove()); });
     }
 
-    /* 2. Sunlit ring that trails the pointer. */
+    /* 2. Ring that trails the pointer and is pulled into an oval when you move
+          fast, as on unseen.co. Each frame the ring covers part of the distance
+          left to the pointer, so the faster you go, the further it lags. That gap
+          sets the shape: the ring turns to face the pointer, grows longer that
+          way and thinner across, and rounds out again as it catches up. */
     function cursor() {
+      // follow: share of the gap closed per frame (at 60 a second); gap: px behind that would
+      // double its length; most: the strongest pull (0.55 = 55% longer, 55% thinner)
+      const PULL = { follow: 0.2, gap: 200, most: 0.55 };
       const el = document.createElement("div");
       el.className = "cursor"; el.setAttribute("aria-hidden", "true");
-      el.innerHTML = '<span class="cursor-ring"></span>';
+      el.innerHTML = '<span class="cursor-pull"><span class="cursor-ring"></span></span>';
       document.body.appendChild(el);
-      let x = 0, y = 0, tx = 0, ty = 0, seen = false;
+      const pull = el.firstChild;
+      let x = 0, y = 0, tx = 0, ty = 0, seen = false, last = 0;
       const stateAt = (t) => !t || !t.closest ? ""
         : t.closest("input, textarea, select, [contenteditable='true']") ? "text"
         : t.closest("[data-drag]") ? "drag"
@@ -971,9 +979,14 @@
       // Scrolling moves things under a still pointer, so look again.
       window.addEventListener("scroll", () => { if (seen) setState(stateAt(document.elementFromPoint(tx, ty))); }, { passive: true });
       const step = () => {
-        x = lerp(x, tx, 0.22); y = lerp(y, ty, 0.22);
+        // Timed, so it feels the same on 60 and 120 Hz screens.
+        const now = performance.now(), dt = Math.min(50, last ? now - last : 16.7); last = now;
+        const dx = tx - x, dy = ty - y, gap = Math.hypot(dx, dy), s = Math.min(gap / PULL.gap, PULL.most);
+        const k = 1 - Math.pow(1 - PULL.follow, dt / 16.7);
+        x += dx * k; y += dy * k;
         el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-        return Math.abs(x - tx) + Math.abs(y - ty) > 0.2;
+        if (gap > 0.2) { pull.style.transform = `rotate(${Math.atan2(dy, dx).toFixed(3)}rad) scale(${(1 + s).toFixed(3)}, ${(1 - s).toFixed(3)})`; return true; }
+        pull.style.transform = ""; last = 0; return false;
       };
       window.addEventListener("pointermove", (e) => {
         if (e.pointerType !== "mouse") return;

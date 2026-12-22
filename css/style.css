@@ -790,6 +790,7 @@ html.curtain-in::after {
 .cursor { position: fixed; left: 0; top: 0; z-index: 999; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity .35s, scale .35s var(--ease-out); }
 .cursor.on { opacity: 1; }
 .cursor.down { scale: .82; }
+.cursor-pull { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }   /* turned and stretched by cursor() in js/app.js */
 .cursor-ring { position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid rgba(46, 108, 200, .85); box-shadow: 0 0 14px rgba(130, 184, 246, .6); transition: transform .5s var(--ease-out), background-color .35s, border-color .35s, opacity .3s; }
 .cursor[data-state="link"] .cursor-ring { transform: scale(1.6); background: rgba(130, 184, 246, 0.22); border-color: rgba(46, 108, 200, .6); }
 .cursor[data-state="card"] .cursor-ring { transform: scale(2.4); background: rgba(150, 196, 250, 0.16); border-color: rgba(46, 108, 200, .45); }
