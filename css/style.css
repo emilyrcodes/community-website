@@ -96,10 +96,8 @@ main:focus { outline: none; }
 .deco { position: absolute; display: block; pointer-events: none; will-change: transform; }
 .deco svg { width: 100%; height: auto; overflow: visible; }
 .deco.cloud { width: 150px; color: rgba(112, 136, 214, .55); }
-.deco.cloud.c1 { right: 5%; top: 12%; }
 .deco.cloud.c2 { left: 2%; bottom: 6%; width: 180px; }
 .deco.orbit { width: 560px; left: -300px; top: 22%; color: rgba(164, 134, 222, .55); }
-.deco.orbit.o2 { left: auto; right: -340px; top: 8%; width: 620px; }
 .deco.orbit.o3 { left: auto; right: -200px; top: -160px; width: 420px; }
 .deco.ornament { width: 22px; right: 2.4vw; top: 38%; color: rgba(138, 104, 196, .55); }
 /* The sun-over-water symbol fixed at the right edge, as in the reference.
@@ -435,20 +433,7 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 .tile-body { display: block; padding-top: 22px; }
 .tile-body h3 { font-size: clamp(1.5rem, 2.1vw, 1.95rem); text-transform: uppercase; font-weight: 400; line-height: 1; margin-bottom: 12px; letter-spacing: .01em; }
 .tile-body p { color: var(--muted); font-size: .9rem; line-height: 1.55; margin-bottom: 14px; }
-.tile-more { display: inline-flex; align-items: center; gap: 14px; font-size: .85rem; color: var(--text); }
-.tile-more .arrow-line { width: 60px; color: var(--line-2); }
-.tile:hover .tile-more { color: var(--accent); }
-.tile:hover .tile-more .arrow-line { width: 90px; color: var(--accent); }
 .tile-now .tile-body h3 { color: var(--coral); }
-
-/* ---------- Marquee band ---------- */
-.marquee { position: relative; overflow: hidden; padding: 80px 0; }
-.marquee-sun { position: absolute; left: 14%; top: 50%; margin-top: -150px; width: 300px; z-index: 0; filter: drop-shadow(0 0 46px rgba(255, 226, 150, .95)); }
-.marquee-rows { position: relative; z-index: 1; }
-.marquee-row { white-space: nowrap; font-family: var(--font-display); font-weight: 400; font-size: clamp(3.6rem, 10.5vw, 9.4rem); line-height: .94; text-transform: uppercase; will-change: transform; transform: translate3d(-25%, 0, 0); }
-.marquee-row span { padding-right: .4em; }
-.marquee-row.outline { color: #6A50BE; }
-.marquee-row.solid { color: #4A3580; text-shadow: 0 0 26px rgba(255, 246, 252, .8); }
 
 /* Topic pictures: a different pair of pastels each (--t1 top, --t2 bottom) */
 .tiles > li:nth-child(8n+1) .tile-art { --t1: #FBD3E3; --t2: #E3D8FB; }
@@ -747,15 +732,13 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
   .footer-bottom > :last-child { text-align: center; }
   .section { padding-top: 64px; padding-bottom: 64px; }
   .pick-list.langs-grid { grid-template-columns: 1fr 1fr; column-gap: 16px; }
-  .marquee { padding: 44px 0; }
-  .marquee-sun { width: 180px; margin-top: -90px; }
   .deco.orbit, .deco.ornament { display: none; }
   .calm-grid .breathe-card { border-radius: 200px 200px 28px 28px; padding-top: 56px; }
 }
 
 /* ---------- Print: plain and ink-friendly ---------- */
 @media print {
-  .utilbar, .mainnav, .menu-toggle, .toolbar, .subchips, .card-actions, .rd-actions, .rd-related, .rd-back, .site-footer .footer-grid > div:not(:first-child), .no-print, .toast, .sky, .scene, .ph-scene, .deco-layer, .marquee, .cursor, .curtain, .menu-scrim { display: none !important; }
+  .utilbar, .mainnav, .menu-toggle, .toolbar, .subchips, .card-actions, .rd-actions, .rd-related, .rd-back, .site-footer .footer-grid > div:not(:first-child), .no-print, .toast, .sky, .scene, .ph-scene, .deco-layer, .cursor, .curtain, .menu-scrim { display: none !important; }
   html, body { background: #fff; color: #000; font-size: 11pt; }
   .print-only { display: block; font-size: 10pt; margin: 6px 0 0; }
   h1, h2, h3, .card h3, .desc, .details, .lede { color: #000 !important; }
@@ -810,13 +793,11 @@ html.curtain-in::after {
 .cursor[data-state="drag"] .cursor-ring { transform: scale(2.3); background: rgba(130, 184, 246, 0.26); border-color: rgba(46, 108, 200, .7); }
 .cursor[data-state="text"] .cursor-ring { transform: scale(.4); opacity: 0; }
 
-/* 4. Things you can drag: the hero sun and the marquee. */
+/* 4. The hero sun can be dragged. */
 .motion-ok .sun-rig { pointer-events: auto; cursor: grab; touch-action: none; }
 .motion-ok .sun-rig.held { cursor: grabbing; }
 .hero-sun { transition: filter .5s; }
 .sun-rig.held .hero-sun { filter: drop-shadow(0 0 40px rgba(255, 216, 120, 1)) drop-shadow(0 0 90px rgba(255, 228, 150, .85)); }
-.motion-ok .marquee { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.motion-ok .marquee.held { cursor: grabbing; }
 
 /* 7. Cards and tiles lean toward the pointer; a light in the topic colour follows it. */
 .fine .card { transition: border-color .4s, box-shadow .4s; will-change: transform; }

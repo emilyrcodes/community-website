@@ -45,10 +45,10 @@ Motion, all in the `motion` part of `js/app.js`:
 - **Home hero:** the first screen stays pinned while you scroll. The title drifts away, the camera glides out over the lake, the sun grows and moves right, a burst of light streaks passes, and the crisis-lines panel rises over the sky. `app.js` sets `--p` (progress from 0 to 1), `--s` (pixels scrolled) and `--w` (streak strength) on `#hero`; the movements themselves are in the "Home hero" part of `css/style.css`. `--travel` there sets how long the pin lasts.
 - **Headings** rise word by word out of a hidden line when they scroll into view. This only happens in English, so Google Translate still gets whole sentences.
 - **Topic frames** open from the bottom while the picture inside settles.
-- **Parallax:** `data-speed` on an element sets how fast it drifts; `data-marquee` moves the big text band sideways.
+- **Parallax:** `data-speed` on an element sets how fast it drifts.
 - The small symbol fixed at the right edge turns over when you scroll back up.
 
-After you change `css/style.css`, `js/app.js` or `js/data.js`, raise the `?v=` number on their links in all five HTML pages (`css/style.css` is at `?v=47`, `js/app.js` at `?v=42`, `js/data.js` at `?v=33`; `js/lake3d.js` and `js/lake-models.js`, linked from `index.html` only, are at `?v=8` and `?v=2`). Browsers then fetch the new files instead of reusing old copies they saved.
+After you change `css/style.css`, `js/app.js` or `js/data.js`, raise the `?v=` number on their links in all five HTML pages (`css/style.css` is at `?v=48`, `js/app.js` at `?v=43`, `js/data.js` at `?v=33`; `js/lake3d.js` and `js/lake-models.js`, linked from `index.html` only, are at `?v=8` and `?v=2`). Browsers then fetch the new files instead of reusing old copies they saved.
 
 Visitors whose device is set to reduce motion get a still page: no pinning, no parallax and no entrance animations.
 
@@ -62,7 +62,7 @@ The lake at the bottom of the home hero is a real 3D scene drawn by `js/lake3d.j
 
 Menu topics, and the phone numbers under "Need to talk to someone right now?", roll, letter by letter, into Instrument Serif italic on hover (`--font-italic` and the `.nt-` rules in `css/style.css`).
 
-The page curtain, cursor ring, hero drift, draggable sun and marquee, sliding menu, card tilt, filter transitions and magnetic buttons live in the "Interaction layer" section of `js/app.js`, with their styles at the end of `css/style.css`. [INTERACTION-AUDIT.md](INTERACTION-AUDIT.md) explains what each one is and why. Everything switches off when a device asks for reduced motion. The pointer-only effects need a mouse or trackpad.
+The page curtain, cursor ring, hero drift, draggable sun, sliding menu, card tilt, filter transitions and magnetic buttons live in the "Interaction layer" section of `js/app.js`, with their styles at the end of `css/style.css`. [INTERACTION-AUDIT.md](INTERACTION-AUDIT.md) explains what each one is and why. Everything switches off when a device asks for reduced motion. The pointer-only effects need a mouse or trackpad.
 
 Each HTML page has a one-line `<script>` in its `<head>` (the line mentioning `hub-curtain`) that lets the curtain lift smoothly. Keep it if you add a new page.
 

@@ -130,7 +130,6 @@
     // A small sun over ripples.
     ornament: `<svg viewBox="0 0 40 120" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">${Array.from({ length: 8 }, (_, i) => `<path d="M20 9V${i % 2 ? 5 : 2}" transform="rotate(${i * 45} 20 20)"/>`).join("")}<circle cx="20" cy="20" r="6.5"/><path d="M20 42V88M6 97q3.5-4 7 0t7 0 7 0 7 0M10 106q2.5-3 5 0t5 0 5 0 5 0M15 114q2.5-3 5 0t5 0"/></svg>`
   };
-  const MARQUEE = "You're not alone ✿ It's okay to ask for help ✿ ";
   const SCENE = `<div class="ph-scene" aria-hidden="true"><img class="ph-sun" src="img/sun-full.svg" alt="" data-hero=".22"><span class="deco cloud" data-deco="cloud" data-hero=".1"></span></div>`;
 
   /* ---------- Language toggle ----------
@@ -183,7 +182,6 @@
   const catsOf = (r) => r.cats.map((x) => { const [c, s] = x.split("/"); return { c, s }; });
   const inCat = (r, c, s) => catsOf(r).some((x) => x.c === c && (!s || x.s === s));
   const subName = (c, s) => { const cat = catById[c]; const sub = cat && cat.subs.find((x) => x.id === s); return sub ? sub.name : ""; };
-  const countIn = (c) => RESOURCES.filter((r) => inCat(r, c)).length;
   const telHref = (p) => "tel:" + p.replace(/[^\d+]/g, "");
   const mapHref = (r) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(r.name + ", " + r.address);
   const isExternal = (u) => /^https?:/i.test(u);
@@ -581,7 +579,6 @@
         <span class="tile-flare" aria-hidden="true"></span>
         <span class="tile-body">
           <h3>${esc(c.name)}</h3>
-          <span class="tile-more">${countIn(c.id)} resources <span class="arrow-line" aria-hidden="true"></span></span>
         </span>
       </a></li>`).join("");
 
@@ -1435,34 +1432,6 @@
       });
     }
 
-    /* 4b. The "You're not alone" marquee can be dragged and keeps gliding. */
-    function marquee() {
-      const m = $(".marquee"); if (!m) return;
-      m.dataset.drag = "";
-      let down = false, lastX = 0, v = 0, id = null;
-      const glide = () => {
-        if (down) return false;
-        v *= 0.94; motion.nudge(v);
-        return Math.abs(v) > 0.15;
-      };
-      m.addEventListener("pointerdown", (e) => {
-        if (e.button !== 0) return;
-        down = true; lastX = e.clientX; v = 0; id = e.pointerId;
-        m.classList.add("held");
-      });
-      m.addEventListener("pointermove", (e) => {
-        if (!down || e.pointerId !== id) return;
-        const dx = e.clientX - lastX; lastX = e.clientX;
-        if (Math.abs(dx) > 0 && !m.hasPointerCapture(id)) { try { m.setPointerCapture(id); } catch (err) { /* ignore */ } }
-        v = v * 0.4 + dx * 0.6;
-        motion.nudge(dx);
-      });
-      const up = () => { if (!down) return; down = false; m.classList.remove("held"); loop.add(glide); };
-      m.addEventListener("pointerup", up);
-      m.addEventListener("pointercancel", up);
-      m.addEventListener("lostpointercapture", up);
-    }
-
     /* 7. Cards and flower tiles lean toward the pointer, with a soft light in
           their own topic colour following it. 11. Pill buttons are drawn
           gently toward the pointer. */
@@ -1527,7 +1496,6 @@
         sky();
         hero();
         letterShine();
-        marquee();
         pageHeroes();
         if (FINE) { cursor(); pointerToys(); }
       }
@@ -1539,16 +1507,12 @@
      asked their device to reduce motion. */
   function decorate(root) {
     $$("[data-deco]", root).forEach((el) => { if (!el.firstChild) el.innerHTML = DECOR[el.dataset.deco] || ""; });
-    $$(".marquee-row", root).forEach((r) => { if (!r.firstChild) r.innerHTML = `<span>${esc(MARQUEE)}</span>`.repeat(4); });
   }
   const motion = (function () {
     const reduce = REDUCE;
-    let hero = null, stage = null, par = [], rows = [], orn = null, ticking = false, io = null, lastY = 0;
-    // Marquee: extra offset from dragging it, and each row's repeat width.
-    let mq = 0; const rowW = new Map();
+    let hero = null, stage = null, par = [], orn = null, ticking = false, io = null, lastY = 0;
     // Card and tile grids lean a little with scroll speed, then settle.
     let grids = [], vel = 0, skew = 0;
-    function measureRows() { rows.forEach((r) => rowW.set(r, [r.firstChild ? r.firstChild.offsetWidth : 0, r.offsetWidth])); }
     function skewStep() {
       vel *= 0.82;
       skew = lerp(skew, Math.max(-1.1, Math.min(1.1, -vel * 0.035)), 0.14);
@@ -1567,9 +1531,8 @@
     }
     function collect() {
       hero = $("#hero"); stage = hero && $(".hero-stage", hero);
-      par = $$("[data-speed]"); rows = $$("[data-marquee]");
+      par = $$("[data-speed]");
       grids = $$(".cards, .tiles");
-      measureRows();
     }
     function update() {
       ticking = false;
@@ -1588,17 +1551,6 @@
         if (r.bottom < -300 || r.top > vh + 300) return;
         const d = r.top + r.height / 2 - vh / 2;
         el.style.transform = `translate3d(0, ${(-d * el.dataset.speed).toFixed(1)}px, 0)`;
-      });
-      rows.forEach((el) => {
-        const r = el.parentElement.getBoundingClientRect();
-        if (r.bottom < -200 || r.top > vh + 200) return;
-        const d = r.top + r.height / 2 - vh / 2, [w, ow] = rowW.get(el) || [0, el.offsetWidth];
-        // Same resting place as before (a quarter of the row to the left), plus any drag.
-        // The text repeats every w pixels, so wrapping by w is seamless.
-        // Dragging moves every row with your hand; the outline rows trail a little for depth.
-        let x = -0.25 * ow + d * 0.5 * el.dataset.marquee + mq * (el.dataset.marquee > 0 ? 1 : 0.6);
-        if (w > 0) x = ((x % w) - w) % w;
-        el.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
       });
       // Anything you jumped past (End key, in-page links) is shown at once.
       pending.forEach((el) => { if (el.getBoundingClientRect().top < vh * 0.9) show(el); });
@@ -1643,7 +1595,7 @@
     }
 
     const HEADINGS = ".hero h1, .big-title, .deco-title, .page-hero h1, .prose > h2, .split > div > h2, .breathe-card > h2";
-    const REVEAL = ".title-block > .title-notes, .tiles > li, .picker-box, .hotlines > li, .cards > li, .calm-grid .breathe-card, .prose > :not(h2), .split > aside, .split > div > :not(h2), .marquee-sun";
+    const REVEAL = ".title-block > .title-notes, .tiles > li, .picker-box, .hotlines > li, .cards > li, .calm-grid .breathe-card, .prose > :not(h2), .split > aside, .split > div > :not(h2)";
     function observe(root) {
       if (!("IntersectionObserver" in window)) return;
       if (!io) io = new IntersectionObserver((entries) => entries.forEach((e) => {
@@ -1683,12 +1635,10 @@
         if (reduce) return;
         collect(); update(); observe(document);
         window.addEventListener("scroll", onScroll, { passive: true });
-        window.addEventListener("resize", () => { measureRows(); onScroll(); });
-        if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measureRows(); onScroll(); });
+        window.addEventListener("resize", onScroll);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(onScroll);
       },
-      refresh() { if (!reduce) { collect(); update(); observe(document); } },
-      // Drag the marquee sideways by dx pixels.
-      nudge(dx) { mq += dx; update(); }
+      refresh() { if (!reduce) { collect(); update(); observe(document); } }
     };
   })();
 
