@@ -521,8 +521,6 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 .pick .nt-b { font-weight: 400; font-size: 1.3em; line-height: 1; align-self: center; }
 .pick .native .nt-b { font-size: 1.12em; }
 .chip .nt-b { justify-self: start; }   /* starts where the upright word starts */
-.chip[data-s="vietnamese"] .nt-b { font-size: 1em; }
-.native[lang="vi"] .nt-b, .chip[data-s="vietnamese"] .nt-b { font-family: "Newsreader", Georgia, serif; }   /* Instrument Serif has no Vietnamese letters */
 .lang-pick { flex-direction: column; gap: 0; align-items: flex-start; }
 .lang-pick .native { font-family: var(--font-deco); font-size: 1.7rem; font-weight: 400; color: var(--accent); line-height: 1.25; }
 .lang-pick > span:last-child { color: var(--muted); font-size: .9rem; }

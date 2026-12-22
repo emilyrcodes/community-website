@@ -219,7 +219,7 @@
   }
   function haystack(r) {
     if (r._hay) return r._hay;
-    const cats = catsOf(r).map((x) => (catById[x.c] ? catById[x.c].name : "") + " " + subName(x.c, x.s) + " " + x.s).join(" ");
+    const cats = catsOf(r).map((x) => (catById[x.c] ? catById[x.c].name : "") + " " + subName(x.c, x.s) + " " + (x.s || "")).join(" ");
     r._hay = [r.name, r.desc, (r.tags || []).join(" "), r.keywords, cats, (r.langs || []).join(" "), r.interp ? "interpreter any language" : "",
       r.address, r.cost, (r.costs || []).map((c) => costById[c].name).join(" "),
       (r.for || []).map((a) => audById[a] ? audById[a].name : "").join(" ")].join(" ").toLowerCase();
@@ -654,7 +654,7 @@
 
     $("#costs").innerHTML = COSTS.map((c) => `
       <li><a class="pick" href="resources.html?cost=${c.id}">${icon("dollar")}<span><strong>${esc(c.name)}</strong></span></a></li>`).join("");
-    $("#langs").innerHTML = LANG_FILTERS.map((l) => `
+    $("#langs").innerHTML = LANG_FILTERS.filter((l) => l.home !== false).map((l) => `
       <li><a class="pick lang-pick" href="resources.html?lang=${l.id}"><span class="native notranslate" translate="no" lang="${l.id === "zh" ? "zh-Hans" : l.id}">${esc(l.name)}</span><span>${esc(l.en)}</span></a></li>`).join("");
 
     $$(".js-total").forEach((el) => { el.textContent = RESOURCES.length; });
@@ -667,6 +667,7 @@
     fc: "", saved: params.has("saved"), id: params.get("id") || ""
   };
   if (state.c && !catById[state.c]) state.c = "";
+  if (state.s && !subName(state.c, state.s)) state.s = "";   // an old link to a topic that is gone
   if (state.aud && !audById[state.aud]) state.aud = "";
   if (state.cost && !costById[state.cost]) state.cost = "";
   if (state.lang && !langById[state.lang]) state.lang = "";
@@ -895,7 +896,7 @@
 
     hero.style.setProperty("--c", cat.color);
     hero.innerHTML = `${SCENE}<div class="wrap">
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> › <a href="resources.html?c=${cat.id}">${esc(cat.name)}</a> › <a href="resources.html?c=${cat.id}&s=${primary.s}">${esc(subName(cat.id, primary.s))}</a></nav>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> › <a href="resources.html?c=${cat.id}">${esc(cat.name)}</a>${primary.s ? ` › <a href="resources.html?c=${cat.id}&s=${primary.s}">${esc(subName(cat.id, primary.s))}</a>` : ""}</nav>
       <div class="page-title"><span class="tile-icon">${icon(cat.icon)}</span><h1>${esc(r.name)}</h1></div>
     </div>`;
     decorate(hero);
@@ -945,7 +946,7 @@
         <p class="rd-checked">${icon("info")}<span>Details last checked ${esc(SITE.lastReviewed)}. <a href="about.html?fix=${r.id}#suggest">Report something out of date</a></span></p>
       </div>
       ${related.length ? `<section class="rd-related" aria-labelledby="rd-more">
-        <h2 class="rd-h" id="rd-more">More in ${esc(subName(primary.c, primary.s))}</h2>
+        <h2 class="rd-h" id="rd-more">More in ${esc(subName(primary.c, primary.s) || cat.short)}</h2>
         <ul class="cards">${related.map((o) => card(o, primary.c)).join("")}</ul>
       </section>` : ""}
       <p class="rd-back"><a class="line-link" href="resources.html?c=${cat.id}">Back to ${esc(cat.name)} <span class="arrow-line" aria-hidden="true"></span></a></p>`;

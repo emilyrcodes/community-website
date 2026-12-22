@@ -7,7 +7,8 @@
    To add a resource, copy any entry in RESOURCES and change the fields:
      id       unique short id (letters, numbers, dashes)
      name     what people call it
-     cats     list of "category/subcategory" ids (see CATEGORIES below)
+     cats     list of "category/subcategory" ids (see CATEGORIES below); just
+              "category" shows it under All only
      desc     one or two plain, gentle sentences
      address  street address (optional; makes a "Directions" link)
      phone    phone number as people dial it (optional)
@@ -101,9 +102,7 @@ const CATEGORIES = [
     subs: [
       { id: "chinese", name: "中文 · Chinese-speaking" },
       { id: "southasian", name: "हिन्दी · South Asian & Hindi-speaking" },
-      { id: "spanish", name: "Español · Spanish-speaking" },
-      { id: "vietnamese", name: "Tiếng Việt · Vietnamese & other Asian languages" },
-      { id: "any", name: "Any language, with an interpreter" }
+      { id: "spanish", name: "Español · Spanish-speaking" }
     ]
   },
   {
@@ -146,12 +145,13 @@ const COSTS = [
 ];
 
 /* Language filter. A resource matches if any word in `match` appears in its
-   langs list. Resources with interp: true match every language. */
+   langs list. Resources with interp: true match every language. home: false
+   leaves a language out of "Find help that fits" on the home page. */
 const LANG_FILTERS = [
   { id: "es", name: "Español", en: "Spanish", match: ["Spanish"] },
   { id: "zh", name: "中文", en: "Chinese", match: ["Mandarin", "Cantonese", "Chinese"] },
   { id: "hi", name: "हिन्दी", en: "Hindi", match: ["Hindi"] },
-  { id: "vi", name: "Tiếng Việt", en: "Vietnamese", match: ["Vietnamese"] }
+  { id: "vi", name: "Tiếng Việt", en: "Vietnamese", match: ["Vietnamese"], home: false }
 ];
 
 /* Plain, everyday words people type, mapped to words in the listings. */
@@ -191,7 +191,7 @@ const RESOURCES = [
   /* ---------------- Get help now ---------------- */
   {
     id: "988", name: "988 Suicide & Crisis Lifeline",
-    cats: ["now/call", "culture/spanish", "culture/any"],
+    cats: ["now/call", "culture/spanish"],
     desc: "Call or text 988 if you're struggling, feeling hopeless, or worried about someone. A trained counselor will listen without judging. In Santa Clara County, local calls are answered by county counselors who can send a mobile team if you need one.",
     phone: "988", text: "Text 988 · Chat at 988lifeline.org", url: "https://988lifeline.org", hours: "24 hours, 7 days",
     cost: "Free & confidential", costs: ["free"], tags: ["24/7", "Call, text or chat", "Press 2 for Spanish"],
@@ -208,7 +208,7 @@ const RESOURCES = [
   },
   {
     id: "bhs", name: "Santa Clara County Behavioral Health Call Center",
-    cats: ["counseling/medi", "counseling/navigate", "now/call", "culture/any"],
+    cats: ["counseling/medi", "counseling/navigate", "now/call", "culture"],
     desc: "The County's one number for mental health and substance use help. They'll listen, check what you need and connect you to free or low-cost counseling. Press 1 for crisis support if your phone has an out-of-area number.",
     phone: "1-800-704-0900", url: "https://bhsd.santaclaracounty.gov", hours: "24 hours, 7 days",
     cost: "Free to call; care is free or low-cost with Medi-Cal or no insurance", costs: ["free", "lowincome"],
@@ -332,7 +332,7 @@ const RESOURCES = [
   },
   {
     id: "asianmhc", name: "Asian Mental Health Collaborative — Find a Therapist",
-    cats: ["culture/chinese", "culture/southasian", "culture/vietnamese", "counseling/online"],
+    cats: ["culture/chinese", "culture/southasian", "counseling/online"],
     desc: "A directory of Asian and Asian American therapists you can filter by language and location, plus a list of free therapy funds.",
     url: "https://www.asianmhc.org", hours: "Online directory",
     cost: "Varies by therapist — ask about sliding scale", costs: [],
@@ -362,7 +362,7 @@ const RESOURCES = [
   },
   {
     id: "211", name: "211 Bay Area",
-    cats: ["counseling/navigate", "money/basics", "culture/any"],
+    cats: ["counseling/navigate", "money/basics", "culture"],
     desc: "Dial 211 to talk to a person who can find local help for anything — counseling, food, rent or bills — in your language.",
     phone: "211", text: "Text your ZIP code to 898-211", url: "https://www.211bayarea.org", hours: "24 hours, 7 days",
     cost: "Free", costs: ["free"], tags: ["24/7", "Any language"], for: ["parents", "newcomers", "seniors", "workers"], interp: true,
@@ -517,7 +517,7 @@ const RESOURCES = [
   /* ---------------- Language & culture ---------------- */
   {
     id: "aaci", name: "AACI — Asian Americans for Community Involvement",
-    cats: ["culture/chinese", "culture/vietnamese", "culture/spanish", "counseling/medi"],
+    cats: ["culture/chinese", "culture/spanish", "counseling/medi"],
     desc: "Culturally caring mental health services for Asian American and immigrant families. You may be asked to start with the County call center (1-800-704-0900) and request AACI.",
     address: "2400 Moorpark Ave., Suite 300, San Jose, CA 95128", phone: "408-975-2730", url: "https://aaci.org",
     hours: "Weekdays 8:30 AM – 5:30 PM", cost: "Medi-Cal & low-income programs", costs: ["lowincome"],
@@ -526,7 +526,7 @@ const RESOURCES = [
   },
   {
     id: "mekong", name: "Mekong Community Center",
-    cats: ["culture/vietnamese"],
+    cats: ["culture"],
     desc: "Free counseling, support groups and case management for Vietnamese and Asian Pacific Islander residents of Santa Clara County — children, adults and seniors. In person or by video.",
     address: "2670 S. White Rd., Suite 200, San Jose, CA 95148", phone: "408-937-1553",
     hours: "Weekdays 8:30 AM – 5:30 PM", cost: "Free", costs: ["free"],
