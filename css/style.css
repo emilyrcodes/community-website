@@ -28,7 +28,7 @@
   --radius: 22px;
   --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans SC", "Noto Sans Devanagari", sans-serif;
   --font-display: "Imbue", "Kalnia", "Noto Serif SC", "Noto Serif Devanagari", Georgia, "Times New Roman", serif;
-  --font-italic: "Instrument Serif", "Imbue", Georgia, serif;   /* italic swap on hover (menu, phone numbers, "Find help that fits") */
+  --font-italic: "Instrument Serif", "Imbue", Georgia, serif;   /* italic swap on hover (category bar, menu, phone numbers, "Find help that fits") */
   --font-soft: "Parisienne", "Snell Roundhand", cursive;   /* soft, round cursive: "Mental health" in the title */
   --font-deco: "Kalnia", "Noto Serif SC", "Noto Serif Devanagari", Georgia, serif;
   --ease-out: cubic-bezier(.19, 1, .22, 1);
@@ -200,6 +200,33 @@ main:focus { outline: none; }
 .menu-toggle .icon { width: 1.4em; height: 1.4em; }
 .motion-ok .menu-toggle.flip .icon { animation: spin-in .5s var(--ease-out); }
 
+/* ---------- Category bar ----------
+   Small category names beside the language and text size icons, each with a
+   drop-down of its subcategories. app.js (catBar) sets data-cats: "row" beside
+   the icons, "below" on a second row, "off" when even that is too narrow. */
+.cats { margin-left: auto; }
+.cat-list { list-style: none; margin: 0; padding: 0; display: flex; width: max-content; font-size: .74rem; line-height: 1.4; }
+.site-header[data-cats="row"] .head-tools { margin-left: 0; }
+.site-header[data-cats] .wrap { column-gap: 10px; }
+.site-header[data-cats="below"] .wrap { flex-wrap: wrap; row-gap: 2px; }
+.site-header[data-cats="below"] .cats { order: 5; flex: 0 0 100%; margin: 0 -7.5px; }
+.site-header[data-cats="off"] .cats { position: absolute; width: 0; height: 0; overflow: hidden; visibility: hidden; }
+.cat { position: relative; }
+.cat-top { display: block; padding: 9px 7.5px; color: var(--text); text-decoration: none; white-space: nowrap; font-weight: 500; }
+.cat-top:hover { color: var(--text); }
+.cat-top[aria-current="page"] { font-weight: 700; }
+.cat-top .nt-label { vertical-align: top; }
+.cat-top .nt-b { font-size: 1.24em; line-height: 1; place-self: center; font-weight: 400; }
+.cat-drop {
+  position: absolute; left: -8px; top: 100%; z-index: 80; width: max-content; max-width: 340px; margin-left: var(--dx, 0px); padding-top: 2px;
+  visibility: hidden; opacity: 0; translate: 0 -6px; transition: opacity .2s, translate .35s var(--ease-out), visibility 0s linear .2s;
+}
+.cat.open .cat-drop { visibility: visible; opacity: 1; translate: 0 0; transition: opacity .25s, translate .5s var(--ease-out), visibility 0s; }
+.cat-drop ul { list-style: none; margin: 0; padding: 8px; background: rgba(255, 253, 255, .98); border: 1px solid var(--line-2); border-radius: 16px; box-shadow: 0 16px 40px rgba(98, 78, 160, .22); }
+.cat-drop a { display: block; padding: 6px 10px; border-radius: 9px; color: var(--text); text-decoration: none; transition: background .2s; }
+.cat-drop a:hover, .cat-drop a:focus-visible { background: var(--blue); color: var(--text); }
+.menu-open .cats { visibility: hidden; }
+
 /* ---------- The menu: a panel that slides in from the right ----------
    Search first, then every topic in the display face, numbered, arriving one
    after another. The page behind dims and stops scrolling. */
@@ -232,13 +259,15 @@ main:focus { outline: none; }
 .nt-label span span { display: inline-block; transition: transform .62s cubic-bezier(.785, .135, .15, .86) calc(var(--k) * 14ms); }
 .nt-b span { transform: translate3d(0, 150%, 0); }
 .nav-top:hover .nt-a span, .nav-top:focus-visible .nt-a span, .nav-item.show .nt-a span,
+.cat.open .nt-a span, .cat-top:hover .nt-a span,
 .pick:hover .nt-a span, .pick:focus-visible .nt-a span,
 .hotlines a:hover .nt-a span, .hotlines a:focus-visible .nt-a span { transform: translate3d(0, -120%, 0); }
 .nav-top:hover .nt-b span, .nav-top:focus-visible .nt-b span, .nav-item.show .nt-b span,
+.cat.open .nt-b span, .cat-top:hover .nt-b span,
 .pick:hover .nt-b span, .pick:focus-visible .nt-b span,
 .hotlines a:hover .nt-b span, .hotlines a:focus-visible .nt-b span { transform: none; }
 /* Translated pages keep whole words: hover just switches to the italic. */
-.nav-top:not(.is-rolled):hover, .nav-top:not(.is-rolled):focus-visible, .nav-item.show .nav-top:not(.is-rolled),
+.nav-top:not(.is-rolled):hover, .nav-top:not(.is-rolled):focus-visible, .nav-item.show .nav-top:not(.is-rolled), .cat.open .cat-top:not(.is-rolled),
 .pick:not(.is-rolled):hover strong, .pick:not(.is-rolled):focus-visible strong, .pick:not(.is-rolled):hover .native, .pick:not(.is-rolled):focus-visible .native,
 .hotlines a:not(.is-rolled):hover strong, .hotlines a:not(.is-rolled):focus-visible strong { font-family: var(--font-italic); font-style: italic; letter-spacing: 0; }
 .nav-row { display: flex; align-items: center; gap: 10px; }
@@ -753,7 +782,7 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 
 /* ---------- Print: plain and ink-friendly ---------- */
 @media print {
-  .utilbar, .mainnav, .menu-toggle, .toolbar, .subchips, .card-actions, .rd-actions, .rd-related, .rd-back, .site-footer .footer-grid > div:not(:first-child), .no-print, .toast, .sky, .scene, .ph-scene, .deco-layer, .cursor, .curtain, .menu-scrim { display: none !important; }
+  .utilbar, .cats, .mainnav, .menu-toggle, .toolbar, .subchips, .card-actions, .rd-actions, .rd-related, .rd-back, .site-footer .footer-grid > div:not(:first-child), .no-print, .toast, .sky, .scene, .ph-scene, .deco-layer, .cursor, .curtain, .menu-scrim { display: none !important; }
   html, body { background: #fff; color: #000; font-size: 11pt; }
   .print-only { display: block; font-size: 10pt; margin: 6px 0 0; }
   h1, h2, h3, .card h3, .desc, .details, .lede { color: #000 !important; }
@@ -777,7 +806,7 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
   .hero-stage { position: relative; height: auto; min-height: 100svh; }
   .after-hero { margin-top: 0; }
   .tile-bloom, .toast, .arrow-line { transition: none; }
-  .mainnav, .mainnav li, .menu-search, .menu-scrim, .nav-top, .hotlines strong, .pop, .nav-subs, .nav-subs-h, .nav-subs a, .sub-toggle, .nt-label span span { transition: none !important; }
+  .mainnav, .mainnav li, .menu-search, .menu-scrim, .nav-top, .hotlines strong, .pop, .cat-drop, .cat-drop a, .nav-subs, .nav-subs-h, .nav-subs a, .sub-toggle, .nt-label span span { transition: none !important; }
 }
 
 /* ---------- Interaction layer (see INTERACTION-AUDIT.md) ----------

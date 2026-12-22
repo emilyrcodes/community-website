@@ -48,11 +48,13 @@ Motion, all in the `motion` part of `js/app.js`:
 - **Parallax:** `data-speed` on an element sets how fast it drifts.
 - The small symbol fixed at the right edge turns over when you scroll back up.
 
-After you change `css/style.css`, `js/app.js` or `js/data.js`, raise the `?v=` number on their links in all five HTML pages (`css/style.css` is at `?v=56`, `js/app.js` at `?v=50`, `js/data.js` at `?v=33`; `js/lake3d.js` and `js/lake-models.js`, linked from `index.html` only, are at `?v=8` and `?v=2`). Browsers then fetch the new files instead of reusing old copies they saved.
+After you change `css/style.css`, `js/app.js` or `js/data.js`, raise the `?v=` number on their links in all five HTML pages (`css/style.css` is at `?v=57`, `js/app.js` at `?v=51`, `js/data.js` at `?v=33`; `js/lake3d.js` and `js/lake-models.js`, linked from `index.html` only, are at `?v=8` and `?v=2`). Browsers then fetch the new files instead of reusing old copies they saved.
 
 Visitors whose device is set to reduce motion get a still page: no pinning, no parallax and no entrance animations.
 
 ## Motion and interactions
+
+The top bar names every category in small type; hover one for a drop-down of its subcategories (`catBar()` in `js/app.js`, names from `CATEGORIES` in `js/data.js`). On narrower windows the names move to a second row, and phones leave them to the menu.
 
 Language, text size and My list are three icons on the same row as the logo and the ☰ button; the first two open small pop-ups. Every topic, its subtopics (hover a topic, or tap its chevron on a phone) and the search box live in the menu that slides in from the right.
 

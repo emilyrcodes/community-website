@@ -283,7 +283,7 @@
   });
 
   /* ---------- Shared header ---------- */
-  // Italic swap, for the menu topics, the home page's phone numbers and its
+  // Italic swap, for the category bar, the menu topics, the home page's phone numbers and its
   // "Find help that fits" choices. In plain
   // English (no translation running) each label is drawn twice, letter by letter:
   // on hover the upright copy rolls up and out while an italic copy rolls in from
@@ -320,12 +320,20 @@
         </div></div>
       </li>`).join("") +
       `<li class="nav-item" style="--c:#17706A;--i:${CATEGORIES.length + 1}"><div class="nav-row"><a class="nav-top${plainEn ? " is-rolled" : ""}" data-n="${num(CATEGORIES.length)}" href="calm.html"${document.body.dataset.page === "calm" ? ' aria-current="page"' : ""}${label("Breathe")}</a></div></li>`;
+    // The bar beside the language and text size icons: every category, each with a
+    // drop-down of its subcategories (behaviour: catBar() below).
+    const bar = CATEGORIES.map((c) => `
+      <li class="cat">
+        <a class="cat-top${plainEn ? " is-rolled" : ""}" href="resources.html?c=${c.id}" aria-expanded="false" aria-controls="drop-${c.id}"${c.id === activeCat ? ' aria-current="page"' : ""}${label(c.short)}</a>
+        <div class="cat-drop" id="drop-${c.id}"><ul>${c.subs.map((s) => `<li><a href="resources.html?c=${c.id}&s=${s.id}">${esc(s.name)}</a></li>`).join("")}</ul></div>
+      </li>`).join("");
     const langName = (SITE_LANGS.find((l) => l.code === LANG) || SITE_LANGS[0]).label;
 
     $("#site-header").innerHTML = `
       <a class="skip" href="#main">Skip to main content</a>
       <header class="site-header"><div class="wrap">
         <a class="brand" href="index.html" aria-label="${esc(SITE.name)} home">${BRAND}</a>
+        <nav class="cats" aria-label="Categories"><ul class="cat-list">${bar}</ul></nav>
         <div class="head-tools">
         <div class="util-pop">
           <button type="button" class="util-icon" aria-expanded="false" aria-controls="pop-lang" aria-label="Language: ${esc(langName)}" title="Language">${icon("translate")}</button>
@@ -434,6 +442,62 @@
     });
     updateSavedUI();
     loadTranslate();
+    catBar();
+  }
+
+  // The category bar. It sits beside the icons when there is room, on a second
+  // row when there isn't, and is left out on phones, where the menu lists the
+  // same categories. Hover (or Tab to) a category to open its drop-down; on a
+  // touch screen the first tap opens it and the second follows the link.
+  function catBar() {
+    const head = $(".site-header"), wrap = $(".wrap", head), list = $(".cat-list", head), cats = $$(".cat", list);
+    const fit = () => {
+      const s = getComputedStyle(wrap), room = wrap.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+      const rest = [".brand", ".head-tools", ".menu-toggle"].reduce((n, q) => n + $(q, wrap).offsetWidth, 0) + 3 * parseFloat(s.columnGap) + 2;
+      const need = list.offsetWidth;
+      head.dataset.cats = need + rest <= room ? "row" : need <= room ? "below" : "off";
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    // Larger text or a translation changes how wide the names are.
+    if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(fit)).observe(list);
+
+    let t = 0;
+    const open = (li) => {
+      clearTimeout(t);
+      cats.forEach((x) => { x.classList.toggle("open", x === li); $(".cat-top", x).setAttribute("aria-expanded", String(x === li)); });
+      if (!li) return;
+      // Slide the drop-down left if it would run off the right edge.
+      const d = $(".cat-drop", li);
+      d.style.setProperty("--dx", "0px");
+      const over = li.getBoundingClientRect().left + d.offsetLeft + d.offsetWidth - (document.documentElement.clientWidth - 12);
+      if (over > 0) d.style.setProperty("--dx", -Math.ceil(over) + "px");
+    };
+    cats.forEach((li) => {
+      const top = $(".cat-top", li), subs = $$(".cat-drop a", li);
+      let touch = false, wasOpen = false;
+      li.addEventListener("pointerenter", (e) => {
+        if (e.pointerType !== "mouse") return;
+        // the first one waits a moment, so crossing the bar doesn't flash menus
+        clearTimeout(t); t = setTimeout(() => open(li), $(".cat.open", list) ? 40 : 90);
+      });
+      li.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { clearTimeout(t); t = setTimeout(() => open(null), 180); } });
+      top.addEventListener("pointerdown", (e) => { touch = e.pointerType !== "mouse"; wasOpen = li.classList.contains("open"); });
+      top.addEventListener("click", (e) => { if (touch && !wasOpen) { e.preventDefault(); open(li); } touch = false; });
+      li.addEventListener("focusin", () => { if (!li.classList.contains("open")) open(li); });
+      li.addEventListener("focusout", (e) => { if (!li.contains(e.relatedTarget)) open(null); });
+      li.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") { top.focus(); open(null); return; }
+        if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+        e.preventDefault();
+        if (!li.classList.contains("open")) open(li);
+        const all = [top, ...subs], at = all.indexOf(document.activeElement);
+        all[(at + (e.key === "ArrowDown" ? 1 : all.length - 1)) % all.length].focus();
+      });
+    });
+    document.addEventListener("pointerdown", (e) => { if (!e.target.closest || !e.target.closest(".cat")) open(null); });
+    window.addEventListener("pageshow", (e) => { if (e.persisted) open(null); });
   }
 
   /* ---------- Shared footer ---------- */
@@ -1399,7 +1463,8 @@
         const r = copy.getBoundingClientRect();
         if (r.bottom <= 0 || r.top > window.innerHeight) return;
         if (!measured) measure();
-        const px = fx >= 0 ? fx : mouseX, py = fx >= 0 ? fy : mouseY, touched = new Set();
+        const under = fx < 0 && $(".cat-drop:hover");   // the pointer is on a drop-down that covers the title
+        const px = fx >= 0 ? fx : under ? -1 : mouseX, py = fx >= 0 ? fy : mouseY, touched = new Set();
         if (px >= 0) {
           const sc = copy.offsetWidth / (r.width || 1), x = (px - r.left) * sc, y = (py - r.top) * sc;
           if (!has) { lx = x; ly = y; vx = vy = 0; path = 0; on = null; }
@@ -1698,6 +1763,7 @@
         decorate(document);
         measureHeader();
         window.addEventListener("resize", measureHeader);
+        if (window.ResizeObserver) new ResizeObserver(measureHeader).observe($("#site-header"));   // the category bar can add a row
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureHeader);
         if (reduce) return;
         collect(); update(); observe(document);
