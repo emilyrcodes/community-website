@@ -322,8 +322,8 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 .hero h1 > span { display: block; }
 /* Two typefaces, as on unseen.co: a light italic serif line over the site's
    tall display capitals. */
-.hero h1 .l1 { font-family: var(--font-italic); font-style: italic; text-transform: none; font-size: .74em; letter-spacing: -.005em; line-height: 1.08; color: #4C86DC; }
-.hero h1 .l2 { color: #83AF8B; }
+.hero h1 .l1 { font-family: var(--font-italic); font-style: italic; text-transform: none; font-size: .74em; letter-spacing: -.005em; line-height: 1.08; color: #8456D0; }
+.hero h1 .l2 { color: #4B2E20; }
 /* a hairline of blue shade keeps the pastel letters crisp against the sky */
 .hero h1 { text-shadow: 0 1px 2px rgba(48, 74, 120, .42); }
 .lede { font-size: 1.12rem; color: var(--muted); max-width: 34em; font-weight: 400; }
