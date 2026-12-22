@@ -18,7 +18,7 @@
   const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const PINK = [1.0, 0.945, 0.97], LILAC = [0.88, 0.86, 1.0], CREAM = [1.0, 0.985, 0.94];
   const SCENE = {
-    eye: [0, 1.55, 11], target: [0, 1.88, -2], fov: 26,   // metres; fov vertical, in degrees
+    eye: [0, 1.55, 11], target: [0, 1.46, -2], fov: 26,   // metres; fov vertical, in degrees
     swing: [2.3, 0.6],                                     // eye moves ±x, ±y metres with the cursor
     dolly: 3.2,                                            // glides this far out over the lake as you scroll
     minHalfWidth: 2.9, maxBack: 6,                         // narrow screens step back until this much shows

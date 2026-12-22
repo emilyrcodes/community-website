@@ -1020,8 +1020,8 @@
     }
 
     /* Gusts. unseen.co runs a GPU fluid simulation pushed by mouse speed. Here,
-       moving the pointer sends unseen waves of air through the sky; daisy
-       chains are nudged along as each wave passes. */
+       moving the pointer sends unseen waves of air through the sky; drawn
+       clouds are nudged along as each wave passes. */
     const gusts = [];
     const GUST = { speed: 170, life: 2.6, width: 24 };
     function addGust(x, y, strength) {
@@ -1132,13 +1132,12 @@
         sh.addColorStop(0, "rgba(236,246,252,0)"); sh.addColorStop(1, "rgba(172,206,230,.55)");
         g.fillStyle = sh; g.fillRect(0, 0, w, h);
       }));
-      const DAISY = sprite(96, 96, (g) => {
-        g.translate(48, 48); g.shadowColor = "rgba(110,90,170,.45)"; g.shadowBlur = 5;
-        g.fillStyle = "#FFFFFF";
-        for (let i = 0; i < 11; i++) { g.save(); g.rotate(i / 11 * Math.PI * 2); g.beginPath(); g.ellipse(0, -25, 8.4, 17, 0, 0, Math.PI * 2); g.fill(); g.restore(); }
-        g.shadowBlur = 0; const c = g.createRadialGradient(-3, -3, 1, 0, 0, 13); c.addColorStop(0, "#FFF0B8"); c.addColorStop(1, "#F8C890");
-        g.fillStyle = c; g.beginPath(); g.arc(0, 0, 12, 0, Math.PI * 2); g.fill();
-      });
+      // One puff of a hand-drawn cloud: white, and a blue-grey one that shades it from below.
+      const PUFF = ["255,255,255", "168,202,228"].map((rgb) => sprite(96, 96, (g) => {
+        const gr = g.createRadialGradient(48, 48, 0, 48, 48, 48);
+        gr.addColorStop(0, `rgba(${rgb},.80)`); gr.addColorStop(0.35, `rgba(${rgb},.62)`); gr.addColorStop(0.7, `rgba(${rgb},.22)`); gr.addColorStop(1, `rgba(${rgb},0)`);
+        g.fillStyle = gr; g.fillRect(0, 0, 96, 96);
+      }));
 
       function seed() {
         const n = Math.max(7, Math.round(W / 125));   // how many clouds
@@ -1151,30 +1150,29 @@
         const D = Math.min(window.devicePixelRatio || 1, 1.75);
         const w0 = W, h0 = H;
         W = window.innerWidth; H = window.innerHeight;
-        // daisy chains keep their shape and their place in the sky
-        if (w0) drawn.forEach((f) => { const mx = (W - w0) * f.pts[0][0] / w0, my = (H - h0) * f.pts[0][1] / h0; f.pts.forEach((q) => { q[0] += mx; q[1] += my; }); });
+        // drawn clouds keep their shape and their place in the sky
+        if (w0) drawn.forEach((f) => { f.ox += (W - w0) * (f.box[0] + f.ox) / w0; f.oy += (H - h0) * f.box[1] / h0; });
         cv.width = Math.round(W * D); cv.height = Math.round(H * D);
         ctx.setTransform(D, 0, 0, D, 0, 0); seed();
       }
-      /* Draw your own daisy chain: press on empty sky and drag. Straight green
-         stems join the daisies: a stem stretches from the last daisy to the
-         pointer, and a new daisy opens where you turn a corner or when the
-         stem gets long. Points are kept in sky coordinates, so the chain moves
-         with the camera and the scroll like the clouds. Mouse only: a finger scrolls. */
-      const DRAW = { z: 0.4, corner: 11, min: 26, long: [62, 104], snap: 26, maxDaisies: 60, maxFigures: 12, settle: 1.6 };
-      const drawn = [];      // finished chains (and the one in progress, last)
-      let live = null;       // the chain being drawn
+      /* Draw your own cloud: press on empty sky and drag. Soft puffs billow out
+         along the path; letting go finishes the cloud, and it then drifts slowly
+         with the others. Puffs are kept in sky coordinates, so the cloud moves with
+         the camera and the scroll. Mouse only: a finger scrolls.
+         every: px between puffs; size: puff radius; most: puffs in one cloud;
+         clouds: how many are kept; drift: px a second; grow: ms a puff takes to open */
+      const DRAW = { z: 0.4, every: 15, size: [32, 56], most: 420, clouds: 8, drift: 4, grow: 420 };
+      const drawn = [];      // finished clouds (and the one in progress, last)
+      let live = null;       // the cloud being drawn
       const shiftX = (z) => -cam.x * (10 + z * 78);
       const shiftY = (z) => -(window.scrollY || 0) * (0.02 + z * 0.07) - cam.y * (7 + z * 48);
-      const nextLen = () => DRAW.long[0] + Math.random() * (DRAW.long[1] - DRAW.long[0]);
-      const gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
       // Only bare sky counts: no controls, cards, draggable things, text to select or solid panels.
       function onSky(e) {
         if (e.clientX >= document.documentElement.clientWidth) return false;   // the scrollbar
         const t = e.target; if (!t || !t.closest) return false;
         if (t.closest("a, button, input, textarea, select, label, summary, [role='button'], [role='dialog'], [contenteditable='true'], [data-drag], #site-header")) return false;
         const stage = t.closest(".hero-stage") || (t.closest(".hero") && $(".hero-stage"));
-        if (stage) { const b = stage.getBoundingClientRect(); return e.clientY < b.top + b.height * 0.70; }   // above the lake
+        if (stage) { const b = stage.getBoundingClientRect(); return e.clientY < b.top + b.height * 0.64; }   // above the lake
         if (t.closest("p, h1, h2, h3, h4, h5, h6, li, dt, dd, blockquote, figcaption, table, address")) return false;
         for (let n = t; n && n !== document.body; n = n.parentElement) {
           if (n.classList.contains("page-hero")) continue;   // its tint is see-through
@@ -1183,58 +1181,52 @@
         }
         return true;
       }
-      function addDaisy(q) {
-        live.pts.push([q[0], q[1]]); live.born.push(performance.now());
-        if (live.pts.length > 1) live.lines.push([live.pts.length - 2, live.pts.length - 1]);
-        live.trail = []; live.len = nextLen();
+      function addPuff(x, y, r) {
+        const f = live, b = f.box; if (f.puffs.length >= DRAW.most) return;
+        f.puffs.push([x, y, r, performance.now()]);
+        b[0] = Math.min(b[0], x - r); b[1] = Math.min(b[1], y - r); b[2] = Math.max(b[2], x + r); b[3] = Math.max(b[3], y + r * 1.35);
+      }
+      // A step along the path: one puff on it, and a smaller one billowing up from every other.
+      function billow(x, y, k = 1) {
+        const n = live.n++, r = (DRAW.size[0] + Math.random() * (DRAW.size[1] - DRAW.size[0])) * k * Math.min(1, 0.6 + n * 0.1);
+        addPuff(x + (Math.random() - 0.5) * 10, y + (Math.random() - 0.5) * 9, r);
+        // broad swells with smaller tufts on them, so the top is bumpy and the base stays flatter
+        const swell = 0.5 + 0.5 * Math.sin(n * 0.85 + live.ph);
+        addPuff(x + (Math.random() - 0.5) * 24, y - r * (0.35 + swell * 0.55), r * (0.60 + swell * 0.45));
+        if (n % 3 === 1) addPuff(x + (Math.random() - 0.5) * 34, y - r * (0.7 + swell * 0.7), r * (0.42 + Math.random() * 0.25));
       }
       function endDraw() {
         if (!live) return;
-        const f = live, last = f.pts[f.pts.length - 1];
-        document.documentElement.classList.remove("drawing");
-        // Ending on one of its own daisies closes the chain; otherwise the last daisy lands here.
-        if (f.moved && gap(last, f.tip) > 6) {
-          let near = -1, best = DRAW.snap;
-          f.pts.forEach((q, i) => { const d = gap(q, f.tip); if (i < f.pts.length - 2 && d < best) { best = d; near = i; } });
-          if (near >= 0) f.lines.push([f.pts.length - 1, near]);
-          else if (gap(last, f.tip) > 14 || f.pts.length < 2) addDaisy(f.tip);
-        }
+        const f = live; document.documentElement.classList.remove("drawing");
+        if (!f.moved) { live = null; drawn.splice(drawn.indexOf(f), 1); return; }   // just a click
+        billow(f.at[0] + f.dir[0] * 10, f.at[1] + f.dir[1] * 10, 0.75); billow(f.at[0] + f.dir[0] * 20, f.at[1] + f.dir[1] * 20, 0.5);   // a rounded end
         live = null; f.done = performance.now();
-        if (f.pts.length < 2) { drawn.splice(drawn.indexOf(f), 1); return; }   // just a click
         const keep = drawn.filter((g) => !g.gone);
-        if (keep.length > DRAW.maxFigures) keep[0].gone = performance.now();   // the oldest fades away
+        if (keep.length > DRAW.clouds) keep[0].gone = performance.now();   // the oldest fades away
       }
       window.addEventListener("pointerdown", (e) => {
         if (e.pointerType !== "mouse" || e.button !== 0 || e.shiftKey || e.ctrlKey || e.metaKey || !onSky(e)) return;
         endDraw();
         const q = [e.clientX - shiftX(DRAW.z), e.clientY - shiftY(DRAW.z)];
-        live = { z: DRAW.z, pts: [], born: [], lines: [], trail: [], tip: q, sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY, ph: Math.random() * 6.3, moved: false, done: 0, gone: 0 };
-        addDaisy(q); drawn.push(live);
+        live = { z: DRAW.z, puffs: [], box: [1e9, 1e9, -1e9, -1e9], n: 0, ph: Math.random() * 6.3, at: q, dir: [1, 0], sx: e.clientX, sy: e.clientY, ox: 0, oy: 0, moved: false, done: 0, gone: 0, art: null };
+        drawn.push(live);
       });
       window.addEventListener("pointermove", (e) => {
         if (!live || e.pointerType !== "mouse") return;
         if (!(e.buttons & 1)) { endDraw(); return; }   // let go outside the window
         if (!live.moved) {
           if (Math.hypot(e.clientX - live.sx, e.clientY - live.sy) < 7) return;
-          live.moved = true; document.documentElement.classList.add("drawing");
+          live.moved = true; document.documentElement.classList.add("drawing"); billow(live.at[0], live.at[1]);
         }
-        live.cx = e.clientX; live.cy = e.clientY;
-        // On the home hero the lake hides the sky, so the stem stops above it.
+        // On the home hero the lake hides the sky, so the cloud stays above it.
         const stage = $(".hero-stage"), b = stage && stage.getBoundingClientRect();
-        if (b && b.bottom > 0) live.cy = Math.min(live.cy, b.top + b.height * 0.70);
-        const q = live.tip = [live.cx - shiftX(live.z), live.cy - shiftY(live.z)];
-        if (live.pts.length >= DRAW.maxDaisies) return;
-        const a = live.pts[live.pts.length - 1], L = gap(a, q);
-        // The point of the path that strays furthest from the straight line is the corner.
-        let far = null, off = DRAW.corner;
-        live.trail.forEach((t) => {
-          const d = L > 1 ? Math.abs((q[0] - a[0]) * (a[1] - t[1]) - (a[0] - t[0]) * (q[1] - a[1])) / L : gap(a, t);
-          const o = Math.max(d, gap(a, t) - L);   // the second part catches doubling straight back
-          if (o > off && gap(a, t) > DRAW.min) { off = o; far = t; }
-        });
-        live.trail.push(q);
-        if (far) { addDaisy(far); live.trail.push(q); }
-        else if (L > live.len) addDaisy(q);
+        const cy = b && b.bottom > 0 ? Math.min(e.clientY, b.top + b.height * 0.64) : e.clientY;
+        const x = e.clientX - shiftX(live.z), y = cy - shiftY(live.z);
+        for (let d = Math.hypot(x - live.at[0], y - live.at[1]); d >= DRAW.every; d -= DRAW.every) {
+          live.dir = [(x - live.at[0]) / d, (y - live.at[1]) / d];
+          live.at = [live.at[0] + live.dir[0] * DRAW.every, live.at[1] + live.dir[1] * DRAW.every];
+          billow(live.at[0], live.at[1]);
+        }
       }, { passive: true });
       window.addEventListener("pointerup", endDraw);
       window.addEventListener("pointercancel", endDraw);
@@ -1245,8 +1237,8 @@
       size();
       let rz = 0; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(size, 150); });
 
-      // Moving the pointer sends unseen gusts through the daisy chains; a click or
-      // tap sends a bigger one.
+      // Moving the pointer sends unseen gusts that nudge the drawn clouds; a click
+      // or tap sends a bigger one.
       window.addEventListener("pointermove", (e) => {
         const x = e.clientX, y = e.clientY;
         if (lastX === null) { lastX = x; lastY = y; return; }
@@ -1255,21 +1247,12 @@
       }, { passive: true });
       window.addEventListener("pointerdown", (e) => addGust(e.clientX, e.clientY, 1.1), { passive: true });
 
-      // One daisy chain: straight stems with a small leaf on each, then its daisies.
-      // Each point is [x, y, how freshly opened or pushed 0…1, size 0…1].
-      function chain(P, lines, ph, t, fade) {
-        ctx.globalAlpha = fade; ctx.strokeStyle = "#6FB58F"; ctx.fillStyle = "#8CCBA6"; ctx.lineWidth = 1.7; ctx.lineCap = "round";
-        ctx.beginPath(); lines.forEach(([a, b]) => { ctx.moveTo(P[a][0], P[a][1]); ctx.lineTo(P[b][0], P[b][1]); }); ctx.stroke();
-        lines.forEach(([a, b], i) => {
-          const L = Math.hypot(P[b][0] - P[a][0], P[b][1] - P[a][1]); if (L < 34) return;
-          ctx.save(); ctx.translate((P[a][0] + P[b][0]) / 2, (P[a][1] + P[b][1]) / 2);
-          ctx.rotate(Math.atan2(P[b][1] - P[a][1], P[b][0] - P[a][0]) + (i % 2 ? 0.65 : -0.65));
-          ctx.beginPath(); ctx.ellipse(6, 0, 6.5, 2.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-        });
-        P.forEach(([x, y, fresh, grow], k) => {
-          const r = (k % 3 === 0 ? 11 : 8.8) * (grow == null ? 1 : grow) * (1 + fresh * 0.25);
-          ctx.save(); ctx.translate(x, y); ctx.rotate(k * 1.1 + Math.sin(t * 0.7 + ph + k) * 0.09); ctx.drawImage(DAISY, -r, -r, r * 2, r * 2); ctx.restore();
-        });
+      // A drawn cloud: the shading puffs first, a little lower, then the white ones.
+      function puffs(g, f, x, y, now) {
+        [1, 0].forEach((shade) => f.puffs.forEach(([px, py, r, born]) => {
+          const k = Math.min(1, (now - born) / DRAW.grow), R = r * (1 - Math.pow(1 - k, 3)) * (shade ? 1 : 0.97);
+          g.drawImage(PUFF[shade], x + px - R, y + py - R + (shade ? r * 0.26 : 0), R * 2, R * 2);
+        }));
       }
 
       frames.push((now) => {
@@ -1308,22 +1291,22 @@
           }
         }
 
-        // The daisy chains the visitor drew.
+        // The clouds the visitor drew.
         for (let i = drawn.length - 1; i >= 0; i--) {
-          const f = drawn[i], out = f.gone ? 1 - (now - f.gone) / 1500 : 1;
+          const f = drawn[i], out = f.gone ? 1 - (now - f.gone) / 1500 : 1, [x0, y0b, x1, y1] = f.box;
           if (out <= 0) { drawn.splice(i, 1); continue; }
-          const calm = f.done ? Math.min(1, (now - f.done) / 1000 / DRAW.settle) : 0;   // 0 drawing … 1 settled
-          const ox = shiftX(f.z), oy = shiftY(f.z);
-          const P = f.pts.map(([px, py], k) => {
-            let x = ox + px, y = oy + py;
-            const [glow, rx, ry] = gustAt(x, y, now, GUST.width);
-            if (glow) { x += rx * 10 * calm; y += ry * 10 * calm; }   // daisies hold still while being drawn
-            const age = (now - f.born[k]) / 420, open = Math.min(1, age);
-            return [x, y, Math.min(1, glow * calm + Math.max(0, 1 - age / 1.7)), 1 - Math.pow(1 - open, 3)];
-          });
-          let lines = f.lines;
-          if (f === live && f.moved) { P.push([f.cx, f.cy, 0, 0.55]); lines = lines.concat([[P.length - 2, P.length - 1]]); }
-          chain(P, lines, f.ph, t, 0.95 * out);
+          if (!f.puffs.length) continue;
+          let x = shiftX(f.z) + f.ox, y = shiftY(f.z) + f.oy;
+          if (f.done) {
+            const calm = Math.min(1, (now - f.done) / 1600);   // eases from still to drifting
+            f.ox += DRAW.drift * calm * dt; if (x + x0 > W + 60) f.ox -= W + 120 + x1 - x0;
+            const [glow, rx, ry] = gustAt(x + (x0 + x1) / 2, y + (y0b + y1) / 2, now, GUST.width);
+            if (glow) { x += rx * 6 * calm; y += ry * 6 * calm; }
+            // once every puff has opened, the cloud becomes one picture, which is quicker to draw
+            if (!f.art && now - f.done > DRAW.grow + 60) f.art = sprite(Math.ceil(x1 - x0) + 4, Math.ceil(y1 - y0b) + 4, (g) => puffs(g, f, 2 - x0, 2 - y0b, now));
+          }
+          ctx.globalAlpha = 0.96 * out;
+          if (f.art) ctx.drawImage(f.art, x + x0 - 2, y + y0b - 2); else puffs(ctx, f, x, y, now);
         }
 
         ctx.globalAlpha = 1;
@@ -1353,7 +1336,8 @@
       window.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") lx = null; }, { passive: true });
       document.addEventListener("mouseout", (e) => { if (!e.relatedTarget) lx = null; });
       window.addEventListener("pointermove", (e) => {
-        const x = e.clientX, y = e.clientY; if (lx === null) { lx = x; ly = y; return; }
+        const x = e.clientX, y = e.clientY; if (document.documentElement.classList.contains("drawing")) { lx = null; return; }   // no petals while drawing a cloud
+        if (lx === null) { lx = x; ly = y; return; }
         const dx = x - lx, dy = y - ly, d = Math.hypot(dx, dy); if (!d) return;
         for (let at = P.every - path; at <= d; at += P.every) {
           if (petals.length >= P.max) petals.shift();
