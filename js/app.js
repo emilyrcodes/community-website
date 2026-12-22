@@ -445,7 +445,7 @@
           <p>Free and low-cost mental health support from dozens of agency websites and PDFs, gathered in one searchable place for every Sunnyvale neighbor.</p>
           <p class="footer-988"><strong>In crisis?</strong> Call or text <a href="tel:988">988</a>, any time. If someone is in immediate danger, call <a href="tel:911">911</a>.</p>
         </div>
-        <div><h2>What's on your mind</h2><ul>${CATEGORIES.map((c) => `<li><a href="resources.html?c=${c.id}">${esc(c.name)}</a></li>`).join("")}</ul></div>
+        <div><h2>Explore all resources</h2><ul>${CATEGORIES.map((c) => `<li><a href="resources.html?c=${c.id}">${esc(c.name)}</a></li>`).join("")}</ul></div>
         <div><h2>Help for…</h2><ul>${AUDIENCES.map((a) => `<li><a href="resources.html?for=${a.id}">${esc(a.name)}</a></li>`).join("")}</ul>
           <h2 style="margin-top:20px">By cost</h2><ul>${COSTS.map((c) => `<li><a href="resources.html?cost=${c.id}">${esc(c.name)}</a></li>`).join("")}</ul></div>
         <div><h2>About</h2><ul>
@@ -1152,11 +1152,12 @@
 
       function seed() {
         const n = Math.max(7, Math.round(W / 125));   // how many clouds
-        const left = Math.round(n * 0.75);            // this many gather on the left; the sun has the right side
+        const many = Math.round(n * 0.75);            // this many gather on the side away from the sun
+        const right = document.body.dataset.page === "home";   // the sun is on the left on the home page, on the right on the others
         clouds = Array.from({ length: n }, (_, i) => {
           const z = (i * 0.618) % 1, w = (0.42 + z * 0.80) * Math.min(430, 210 + W * 0.13), room = H * 0.55 - w * 300 / 640;   // all stay in the upper sky, clear of the lake
-          const k = i < left ? -0.04 + 0.54 * (((i * 0.618 + 0.3) % 1) * 0.9 + Math.random() * 0.1) : 0.60 + 0.36 * ((i - left + 0.5) / (n - left));   // middle of the cloud, as a share of the width
-          const row = i < left ? (i + 0.2 + Math.random() * 0.4) / left : 0.72 + Math.random() * 0.28;                                             // the few on the right hang below the sun
+          const s = i < many ? -0.04 + 0.54 * (((i * 0.618 + 0.3) % 1) * 0.9 + Math.random() * 0.1) : 0.60 + 0.36 * ((i - many + 0.5) / (n - many)), k = right ? 1 - s : s;   // middle of the cloud, as a share of the width
+          const row = i < many ? (i + 0.2 + Math.random() * 0.4) / many : 0.72 + Math.random() * 0.28;                                             // the few on the sun's side hang below it
           return { x: k * W - w / 2, y: H * 0.01 + room * row, z, w, far: 26 + z * 44, pace: 0.055 + z * 0.035, ph: Math.random() * 6.3, img: CLOUDS[i % CLOUDS.length], a: 0.70 + z * 0.28 };
         }).sort((a, b) => a.z - b.z);
       }
@@ -1287,10 +1288,10 @@
           ctx.drawImage(c.img, x, y, c.w, hh);
         });
 
-        // Birds now and then: a small loose group from the left, gliding and flapping.
+        // Birds now and then: a small loose group from the right, gliding and flapping.
         // The first group comes in as the page opens, starting right at the edge of the screen.
         if (!flock && now > nextFlock) {
-          const dir = 1, edge = first ? 8 : 60;   // 1: from the left, -1: from the right
+          const dir = -1, edge = first ? 8 : 60;   // 1: from the left, -1: from the right
           first = false;
           flock = { dir, x: dir > 0 ? -edge : W + edge, y: H * (0.10 + Math.random() * 0.22), v: 62 + Math.random() * 26, t0: now,
             birds: Array.from({ length: 3 + ((Math.random() * 3) | 0) }, (_, i) => ({ x: -i * 30 - Math.random() * 14, y: (i % 2 ? 1 : -1) * i * 8 + Math.random() * 8, s: 7 + Math.random() * 4, ph: Math.random() * 6.3 })) };

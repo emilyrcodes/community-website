@@ -29,7 +29,7 @@
   --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans SC", "Noto Sans Devanagari", sans-serif;
   --font-display: "Imbue", "Kalnia", "Noto Serif SC", "Noto Serif Devanagari", Georgia, "Times New Roman", serif;
   --font-italic: "Instrument Serif", "Imbue", Georgia, serif;   /* italic swap on hover (menu, phone numbers, "Find help that fits") */
-  --font-thin: "Newsreader", "Instrument Serif", Georgia, serif;    /* thin italic: "Mental health" in the title */
+  --font-soft: "Comfortaa", "Nunito", "Arial Rounded MT Bold", var(--font-body);   /* soft and round: "Mental health" in the title */
   --font-deco: "Kalnia", "Noto Serif SC", "Noto Serif Devanagari", Georgia, serif;
   --ease-out: cubic-bezier(.19, 1, .22, 1);
   --font-script: "Ms Madi", "Snell Roundhand", cursive;
@@ -83,6 +83,7 @@ main:focus { outline: none; }
     linear-gradient(180deg, #86CAF4 0%, #96D1F6 36%, #AEDDF8 58%, #C9E8FB 77%, #D3EDFC 100%);
 }
 /* Still clouds, for when the canvas sky is off (reduced motion). */
+[data-page="home"] .sky .clouds { transform: scaleX(-1); }   /* clouds opposite the sun: right on the home page, left on the others */
 .sky .clouds { position: absolute; inset: 0;
   background:
     radial-gradient(ellipse 13% 5% at 20% 9%, rgba(255,255,255,.8), transparent 72%),
@@ -280,7 +281,7 @@ main:focus { outline: none; }
 
 /* ---------- Home hero: pinned lake view ----------
    The stage stays put while you scroll the first screen: the title drifts
-   away, you glide out over the lake, the sun grows and travels left, and the
+   away, you glide out over the lake, the sun grows and travels right, and the
    next panel rises up over the water. app.js sets --s (pixels scrolled inside the hero)
    and --p (0 → 1). */
 body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right: 0; z-index: 20; }
@@ -300,8 +301,8 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
   transform: translate3d(0, calc(var(--s, 0) * -.35px), 0);
 }
 .sun-rig {
-  --mx: -34vw; --my: 2vh; --ms: 2.3;
-  right: 8%; top: calc(var(--head-h, 200px) + 6.5%); width: clamp(80px, 8vw, 128px); aspect-ratio: 1;
+  --mx: 34vw; --my: 2vh; --ms: 2.3;
+  left: 8%; top: calc(var(--head-h, 200px) + 6.5%); width: clamp(80px, 8vw, 128px); aspect-ratio: 1;
   transform: translate3d(calc(var(--p, 0) * var(--mx)), calc(var(--p, 0) * var(--my)), 0) scale(calc(1 + var(--p, 0) * var(--ms)));
 }
 .sun-rig::before { content: ""; position: absolute; inset: -150%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 250, 240, .95) 0 16%, rgba(255, 243, 208, .50) 25%, rgba(255, 244, 214, .16) 38%, rgba(255, 244, 214, 0) 52%); opacity: calc(.85 + var(--p, 0) * .15); pointer-events: none; }
@@ -316,7 +317,7 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
    softens as it leaves the bottom of the screen, so the water has no hard cut. */
 .hero .ground { transform: translate3d(0, calc(var(--s, 0) * -1.2px), 0);
   -webkit-mask-image: linear-gradient(to top, transparent, #000 min(calc(var(--s, 0) * .5px), 90px)); mask-image: linear-gradient(to top, transparent, #000 min(calc(var(--s, 0) * .5px), 90px)); }
-.lake-img { position: absolute; left: 50%; bottom: 0; width: max(calc(100% + 120px), calc(33svh * 3.6)); height: 43svh; max-width: none; transform: translateX(-50%) scaleX(-1); object-fit: cover; object-position: 50% 0; transition: opacity 1s var(--ease-out); }
+.lake-img { position: absolute; left: 50%; bottom: 0; width: max(calc(100% + 120px), calc(33svh * 3.6)); height: 43svh; max-width: none; transform: translateX(-50%); object-fit: cover; object-position: 50% 0; transition: opacity 1s var(--ease-out); }
 .ground-gl { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 66%; display: block; pointer-events: none; opacity: 0; transition: opacity 1.2s var(--ease-out); }
 .ground.has-gl .ground-gl { opacity: 1; }
 .ground.has-gl .lake-img { opacity: 0; visibility: hidden; transition: opacity 1s var(--ease-out), visibility 0s 1s; }
@@ -325,9 +326,8 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 .eyebrow { display: block; font-family: var(--font-deco); font-size: clamp(.8rem, 1.15vw, 1.1rem); font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: #182C63; margin: 0 0 .5em; text-shadow: 0 0 12px rgba(255, 252, 255, .9), 0 0 3px rgba(255, 252, 255, .8); }
 .hero h1 { font-size: clamp(2.6rem, min(8.4vw, calc((100svh - var(--head-h, 200px) - var(--land) * .45 - 7rem) / 2)), 8.2rem); line-height: .92; margin: 0; max-width: none; font-weight: 400; letter-spacing: .005em; filter: drop-shadow(0 0 22px rgba(255, 252, 238, .75)); }
 .hero h1 > span { display: block; }
-/* Two typefaces, as on unseen.co: a light italic serif line over the site's
-   tall display capitals. */
-.hero h1 .l1 { font-family: var(--font-thin); font-weight: 250; font-style: italic; text-transform: none; font-size: .74em; letter-spacing: -.005em; line-height: 1.08; color: #182C63; }
+/* Two typefaces: a soft, round, light line over the site's tall display capitals. */
+.hero h1 .l1 { font-family: var(--font-soft); font-weight: 300; text-transform: none; font-size: .62em; letter-spacing: -.01em; line-height: 1.3; color: #182C63; }
 .hero h1 .l2 { color: #182C63; }
 /* a hairline of blue shade keeps the pastel letters crisp against the sky */
 .hero h1 { text-shadow: 0 1px 2px rgba(48, 74, 120, .42); }
@@ -442,7 +442,7 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 .tile.up .tile-slide { transform: translate3d(0, -112%, 0); }
 .tile-w { display: inline-block; transform-origin: 0 0; transition: transform .8s cubic-bezier(.65, .05, .2, 1) calc(var(--out, 0) * 70ms); }
 .tile.up .tile-w { transition-delay: calc(var(--in, 0) * 70ms); transform: translate(var(--x, 0), var(--y, 0)) scale(var(--z, 1)); }
-.tile-body h3 { font-size: clamp(1.5rem, 2.1vw, 1.95rem); text-transform: uppercase; font-weight: 400; line-height: 1; margin-bottom: 12px; letter-spacing: .01em; }
+.tile-body h3 { font-size: clamp(1.9rem, 2.8vw, 2.5rem); text-transform: uppercase; font-weight: 400; line-height: 1; margin-bottom: 12px; letter-spacing: .01em; }
 .tile-body p { color: var(--muted); font-size: .9rem; line-height: 1.55; margin-bottom: 14px; }
 .tile-now .tile-body h3 { color: var(--coral); }
 
@@ -465,14 +465,14 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 .pick-list.langs-grid { grid-template-columns: 1fr 1fr; column-gap: 28px; }
 .pick {
   display: flex; gap: 14px; align-items: flex-start; padding: 16px 4px; border-bottom: 1px solid var(--line);
-  text-decoration: none; color: var(--text); transition: color .2s, padding .3s;
+  text-decoration: none; color: var(--text); transition: color .2s;
 }
-.pick:hover { color: var(--accent); padding-left: 12px; }
+.pick:hover { color: var(--accent); }
 .pick .icon { color: var(--accent); margin-top: 4px; }
 .pick strong { display: block; font-weight: 600; }
 .pick .nt-b { font-weight: 400; font-size: 1.3em; line-height: 1; align-self: center; }
 .pick .native .nt-b { font-size: 1.12em; }
-.native[lang="vi"] .nt-b { font-family: var(--font-thin); }   /* Instrument Serif has no Vietnamese letters */
+.native[lang="vi"] .nt-b { font-family: "Newsreader", Georgia, serif; }   /* Instrument Serif has no Vietnamese letters */
 .lang-pick { flex-direction: column; gap: 0; align-items: flex-start; }
 .lang-pick .native { font-family: var(--font-deco); font-size: 1.7rem; font-weight: 400; color: var(--accent); line-height: 1.25; }
 .lang-pick > span:last-child { color: var(--muted); font-size: .9rem; }
@@ -697,14 +697,14 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
   .audiences { grid-template-columns: repeat(2, 1fr); }
   .strength { padding: 110px 36px 40px; }
   .section { padding-top: 80px; padding-bottom: 80px; }
-  .sun-rig { right: 6%; --mx: -30vw; }
+  .sun-rig { left: 6%; --mx: 30vw; }
 }
 @media (max-width: 720px) {
   .cards { grid-template-columns: 1fr; }
   .page-title { padding-right: 0; }
   .ph-sun { right: -46px; top: -6px; width: 190px; opacity: .6; }
   .ph-scene .deco { display: none; }
-  .sun-rig { left: 64%; right: auto; top: calc(var(--head-h, 76px) + 5.5svh); width: 68px; --mx: -22vw; --my: 8svh; --ms: 2.4; }
+  .sun-rig { left: calc(36% - 68px); top: calc(var(--head-h, 76px) + 5.5svh); width: 68px; --mx: 22vw; --my: 8svh; --ms: 2.4; }
   .hero { --travel: 75svh; }
   .after-hero { --band: 44svh; padding: 48px 0 60px; }
 }

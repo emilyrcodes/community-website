@@ -10,7 +10,7 @@ This is the light, sunny version of the site. The night version is the separate 
 
 | File | What it is |
 | --- | --- |
-| `index.html` | Home: search, breathing tool, crisis numbers, 8 "What's on your mind?" tiles, cost and language pickers, featured Sunnyvale places, stigma-reducing message, "Support for…" groups |
+| `index.html` | Home: search, breathing tool, crisis numbers, 8 "Explore all resources" tiles, cost and language pickers, featured Sunnyvale places, stigma-reducing message, "Support for…" groups |
 | `resources.html` | The directory. One page handles topics (`?c=school`), subtopics (`&s=talk`), cost (`?cost=sliding`), language spoken (`?lang=zh`), groups (`?for=teens`), search (`?q=stress`) and the saved list (`?saved=1`). `?c=now` is the Get help now page |
 | `resource.html` | One resource's own page (`?id=lighthouse`): its description, then location with directions, phone, text, email, hours, website, cost and languages, and other resources in the same group. Clicking any resource card opens it |
 | `calm.html` | Breathing exercise, 5-4-3-2-1 grounding, sleep and school-stress tips, talking with family, when to reach out |
@@ -42,13 +42,13 @@ A pastel morning theme: a light blue sky and lake with lilac, pink and mint, plu
 
 Motion, all in the `motion` part of `js/app.js`:
 
-- **Home hero:** the first screen stays pinned while you scroll. The title drifts away, the camera glides out over the lake, the sun grows and moves left, a burst of light streaks passes, and the crisis-lines panel rises over the sky. `app.js` sets `--p` (progress from 0 to 1), `--s` (pixels scrolled) and `--w` (streak strength) on `#hero`; the movements themselves are in the "Home hero" part of `css/style.css`. `--travel` there sets how long the pin lasts.
+- **Home hero:** the first screen stays pinned while you scroll. The title drifts away, the camera glides out over the lake, the sun grows and moves right, a burst of light streaks passes, and the crisis-lines panel rises over the sky. `app.js` sets `--p` (progress from 0 to 1), `--s` (pixels scrolled) and `--w` (streak strength) on `#hero`; the movements themselves are in the "Home hero" part of `css/style.css`. `--travel` there sets how long the pin lasts.
 - **Headings** rise word by word out of a hidden line when they scroll into view. This only happens in English, so Google Translate still gets whole sentences.
 - **Topic frames** open from the bottom while the picture inside settles.
 - **Parallax:** `data-speed` on an element sets how fast it drifts.
 - The small symbol fixed at the right edge turns over when you scroll back up.
 
-After you change `css/style.css`, `js/app.js` or `js/data.js`, raise the `?v=` number on their links in all five HTML pages (`css/style.css` is at `?v=53`, `js/app.js` at `?v=48`, `js/data.js` at `?v=33`; `js/lake3d.js` and `js/lake-models.js`, linked from `index.html` only, are at `?v=8` and `?v=2`). Browsers then fetch the new files instead of reusing old copies they saved.
+After you change `css/style.css`, `js/app.js` or `js/data.js`, raise the `?v=` number on their links in all five HTML pages (`css/style.css` is at `?v=54`, `js/app.js` at `?v=49`, `js/data.js` at `?v=33`; `js/lake3d.js` and `js/lake-models.js`, linked from `index.html` only, are at `?v=8` and `?v=2`). Browsers then fetch the new files instead of reusing old copies they saved.
 
 Visitors whose device is set to reduce motion get a still page: no pinning, no parallax and no entrance animations.
 
@@ -60,7 +60,7 @@ The sky on every page is drawn on a canvas by `sky()` in `js/app.js`: clouds at 
 
 The lake at the bottom of the home hero is a real 3D scene drawn by `js/lake3d.js` on one see-through WebGL canvas (`.ground-gl` in `css/style.css`), with the models from `js/lake-models.js`. Its camera moves toward the cursor, so near and far lily pads slide past each other. Moving the cursor over the water pushes it like a hand: a small fluid simulation carries the push along and a wave simulation spreads it, so a soft wake follows the cursor, rocks the pads and flowers, and melts away in a couple of seconds. The water mirrors the sky and flowers, the glitter follows the sun (also while you drag it), and a click or tap makes a ring. Everything to tune is in `SCENE` at the top of that file: the camera (`eye`, `target`, `fov`, `swing`, `dolly`), the waves (`waves`), how far open flowers tip toward you (`lean`), the cursor's wake (`ripple`: `push` is strength, `radius` is width, `fade` is how fast it settles, `lift` is how strongly it is shaded) and the lily pads (`pads`: place, depth, size, and the lotus on each). `img/lake.svg` is the fallback for browsers without WebGL2 or with Save-Data on.
 
-Hovering a category under "What's on your mind?" slides its flower out of the bubble and its name up into it, larger (`tileNames()` in `js/app.js`). Menu topics, the phone numbers under "Need to talk to someone right now?" and the choices under "Find help that fits" roll, letter by letter, into Instrument Serif italic on hover (`--font-italic` and the `.nt-` rules in `css/style.css`).
+Hovering a category under "Explore all resources" slides its flower out of the bubble and its name up into it, larger (`tileNames()` in `js/app.js`). Menu topics, the phone numbers under "Talk to someone" and the choices under "Find help that fits" roll, letter by letter, into Instrument Serif italic on hover (`--font-italic` and the `.nt-` rules in `css/style.css`).
 
 The page curtain, cursor ring, hero drift, draggable sun, sliding menu, card tilt, filter transitions and magnetic buttons live in the "Interaction layer" section of `js/app.js`, with their styles at the end of `css/style.css`. [INTERACTION-AUDIT.md](INTERACTION-AUDIT.md) explains what each one is and why. Everything switches off when a device asks for reduced motion. The pointer-only effects need a mouse or trackpad.
 
