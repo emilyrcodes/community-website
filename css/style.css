@@ -521,7 +521,8 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 }
 .pick:hover { color: var(--accent); }
 .pick .icon { color: var(--accent); }
-#costs .pick { font-size: clamp(1.3rem, 2.3vw, 1.7rem); line-height: 1.25; }
+#costs .pick { font-size: 1.3rem; line-height: 1.25; }
+#costs strong { font-family: var(--font-deco); font-weight: 400; color: var(--accent); }   /* like the language names, a size smaller */
 .pick strong { display: block; font-weight: 600; }
 .pick .nt-b { font-weight: 400; font-size: 1.3em; line-height: 1; align-self: center; }
 .pick .native .nt-b { font-size: 1.12em; }
