@@ -96,7 +96,6 @@ main:focus { outline: none; }
 .deco { position: absolute; display: block; pointer-events: none; will-change: transform; }
 .deco svg { width: 100%; height: auto; overflow: visible; }
 .deco.cloud { width: 150px; color: rgba(112, 136, 214, .55); }
-.deco.cloud.c2 { left: 2%; bottom: 6%; width: 180px; }
 .deco.orbit { width: 560px; left: -300px; top: 22%; color: rgba(164, 134, 222, .55); }
 .deco.orbit.o3 { left: auto; right: -200px; top: -160px; width: 420px; }
 .deco.ornament { width: 22px; right: 2.4vw; top: 38%; color: rgba(138, 104, 196, .55); }
