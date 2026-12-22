@@ -1129,7 +1129,7 @@
         for (let i = 0; i < 9; i++) puff(90 + i * 57, 216, 34 + rnd(i + 60) * 16, 0.7);
         g.globalCompositeOperation = "source-atop";
         const sh = g.createLinearGradient(0, h * 0.42, 0, h * 0.86);
-        sh.addColorStop(0, "rgba(250,236,248,0)"); sh.addColorStop(1, "rgba(196,190,238,.50)");
+        sh.addColorStop(0, "rgba(236,246,252,0)"); sh.addColorStop(1, "rgba(172,206,230,.55)");
         g.fillStyle = sh; g.fillRect(0, 0, w, h);
       }));
       const DAISY = sprite(96, 96, (g) => {
@@ -1404,14 +1404,6 @@
         });
         eb.textContent = ""; eb.append(say, show);
       }
-      // The title in pastels: each line fades from one soft colour to the next, letter by letter.
-      const PASTEL = { eyebrow: ["#8C66D6", "#6A7ADF", "#C95C9A"], l1: ["#F07FB2", "#B98AF0"], l2: ["#5CC3A6", "#6FA8F0", "#A08CF0", "#EE86BA"] };
-      const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-      const paint = (els, stops) => els.forEach((el, i) => {
-        const k = (els.length > 1 ? i / (els.length - 1) : 0) * (stops.length - 1), n = Math.min(stops.length - 2, Math.floor(k)), a = hex(stops[n]), b = hex(stops[n + 1]);
-        el.style.color = `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * (k - n))).join(",")})`;
-      });
-      paint($$(".l1 .ch", h1), PASTEL.l1); paint($$(".l2 .ch", h1), PASTEL.l2); if (eb) paint($$(".ch", eb), PASTEL.eyebrow);
       // speed: slowest and fastest glint (px/s); life: s until it fades out; every: s between glints
       // while the pointer keeps moving; band: width of the light (share of the letter size);
       // hold: s a touched letter takes to go dark again

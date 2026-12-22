@@ -126,11 +126,10 @@
   // The sky as the water sees it (matches the page's CSS sky), with soft clouds to mirror.
   vec3 skyCol(vec3 r) {
     float y = r.y;
-    vec3 c = mix(toLin(vec3(0.985, 0.87, 0.925)), toLin(vec3(0.905, 0.84, 0.965)), smoothstep(0.02, 0.16, y));
-    c = mix(c, toLin(vec3(0.785, 0.84, 0.985)), smoothstep(0.12, 0.34, y));
-    c = mix(c, toLin(vec3(0.62, 0.83, 0.975)), smoothstep(0.30, 0.75, y));
+    vec3 c = mix(toLin(vec3(0.88, 0.95, 0.975)), toLin(vec3(0.80, 0.925, 0.975)), smoothstep(0.0, 0.13, y));
+    c = mix(c, toLin(vec3(0.46, 0.755, 0.925)), smoothstep(0.08, 0.62, y));
     vec2 q = r.xz / (y + 0.22); float n = noise2(q * vec2(1.1, 0.9) + uTime * 0.012) * 0.62 + noise2(q * 2.6 + 9.0) * 0.38;
-    return mix(c, vec3(1.0, 0.975, 0.985), smoothstep(0.50, 0.80, n) * 0.55 * smoothstep(0.02, 0.2, y));
+    return mix(c, vec3(0.97, 0.99, 1.0), smoothstep(0.50, 0.80, n) * 0.55 * smoothstep(0.02, 0.2, y));
   }
 
   // Slope of the lake at p. Waves smaller than a pixel are dropped, and their
@@ -173,16 +172,16 @@
     vec2 sc = gl_FragCoord.xy / uRes, off = vec2(dot(s.xy, uRight.xz), dot(s.xy, dir) * 0.6) * min(1.0, 7.0 / t);
     vec4 mir = texture(uMirror, sc + off * vec2(0.16, 0.30));
     ref = ref * (1.0 - mir.a * 0.92) + toLin(mir.rgb / max(mir.a, 1e-3)) * mir.a * 0.92;
-    // the lake's own colour: clear mint near you, periwinkle further out
-    vec3 body = mix(toLin(vec3(0.63, 0.89, 0.86)), toLin(vec3(0.66, 0.80, 0.955)), smoothstep(5.0, 30.0, t));
-    body = mix(body, toLin(vec3(0.80, 0.76, 0.96)), 0.45 * noise2(p.xz * vec2(0.16, 0.30) + uTime * 0.03));
+    // the lake's own colour: clear turquoise near you, bluer further out
+    vec3 body = mix(toLin(vec3(0.36, 0.78, 0.84)), toLin(vec3(0.33, 0.70, 0.87)), smoothstep(5.0, 30.0, t));
+    body = mix(body, toLin(vec3(0.56, 0.84, 0.95)), 0.45 * noise2(p.xz * vec2(0.16, 0.30) + uTime * 0.03));
     vec4 bed = texture(uBed, sc + off * vec2(0.13, 0.20));
     vec3 under = mix(body, toLin(bed.rgb), bed.a * (1.0 - smoothstep(8.0, 24.0, t)));
     vec3 col = mix(under, ref, F);
     // light catches the front of each ripple, and its back falls into soft shade
     float face = dot(wake, -dir) + dot(wake, uRight.xz) * 0.35;
-    col = mix(col, vec3(1.0, 0.97, 0.99), clamp(face * 1.5, 0.0, 0.55));
-    col = mix(col, col * toLin(vec3(0.70, 0.72, 0.93)), clamp(-face * 1.8, 0.0, 0.55));
+    col = mix(col, vec3(0.97, 0.99, 1.0), clamp(face * 1.5, 0.0, 0.55));
+    col = mix(col, col * toLin(vec3(0.58, 0.78, 0.90)), clamp(-face * 1.8, 0.0, 0.55));
     // the sun's glitter: how close this ripple is to the angle that mirrors the sun
     vec3 Hv = normalize(uSun - d); vec2 want = -Hv.xz / max(0.05, Hv.y), miss = s.xy - want;
     float var = 0.0022 + s.z;
@@ -258,7 +257,7 @@
     float a = 1.0;
     if (vP.y < 0.0) {                                     // under water: caustics, then the water's own tint with depth
       float dp = -vP.y; c *= 0.90 + 0.75 * caustic(vP.xz) * exp(-dp * 1.3);
-      float path = dp * 1.9; vec3 water = toLin(vec3(0.60, 0.88, 0.86)); c = mix(water, c, exp(-path * vec3(1.05, 0.62, 0.66)));
+      float path = dp * 1.9; vec3 water = toLin(vec3(0.40, 0.80, 0.86)); c = mix(water, c, exp(-path * vec3(1.05, 0.62, 0.66)));
       a = exp(-path * 0.42); if (uKind > 1.5) a *= smoothstep(8.9, 7.0, vP.z);   // the floor fades out before its near edge
     }
     o = vec4(toScreen(c), 1.0) * vec4(vec3(1.0), 1.0); if (uClip < 0.0) o.a = a;
