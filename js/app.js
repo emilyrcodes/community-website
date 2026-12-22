@@ -453,11 +453,19 @@
   // touch screen the first tap opens it and the second follows the link.
   function catBar() {
     const head = $(".site-header"), wrap = $(".wrap", head), list = $(".cat-list", head), cats = $$(".cat", list);
+    // Slide a drop-down left if it would run off the right edge.
+    const place = (li) => {
+      const d = $(".cat-drop", li);
+      d.style.setProperty("--dx", "0px");
+      const over = li.getBoundingClientRect().left + d.offsetLeft + d.offsetWidth - (document.documentElement.clientWidth - 12);
+      if (over > 0) d.style.setProperty("--dx", -Math.ceil(over) + "px");
+    };
     const fit = () => {
       const s = getComputedStyle(wrap), room = wrap.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
       const rest = [".brand", ".menu-toggle"].reduce((n, q) => n + $(q, wrap).offsetWidth, 0) + 3 * parseFloat(s.columnGap) + 2;
       const need = list.offsetWidth;
       head.dataset.cats = need + rest <= room ? "row" : need <= room ? "below" : "off";
+      cats.forEach(place);   // closed ones too, or they would make the page wider
     };
     fit();
     window.addEventListener("resize", fit);
@@ -470,11 +478,7 @@
       clearTimeout(t);
       cats.forEach((x) => { x.classList.toggle("open", x === li); $(".cat-top", x).setAttribute("aria-expanded", String(x === li)); });
       if (!li) return;
-      // Slide the drop-down left if it would run off the right edge.
-      const d = $(".cat-drop", li);
-      d.style.setProperty("--dx", "0px");
-      const over = li.getBoundingClientRect().left + d.offsetLeft + d.offsetWidth - (document.documentElement.clientWidth - 12);
-      if (over > 0) d.style.setProperty("--dx", -Math.ceil(over) + "px");
+      place(li);
     };
     cats.forEach((li) => {
       const top = $(".cat-top", li), subs = $$(".cat-drop a", li);
@@ -1134,7 +1138,7 @@
       // speeds and rolls by the difference, so the words tip while the pointer moves; and seen
       // from the side they stay slanted: uphill with the pointer on the right, downhill on the left.
       // lean: how slanted they stay (deg); roll: how far they tip while moving (deg); sway: with no mouse (deg)
-      const SLANT = { lean: 2.8, roll: 3.4, sway: 0.5 };
+      const SLANT = { lean: 2, roll: 1.6, sway: 0.3 };
       let dx = 0, dy = 0, vx = 0, vy = 0, held = false, sx = 0, sy = 0, ox = 0, oy = 0;   // sun drag
       frames.push((now) => {
         if (stage.getBoundingClientRect().bottom <= 0) return;
@@ -1523,7 +1527,7 @@
             // Place the band on this letter: CSS measures a gradient from the box's edge along its angle.
             const pad = c.fs * 0.3, W = c.w + pad * 2, H = c.h + pad * 2, mid = (Math.abs(W * ux) + Math.abs(H * uy)) / 2 + pos;
             const p = (k) => (mid + k * band).toFixed(1) + "px", deg = (Math.atan2(ux, -uy) * 180 / Math.PI).toFixed(1);
-            c.el.style.setProperty("--shine", `linear-gradient(${deg}deg, rgba(38,128,255,0) ${p(-2.1)}, rgba(16,96,238,.98) ${p(-1)}, #2C80FF ${p(-0.22)}, #2C80FF ${p(0.22)}, rgba(16,96,238,.98) ${p(1)}, rgba(38,128,255,0) ${p(2.1)})`);
+            c.el.style.setProperty("--shine", `linear-gradient(${deg}deg, rgba(38,128,255,0) ${p(-2.1)}, rgba(30,122,255,.95) ${p(-1)}, #7CCBFF ${p(-0.22)}, #7CCBFF ${p(0.22)}, rgba(30,122,255,.95) ${p(1)}, rgba(38,128,255,0) ${p(2.1)})`);
             c.el.style.setProperty("--lit", a.toFixed(3));
             if (!c.lit) { c.lit = true; c.el.classList.add("lit"); }
           } else if (c.lit) { c.lit = false; c.el.classList.remove("lit"); c.el.style.removeProperty("--shine"); c.el.style.removeProperty("--lit"); }
