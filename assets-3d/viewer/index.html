@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lake models viewer</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font: 15px/1.4 system-ui, sans-serif; color: #3d5463;
+    background: linear-gradient(#cfe4f6 0%, #e6e4f7 42%, #fbe9f1 70%, #e2f3ee 100%); }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  form { position: absolute; left: 16px; top: 16px; display: flex; flex-wrap: wrap; gap: 8px 12px; padding: 10px 14px;
+    background: rgba(255,255,255,.82); border-radius: 14px; max-width: calc(100% - 60px); }
+  select { font: inherit; color: inherit; padding: 3px 6px; border: 1px solid #b9c9d6; border-radius: 8px; background: #fff; }
+  #info { position: absolute; left: 20px; bottom: 14px; margin: 0; }
+  .bare form, .bare #info { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="3D model. Drag to turn it, scroll to zoom."></canvas>
+<form>
+  <label>Model <select id="model"></select></label>
+  <label>Petals <select id="tint"><option value="pink">pink</option><option value="lilac">lilac</option><option value="cream">cream</option><option value="none">as painted</option></select></label>
+  <label>Sun <select id="sun"><option value="front">from the front</option><option value="back">from behind (as on the page)</option></select></label>
+</form>
+<p id="info"></p>
+<script src="../../js/lake-models.js"></script>
+<script src="viewer.js"></script>
+</body>
+</html>

@@ -41,7 +41,7 @@ const SITE = {
    (drawn by bloom() in js/app.js). */
 const CATEGORIES = [
   {
-    id: "now", name: "Get help now", short: "Help now", color: "#A52C19", flower: "sun",
+    id: "now", name: "Get help now", short: "Help now", color: "#A8264C", flower: "sun",
     icon: "lifebuoy",
     blurb: "If you're in crisis or worried about someone, you can talk to a caring person right now — free, any time.",
     subs: [
@@ -85,7 +85,7 @@ const CATEGORIES = [
     ]
   },
   {
-    id: "money", name: "Stressed about money or housing?", short: "Money & housing", color: "#804C00", flower: "sunflower",
+    id: "money", name: "Stressed about money or housing?", short: "Money & housing", color: "#8A3E5F", flower: "sunflower",
     icon: "home",
     blurb: "Rent, bills and debt can keep anyone up at night. Emotional support plus real help with rent, food and costs.",
     subs: [

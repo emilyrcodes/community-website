@@ -18,7 +18,9 @@ This is the light, sunny version of the site. The night version is the separate 
 | `js/data.js` | **All listings and settings.** This is the only file most updates need |
 | `js/app.js` | Header, footer, language toggle, breathing tool, cards, search and filters |
 | `css/style.css` | All styles, including the print layout |
-| `js/lake3d.js` | The 3D lake at the bottom of the home page's first screen |
+| `js/lake3d.js` | The 3D lake at the bottom of the home page's first screen: water, cursor ripples, camera |
+| `js/lake-models.js` | The 3D models it shows (lotus flowers, lily pads, lake floor), built by the scripts in `assets-3d/` |
+| `assets-3d/` | Source of those models. The website itself doesn't need this folder |
 | `img/` | Sun and lake artwork (hand-drawn SVG, no photos) |
 
 ## Updating listings
@@ -36,7 +38,7 @@ Also:
 
 ## Look and feel
 
-A sunny-day theme: light blue sky, warm cream, honey yellow, a lake, flowers and thin line art. The colors are the variables at the top of `css/style.css`. Big headings use Imbue (tall and condensed), the rust titles use Kalnia, body text Manrope and handwritten notes Ms Madi, all from Google Fonts. Each topic card shows the sun or a different flower (set by `flower` on each category in `js/data.js`, drawn by `bloom()` in `js/app.js`).
+A pastel morning theme: baby blue, lilac, pink and mint, with a soft sun, a lotus lake, flowers and thin line art. The colors are the variables at the top of `css/style.css`; the title's own pastels are `PASTEL` in `letterShine()` in `js/app.js`. Big headings use Imbue (tall and condensed), the plum titles use Kalnia, body text Manrope and handwritten notes Ms Madi, all from Google Fonts. Each topic card shows the sun or a different flower (set by `flower` on each category in `js/data.js`, drawn by `bloom()` in `js/app.js`).
 
 Motion, all in the `motion` part of `js/app.js`:
 
@@ -46,7 +48,7 @@ Motion, all in the `motion` part of `js/app.js`:
 - **Parallax:** `data-speed` on an element sets how fast it drifts; `data-marquee` moves the big text band sideways.
 - The small symbol fixed at the right edge turns over when you scroll back up.
 
-After you change `css/style.css`, `js/app.js` or `js/data.js`, raise the `?v=` number on their links in all five HTML pages (`css/style.css`, `js/app.js` and `js/data.js` are at `?v=31`; `js/lake3d.js`, linked from `index.html` only, is at `?v=2`). Browsers then fetch the new files instead of reusing old copies they saved.
+After you change `css/style.css`, `js/app.js` or `js/data.js`, raise the `?v=` number on their links in all five HTML pages (`css/style.css`, `js/app.js` and `js/data.js` are at `?v=32`; `js/lake3d.js` and `js/lake-models.js`, linked from `index.html` only, are at `?v=4` and `?v=2`). Browsers then fetch the new files instead of reusing old copies they saved.
 
 Visitors whose device is set to reduce motion get a still page: no pinning, no parallax and no entrance animations.
 
@@ -54,9 +56,9 @@ Visitors whose device is set to reduce motion get a still page: no pinning, no p
 
 Language, text size and My list are three icons on the same row as the logo and the ☰ button; the first two open small pop-ups. Every topic, its subtopics (hover a topic, or tap its chevron on a phone) and the search box live in the menu that slides in from the right.
 
-The sky on every page is drawn on a canvas by `sky()` in `js/app.js`: clouds and petals at different depths, unseen gusts from the pointer that push the petals, a trail of pollen behind the pointer, and a few birds now and then. Visitors can draw a daisy chain: press on empty sky with a mouse and drag; it is made of straight stems (tune it with `DRAW` in `sky()`; it lasts until the page is reloaded). `camera()` gives everything its 3D pan, and `letterShine()` lights the letter under the cursor, in the hero headline and the small line above it, and sends a glint on through the next letters in the direction the cursor was going (tune it with `S`).
+The sky on every page is drawn on a canvas by `sky()` in `js/app.js`: clouds at different depths and a few birds now and then. Pink flower petals trail behind the pointer on every page; `petalTrail()` draws them (tune it with `P`: spacing, how many, how long they last, size). Visitors can draw a daisy chain: press on empty sky with a mouse and drag; it is made of straight stems (tune it with `DRAW` in `sky()`; it lasts until the page is reloaded). `camera()` gives everything its 3D pan, and `letterShine()` lights the letter under the cursor, in the hero headline and the small line above it, and sends a glint on through the next letters in the direction the cursor was going (tune it with `S`).
 
-The lake at the bottom of the home hero is a real 3D scene drawn by `js/lake3d.js` on one see-through WebGL canvas (`.ground-gl` in `css/style.css`), with no model files to load. Its camera moves toward the cursor, so the lily pads, wooded shore and hills slide past each other. The water mirrors the sky and shore, the glitter follows the sun (also while you drag it), and a click or tap on the water makes a ring. Everything to tune is in `SCENE` at the top of that file: the camera (`eye`, `target`, `fov`, `swing`, `dolly`), the waves (`waves`) and the lily pads (`pads`: place, depth, size, and the size of the lotus on each). `img/lake.svg` is the fallback for browsers without WebGL2 or with Save-Data on.
+The lake at the bottom of the home hero is a real 3D scene drawn by `js/lake3d.js` on one see-through WebGL canvas (`.ground-gl` in `css/style.css`), with the models from `js/lake-models.js`. Its camera moves toward the cursor, so near and far lily pads slide past each other. Moving the cursor over the water pushes it like a hand: a small fluid simulation carries the push along and a wave simulation spreads it, so a soft wake follows the cursor, rocks the pads and flowers, and melts away in a couple of seconds. The water mirrors the sky and flowers, the glitter follows the sun (also while you drag it), and a click or tap makes a ring. Everything to tune is in `SCENE` at the top of that file: the camera (`eye`, `target`, `fov`, `swing`, `dolly`), the waves (`waves`), how far open flowers tip toward you (`lean`), the cursor's wake (`ripple`: `push` is strength, `radius` is width, `fade` is how fast it settles, `lift` is how strongly it is shaded) and the lily pads (`pads`: place, depth, size, and the lotus on each). `img/lake.svg` is the fallback for browsers without WebGL2 or with Save-Data on.
 
 Menu topics, and the phone numbers under "Need to talk to someone right now?", roll, letter by letter, into Instrument Serif italic on hover (`--font-italic` and the `.nt-` rules in `css/style.css`).
 

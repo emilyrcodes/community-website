@@ -76,7 +76,7 @@
   const icon = (name, cls = "icon") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[name] || ""}</svg>`;
 
   // A small sun: disc and twelve rays.
-  const LOGO = `<svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><g fill="#F08A1D">${Array.from({ length: 12 }, (_, i) => `<path d="M24 ${i % 2 ? 4.5 : 1.5}l2.3 ${i % 2 ? 7 : 10}h-4.6z" transform="rotate(${i * 30} 24 24)"/>`).join("")}</g><circle cx="24" cy="24" r="10.6" fill="#FFC53D"/><circle cx="21.6" cy="21.4" r="5.4" fill="#FFE08A" opacity=".75"/></svg>`;
+  const LOGO = `<svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><g fill="#F2A0A8">${Array.from({ length: 12 }, (_, i) => `<path d="M24 ${i % 2 ? 4.5 : 1.5}l2.3 ${i % 2 ? 7 : 10}h-4.6z" transform="rotate(${i * 30} 24 24)"/>`).join("")}</g><circle cx="24" cy="24" r="10.6" fill="#FFE0B0"/><circle cx="21.6" cy="21.4" r="5.4" fill="#FFE08A" opacity=".75"/></svg>`;
   const BRAND = `<span class="brand-name"><span class="brand-small">Sunnyvale</span><span class="brand-big">Wellness Hub</span></span>`;
 
   /* ---------- Sun and flower art, line decorations ---------- */
@@ -84,13 +84,13 @@
   // category in js/data.js picks which. Ring: [petals, length, half-width, shape,
   // tip colour, base colour, outline, turn (in petals)].
   const FLOWERS = {
-    daisy: { rings: [[18, 45, 5.6, "round", "#FFFFFF", "#FFF3D6", "#D9BE92", 0], [18, 40, 5, "round", "#FFFFFF", "#FFE9B8", "#E2C9A0", 0.5]], heart: [11, "#FFD75A", "#EE9A1B"] },
-    sunflower: { rings: [[20, 47, 6, "point", "#FFB21F", "#F08A12", "#C96F0B", 0], [20, 41, 5.6, "point", "#FFD04A", "#F7A01C", "#D07F10", 0.5]], heart: [17, "#8A4B1C", "#4C260C"], seeds: "#D78A35" },
-    marigold: { rings: [[16, 46, 9, "frill", "#FFA62B", "#E8650E", "#C9540A", 0], [15, 37, 8.6, "frill", "#FFB63C", "#EE7413", "#CF5C0B", 0.5], [12, 28, 8, "frill", "#FFC650", "#F3861B", "#D56A10", 0.2], [9, 19, 7, "frill", "#FFD86C", "#F79A25", "#DE7A16", 0.6]], heart: [6, "#FFE28A", "#F2A02A"] },
-    cosmos: { rings: [[8, 46, 15, "notch", "#A78BE8", "#DDD0FA", "#7C60C9", 0]], heart: [8.5, "#FFD75A", "#EE9A1B"], veins: "#8268D0" },
-    bluebell: { rings: [[5, 45, 20, "round", "#6FA8EA", "#CFE3FB", "#3F78BF", 0]], heart: [8, "#FFE27A", "#F2A51E"], star: "#FFFFFF", veins: "#4B82C8" },
-    blossom: { rings: [[5, 46, 20, "notch", "#F8A5C2", "#FFE9F0", "#D9688F", 0]], heart: [5, "#F9D36A", "#E9892B"], stamens: "#D45C86" },
-    lotus: { rings: [[10, 47, 9.5, "point", "#F0719A", "#FFE3EA", "#CF4F7B", 0], [10, 40, 9, "point", "#F48DAE", "#FFF0F3", "#D9668D", 0.5], [8, 30, 8, "point", "#F9AEC4", "#FFF7F6", "#E0829F", 0.2]], heart: [9, "#FFE27A", "#EFA624"], seeds: "#C77E12" }
+    daisy: { rings: [[18, 45, 5.6, "round", "#FFFFFF", "#F4EDFF", "#B9AEDD", 0], [18, 40, 5, "round", "#FFFFFF", "#ECE6FB", "#C6BCE6", 0.5]], heart: [11, "#FFF0C2", "#F6C9A0"] },
+    sunflower: { rings: [[20, 47, 6, "point", "#FFE2B0", "#FBC7B4", "#E4A48F", 0], [20, 41, 5.6, "point", "#FFEDC8", "#FCD6BE", "#E9B39C", 0.5]], heart: [17, "#C9A2C4", "#94709F"], seeds: "#F3D6E6" },
+    marigold: { rings: [[16, 46, 9, "frill", "#FFC4B4", "#F79FA8", "#DD7F8E", 0], [15, 37, 8.6, "frill", "#FFD0C0", "#F9AEB2", "#E28D99", 0.5], [12, 28, 8, "frill", "#FFDCCD", "#FBBDBD", "#E79CA4", 0.2], [9, 19, 7, "frill", "#FFE8DC", "#FCCDC9", "#EBABB0", 0.6]], heart: [6, "#FFF1E4", "#FBCFC2"] },
+    cosmos: { rings: [[8, 46, 15, "notch", "#C3AEF4", "#EDE5FE", "#957CD6", 0]], heart: [8.5, "#FFF0C2", "#F6C9A0"], veins: "#9A82DA" },
+    bluebell: { rings: [[5, 45, 20, "round", "#9CC8F6", "#E3F0FE", "#6C9FD8", 0]], heart: [8, "#FFF3C8", "#F8CFA6"], star: "#FFFFFF", veins: "#78A8DE" },
+    blossom: { rings: [[5, 46, 20, "notch", "#F9B5CF", "#FFEFF5", "#DE82A6", 0]], heart: [5, "#FFEBC4", "#F3B79E"], stamens: "#D9759D" },
+    lotus: { rings: [[10, 47, 9.5, "point", "#F59DC0", "#FFEAF2", "#D9749C", 0], [10, 40, 9, "point", "#F7AECB", "#FFF3F8", "#DE84A8", 0.5], [8, 30, 8, "point", "#FBC6DA", "#FFF9FC", "#E49AB8", 0.2]], heart: [9, "#D9F0C8", "#A9D8A6"], seeds: "#7DB584" }
   };
   let flowerN = 0;
   function bloom(kind, cls = "tile-bloom") {
@@ -126,13 +126,12 @@
   const DECOR = {
     // A line-drawn cloud with a little sun peeping over it.
     cloud: `<svg viewBox="0 0 140 90" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M78 26a15 15 0 0 1 28 8M92 8v-6M107 14l4-4M114 28l6-2M77 14l-4-4"/><path d="M28 78a17 17 0 0 1-1-34 22 22 0 0 1 41-9 18 18 0 0 1 29 10 16.5 16.5 0 0 1 3 33zM12 86h54M76 86h20"/></svg>`,
-    orbit: `<svg viewBox="0 0 400 400" fill="none"><circle cx="200" cy="200" r="198" stroke="currentColor" stroke-width=".7"/><circle cx="200" cy="200" r="150" stroke="currentColor" stroke-width=".5" stroke-opacity=".5"/><path d="${starPath(340, 60, 15, 4, 12)}" fill="#F39A1F"/><circle cx="340" cy="60" r="8" fill="#FFCB4B"/></svg>`,
-    // A flower on a stem.
-    ornament: `<svg viewBox="0 0 40 120" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M20 32v86M20 84q-13-1-14-14 13 1 14 14M20 100q13-1 14-14-13 1-14 14"/>${Array.from({ length: 8 }, (_, i) => `<path d="M20 15.5c-3.6-4-3.6-9 0-12 3.6 3 3.6 8 0 12" transform="rotate(${i * 45} 20 20)"/>`).join("")}<circle cx="20" cy="20" r="3.6" fill="currentColor"/></svg>`,
-    blossom: bloom("blossom", "deco-bloom")
+    orbit: `<svg viewBox="0 0 400 400" fill="none"><circle cx="200" cy="200" r="198" stroke="currentColor" stroke-width=".7"/><circle cx="200" cy="200" r="150" stroke="currentColor" stroke-width=".5" stroke-opacity=".5"/><path d="${starPath(340, 60, 15, 4, 12)}" fill="#F6B3C4"/><circle cx="340" cy="60" r="8" fill="#FFE3C4"/></svg>`,
+    // A small sun over ripples.
+    ornament: `<svg viewBox="0 0 40 120" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">${Array.from({ length: 8 }, (_, i) => `<path d="M20 9V${i % 2 ? 5 : 2}" transform="rotate(${i * 45} 20 20)"/>`).join("")}<circle cx="20" cy="20" r="6.5"/><path d="M20 42V88M6 97q3.5-4 7 0t7 0 7 0 7 0M10 106q2.5-3 5 0t5 0 5 0 5 0M15 114q2.5-3 5 0t5 0"/></svg>`
   };
   const MARQUEE = "You're not alone ✿ It's okay to ask for help ✿ ";
-  const SCENE = `<div class="ph-scene" aria-hidden="true"><img class="ph-sun" src="img/sun-full.svg" alt="" data-hero=".22"><span class="deco cloud" data-deco="cloud" data-hero=".1"></span><span class="deco blossom" data-deco="blossom" data-hero=".3"></span></div>`;
+  const SCENE = `<div class="ph-scene" aria-hidden="true"><img class="ph-sun" src="img/sun-full.svg" alt="" data-hero=".22"><span class="deco cloud" data-deco="cloud" data-hero=".1"></span></div>`;
 
   /* ---------- Language toggle ----------
      The key safety words (the 988 bar and "Get help now") are translated by
@@ -625,7 +624,7 @@
     const mode = state.saved ? "saved" : state.id && resById[state.id] ? "single" : cat ? "cat" : aud ? "aud" : state.q ? "search" : lng ? "lang" : cst ? "cost" : "all";
 
     // ---- Page heading ----
-    let title, lede = "", crumbs = `<a href="index.html">Home</a>`, color = "#96390A", ic = "search";
+    let title, lede = "", crumbs = `<a href="index.html">Home</a>`, color = "#7B3A8F", ic = "search";
     if (mode === "saved") { title = "My saved list"; lede = "Saved only on this device — nothing is sent anywhere. Print it or share it with someone you trust."; ic = "bookmark"; }
     else if (mode === "single") { const r = resById[state.id]; const pc = catById[catsOf(r)[0].c]; title = r.name; ({ color, icon: ic } = pc); crumbs += ` › <a href="resources.html?c=${pc.id}">${esc(pc.name)}</a>`; }
     else if (mode === "cat") { title = cat.name; lede = cat.blurb; ({ color, icon: ic } = cat); crumbs += ` › <a href="resources.html?c=${cat.id}">${esc(cat.name)}</a>` + (state.s ? ` › ${esc(subName(cat.id, state.s))}` : ""); }
@@ -1021,8 +1020,8 @@
     }
 
     /* Gusts. unseen.co runs a GPU fluid simulation pushed by mouse speed. Here,
-       moving the pointer sends unseen waves of air through the sky; petals and
-       daisy chains are nudged along as each wave passes. */
+       moving the pointer sends unseen waves of air through the sky; daisy
+       chains are nudged along as each wave passes. */
     const gusts = [];
     const GUST = { speed: 170, life: 2.6, width: 24 };
     function addGust(x, y, strength) {
@@ -1050,7 +1049,7 @@
       const stage = $(".hero-stage"); if (!stage) return;
       const sun = $(".sun-rig", stage), top = $("#hero");
       // [layer, how far it swings (px), how much it turns (deg)] — bigger = nearer
-      const LAYERS = [[".haze", 18, 0], [".deco.blossom", 68, 0], [".ground", 40, 0], [".hero-copy", -28, 3.6]]
+      const LAYERS = [[".haze", 18, 0], [".ground", 40, 0], [".hero-copy", -28, 3.6]]
         .map(([sel, k, rot]) => [$(sel, stage), k, rot]).filter((l) => l[0]);
       const SUN_K = 58;
       let dx = 0, dy = 0, vx = 0, vy = 0, held = false, sx = 0, sy = 0, ox = 0, oy = 0;   // sun drag
@@ -1090,8 +1089,8 @@
       sun.addEventListener("lostpointercapture", drop);
     }
 
-    /* 3b. Small page heroes (directory, resource, about, calm): their sun,
-           cloud and flower follow the same camera. */
+    /* 3b. Small page heroes (directory, resource, about, calm): their sun
+           and cloud follow the same camera. */
     function pageHeroes() {
       frames.push(() => {
         const ph = $(".page-hero"); if (!ph) return;
@@ -1104,17 +1103,15 @@
     }
 
     /* The living sky: a canvas behind every page that takes over from the CSS
-       clouds. Clouds drift at different depths (camera and scroll parallax);
-       flower petals tumble down and are pushed aside by the pointer; a few
-       petals and specks of pollen trail behind it; and now and then some
-       birds cross. */
+       clouds. Clouds drift at different depths (camera and scroll parallax),
+       and now and then some birds cross. */
     function sky() {
       const host = $(".sky"); if (!host) return;
       const cv = document.createElement("canvas");
       const ctx = cv.getContext && cv.getContext("2d"); if (!ctx) return;
       cv.className = "sky-canvas"; host.appendChild(cv); host.classList.add("live");
-      let W = 0, H = 0, clouds = [], petals = [], dust = [], flock = null;
-      let nextFlock = performance.now() + 5000, lastX = null, lastY = null, lastDust = 0;
+      let W = 0, H = 0, clouds = [], flock = null;
+      let nextFlock = performance.now() + 5000, lastX = null, lastY = null;
       const sprite = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); return c; };
 
       // Four soft clouds, built from overlapping puffs with a flat, faintly shaded base.
@@ -1132,40 +1129,23 @@
         for (let i = 0; i < 9; i++) puff(90 + i * 57, 216, 34 + rnd(i + 60) * 16, 0.7);
         g.globalCompositeOperation = "source-atop";
         const sh = g.createLinearGradient(0, h * 0.42, 0, h * 0.86);
-        sh.addColorStop(0, "rgba(255,240,214,0)"); sh.addColorStop(1, "rgba(172,206,230,.55)");
+        sh.addColorStop(0, "rgba(250,236,248,0)"); sh.addColorStop(1, "rgba(196,190,238,.50)");
         g.fillStyle = sh; g.fillRect(0, 0, w, h);
       }));
-      // Petals: [tip, base] colours, drawn as one curled petal each.
-      const PETALS = [["#FFB3C6", "#FFE6EC"], ["#FFFFFF", "#FFF0D2"], ["#FFC93F", "#FFE79A"], ["#FF9C75", "#FFD8BC"]].map(([tip, base]) => sprite(64, 64, (g) => {
-        const gr = g.createLinearGradient(32, 60, 32, 4); gr.addColorStop(0, base); gr.addColorStop(1, tip);
-        g.fillStyle = gr; g.shadowColor = "rgba(150,90,40,.28)"; g.shadowBlur = 3; g.shadowOffsetY = 1;
-        g.fill(new Path2D("M32 60C12 48 8 20 27 6Q32 11 37 6C56 20 52 48 32 60Z"));
-      }));
-      const POLLEN = sprite(64, 64, (g) => {
-        const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-        gr.addColorStop(0, "rgba(255,190,40,1)"); gr.addColorStop(0.28, "rgba(255,205,80,.75)"); gr.addColorStop(1, "rgba(255,220,130,0)");
-        g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
-      });
       const DAISY = sprite(96, 96, (g) => {
-        g.translate(48, 48); g.shadowColor = "rgba(120,80,40,.45)"; g.shadowBlur = 5;
+        g.translate(48, 48); g.shadowColor = "rgba(110,90,170,.45)"; g.shadowBlur = 5;
         g.fillStyle = "#FFFFFF";
         for (let i = 0; i < 11; i++) { g.save(); g.rotate(i / 11 * Math.PI * 2); g.beginPath(); g.ellipse(0, -25, 8.4, 17, 0, 0, Math.PI * 2); g.fill(); g.restore(); }
-        g.shadowBlur = 0; const c = g.createRadialGradient(-3, -3, 1, 0, 0, 13); c.addColorStop(0, "#FFE27A"); c.addColorStop(1, "#F2A51E");
+        g.shadowBlur = 0; const c = g.createRadialGradient(-3, -3, 1, 0, 0, 13); c.addColorStop(0, "#FFF0B8"); c.addColorStop(1, "#F8C890");
         g.fillStyle = c; g.beginPath(); g.arc(0, 0, 12, 0, Math.PI * 2); g.fill();
       });
 
-      const petal = (anywhere) => ({
-        x: Math.random() * W, y: anywhere ? Math.random() * H : -30 - Math.random() * 80,
-        s: 6 + Math.random() * 7, vy: 13 + Math.random() * 18, sway: 14 + Math.random() * 34, ph: Math.random() * 6.3,
-        rot: Math.random() * 6.3, vr: (Math.random() - 0.5) * 0.9, tumble: 0.7 + Math.random() * 1.1, img: PETALS[(Math.random() * PETALS.length) | 0], a: 0.65 + Math.random() * 0.35, z: 0.3 + Math.random() * 0.7
-      });
       function seed() {
         const n = Math.max(4, Math.round(W / 230));
         clouds = Array.from({ length: n }, (_, i) => {
           const z = (i * 0.618) % 1;
           return { x: ((i + 0.15 + Math.random() * 0.7) / n) * W, y: H * (0.04 + ((i * 0.37 + Math.random() * 0.12) % 0.56)), z, w: (0.55 + z * 0.75) * Math.min(430, 210 + W * 0.13), v: 2.5 + z * 6, img: CLOUDS[i % CLOUDS.length], a: 0.62 + z * 0.33 };
         }).sort((a, b) => a.z - b.z);
-        petals = Array.from({ length: Math.max(8, Math.round((W * H) / 70000)) }, () => petal(true));
       }
       function size() {
         const D = Math.min(window.devicePixelRatio || 1, 1.75);
@@ -1194,7 +1174,7 @@
         const t = e.target; if (!t || !t.closest) return false;
         if (t.closest("a, button, input, textarea, select, label, summary, [role='button'], [role='dialog'], [contenteditable='true'], [data-drag], #site-header")) return false;
         const stage = t.closest(".hero-stage") || (t.closest(".hero") && $(".hero-stage"));
-        if (stage) { const b = stage.getBoundingClientRect(); return e.clientY < b.top + b.height * 0.64; }   // above the lake
+        if (stage) { const b = stage.getBoundingClientRect(); return e.clientY < b.top + b.height * 0.70; }   // above the lake
         if (t.closest("p, h1, h2, h3, h4, h5, h6, li, dt, dd, blockquote, figcaption, table, address")) return false;
         for (let n = t; n && n !== document.body; n = n.parentElement) {
           if (n.classList.contains("page-hero")) continue;   // its tint is see-through
@@ -1239,9 +1219,9 @@
           live.moved = true; document.documentElement.classList.add("drawing");
         }
         live.cx = e.clientX; live.cy = e.clientY;
-        // On the home hero the hills hide the sky, so the stem stops above them.
+        // On the home hero the lake hides the sky, so the stem stops above it.
         const stage = $(".hero-stage"), b = stage && stage.getBoundingClientRect();
-        if (b && b.bottom > 0) live.cy = Math.min(live.cy, b.top + b.height * 0.64);
+        if (b && b.bottom > 0) live.cy = Math.min(live.cy, b.top + b.height * 0.70);
         const q = live.tip = [live.cx - shiftX(live.z), live.cy - shiftY(live.z)];
         if (live.pts.length >= DRAW.maxDaisies) return;
         const a = live.pts[live.pts.length - 1], L = gap(a, q);
@@ -1265,24 +1245,20 @@
       size();
       let rz = 0; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(size, 150); });
 
-      // Moving the pointer sends unseen gusts through the petals and daisy chains
-      // and leaves a little pollen; a click or tap sends a bigger gust.
+      // Moving the pointer sends unseen gusts through the daisy chains; a click or
+      // tap sends a bigger one.
       window.addEventListener("pointermove", (e) => {
         const x = e.clientX, y = e.clientY;
         if (lastX === null) { lastX = x; lastY = y; return; }
-        const d = Math.hypot(x - lastX, y - lastY), now = performance.now();
+        const d = Math.hypot(x - lastX, y - lastY);
         if (d > 70) { addGust(x, y, 0.35 + Math.min(0.65, d / 260)); lastX = x; lastY = y; }
-        if (now - lastDust > 30 && dust.length < 80) {
-          lastDust = now;
-          dust.push({ x, y, vx: (Math.random() - 0.5) * 18, vy: Math.random() * 16 - 2, t0: now, life: 1000 + Math.random() * 800, s: 1.6 + Math.random() * 2, img: Math.random() < 0.38 ? PETALS[(Math.random() * PETALS.length) | 0] : null, rot: Math.random() * 6.3 });
-        }
       }, { passive: true });
       window.addEventListener("pointerdown", (e) => addGust(e.clientX, e.clientY, 1.1), { passive: true });
 
       // One daisy chain: straight stems with a small leaf on each, then its daisies.
       // Each point is [x, y, how freshly opened or pushed 0…1, size 0…1].
       function chain(P, lines, ph, t, fade) {
-        ctx.globalAlpha = fade; ctx.strokeStyle = "#5C9A48"; ctx.fillStyle = "#74B255"; ctx.lineWidth = 1.7; ctx.lineCap = "round";
+        ctx.globalAlpha = fade; ctx.strokeStyle = "#6FB58F"; ctx.fillStyle = "#8CCBA6"; ctx.lineWidth = 1.7; ctx.lineCap = "round";
         ctx.beginPath(); lines.forEach(([a, b]) => { ctx.moveTo(P[a][0], P[a][1]); ctx.lineTo(P[b][0], P[b][1]); }); ctx.stroke();
         lines.forEach(([a, b], i) => {
           const L = Math.hypot(P[b][0] - P[a][0], P[b][1] - P[a][1]); if (L < 34) return;
@@ -1323,7 +1299,7 @@
           const fx = flock.x + flock.dir * flock.v * (now - flock.t0) / 1000;
           if (fx < -260 || fx > W + 260) { flock = null; nextFlock = now + 12000 + Math.random() * 14000; }
           else {
-            ctx.strokeStyle = "#6B4A34"; ctx.lineWidth = 1.5; ctx.lineCap = "round"; ctx.globalAlpha = 0.6 * (1 - away * 0.6);
+            ctx.strokeStyle = "#6E6296"; ctx.lineWidth = 1.5; ctx.lineCap = "round"; ctx.globalAlpha = 0.6 * (1 - away * 0.6);
             flock.birds.forEach((b) => {
               const x = fx + b.x * flock.dir - cam.x * 34, y = flock.y + b.y + Math.sin(t * 0.8 + b.ph) * 5 - cam.y * 20;
               const flap = Math.sin(t * 7 + b.ph) * (0.5 + 0.5 * Math.sin(t * 0.9 + b.ph)) * b.s * 0.55;   // flaps, then glides
@@ -1350,28 +1326,55 @@
           chain(P, lines, f.ph, t, 0.95 * out);
         }
 
-        // Petals tumbling down.
-        petals.forEach((p, i) => {
-          p.y += p.vy * dt; p.rot += p.vr * dt; p.ph += dt * 0.9;
-          if (p.y > H + 30) petals[i] = p = petal(false);
-          let x = p.x + Math.sin(p.ph) * p.sway - cam.x * p.z * 68, y = p.y - cam.y * p.z * 40;
-          const [glow, rx, ry] = gustAt(x, y, now, GUST.width * 1.4);
-          if (glow) { x += rx * 20; y += ry * 20; }
-          ctx.globalAlpha = p.a;
-          ctx.save(); ctx.translate(x, y); ctx.rotate(p.rot + Math.sin(p.ph) * 0.5 + glow * 0.8); ctx.scale(0.35 + 0.65 * Math.abs(Math.cos(p.ph * p.tumble)), 1);
-          ctx.drawImage(p.img, -p.s, -p.s, p.s * 2, p.s * 2);
-          ctx.restore();
-        });
+        ctx.globalAlpha = 1;
+      });
+    }
 
-        // Pollen and tiny petals behind the pointer.
-        for (let i = dust.length - 1; i >= 0; i--) {
-          const d = dust[i], age = now - d.t0;
-          if (age > d.life) { dust.splice(i, 1); continue; }
-          const k = 1 - age / d.life;
-          d.x += d.vx * dt; d.y += d.vy * dt;
-          ctx.globalAlpha = k * k * 0.95;
-          if (d.img) { ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(d.rot + age * 0.003); const s = d.s * 2.1; ctx.drawImage(d.img, -s, -s, s * 2, s * 2); ctx.restore(); }
-          else ctx.drawImage(POLLEN, d.x - d.s * 2.4, d.y - d.s * 2.4, d.s * 4.8, d.s * 4.8);
+    /* 3b+. Pink flower petals trail behind the pointer (or a dragging finger). They
+            leave the path with a little of its speed, then flutter down and fade. */
+    function petalTrail() {
+      const cv = document.createElement("canvas"), ctx = cv.getContext && cv.getContext("2d"); if (!ctx) return;
+      cv.className = "petal-trail"; cv.setAttribute("aria-hidden", "true"); document.body.appendChild(cv);
+      // every: px of path between petals; max: most at once; life: seconds; size: px
+      const P = { every: 24, max: 70, life: [1.1, 2.1], size: [6, 11.5] };
+      const between = ([a, b]) => a + Math.random() * (b - a);
+      const ART = [["#F58FBC", "#FFE3EF"], ["#F9A9CB", "#FFF0F6"], ["#EE7FB0", "#FCD3E5"], ["#FBC0D8", "#FFF6FA"]].map(([tip, base], n) => {
+        const c = document.createElement("canvas"); c.width = c.height = 72; const g = c.getContext("2d"); g.translate(4, 4);
+        const gr = g.createLinearGradient(32, 60, 30, 4); gr.addColorStop(0, base); gr.addColorStop(0.35, base); gr.addColorStop(1, tip);
+        g.fillStyle = gr; g.shadowColor = "rgba(168,70,120,.32)"; g.shadowBlur = 3; g.shadowOffsetY = 1;
+        g.fill(new Path2D(n % 2 ? "M32 60C12 48 8 20 27 6Q32 11 37 6C56 20 52 48 32 60Z" : "M30 61C10 45 10 16 34 4C54 20 54 46 30 61Z"));
+        g.shadowColor = "transparent"; g.strokeStyle = tip; g.globalAlpha = 0.45; g.lineWidth = 1.1;
+        g.stroke(new Path2D("M31 56Q32 34 33 16M29 52Q23 38 24 24M34 52Q41 38 41 24"));
+        return c;
+      });
+      let W = 0, H = 0, lx = null, ly = 0, path = 0, last = 0, clean = true; const petals = [];
+      const size = () => { const D = Math.min(window.devicePixelRatio || 1, 2); W = window.innerWidth; H = window.innerHeight; cv.width = Math.round(W * D); cv.height = Math.round(H * D); ctx.setTransform(D, 0, 0, D, 0, 0); };
+      size(); let rz = 0; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(size, 150); });
+      window.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") lx = null; }, { passive: true });
+      document.addEventListener("mouseout", (e) => { if (!e.relatedTarget) lx = null; });
+      window.addEventListener("pointermove", (e) => {
+        const x = e.clientX, y = e.clientY; if (lx === null) { lx = x; ly = y; return; }
+        const dx = x - lx, dy = y - ly, d = Math.hypot(dx, dy); if (!d) return;
+        for (let at = P.every - path; at <= d; at += P.every) {
+          if (petals.length >= P.max) petals.shift();
+          const k = at / d, push = Math.min(70, d * 2.2);
+          petals.push({ x: lx + dx * k + (Math.random() - 0.5) * 14, y: ly + dy * k + (Math.random() - 0.5) * 14, vx: dx / d * push * 0.6 + (Math.random() - 0.5) * 34, vy: dy / d * push * 0.4 - 8 + Math.random() * 14,
+            s: between(P.size), rot: Math.random() * 6.3, vr: (Math.random() - 0.5) * 3.4, ph: Math.random() * 6.3, spin: 2.2 + Math.random() * 2.6, t0: performance.now(), life: between(P.life) * 1000, img: ART[(Math.random() * ART.length) | 0] });
+        }
+        path = (path + d) % P.every; lx = x; ly = y;
+      }, { passive: true });
+      frames.push((now) => {
+        const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+        if (!petals.length) { if (!clean) { ctx.clearRect(0, 0, W, H); clean = true; } return; }
+        ctx.clearRect(0, 0, W, H); clean = false;
+        for (let i = petals.length - 1; i >= 0; i--) {
+          const p = petals[i], age = (now - p.t0) / p.life; if (age >= 1) { petals.splice(i, 1); continue; }
+          const drag = Math.exp(-1.9 * dt); p.vx *= drag; p.vy = p.vy * drag + 62 * dt; p.ph += p.spin * dt; p.rot += p.vr * dt;
+          p.x += (p.vx + Math.sin(p.ph) * 20) * dt; p.y += p.vy * dt;
+          const s = p.s * Math.min(1, age * 9 + 0.35);
+          ctx.globalAlpha = 0.95 * Math.min(1, (1 - age) * 2.2);
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot + Math.sin(p.ph) * 0.4); ctx.scale(0.35 + 0.65 * Math.abs(Math.cos(p.ph * 0.8)), 1);
+          ctx.drawImage(p.img, -s, -s, s * 2, s * 2); ctx.restore();
         }
         ctx.globalAlpha = 1;
       });
@@ -1401,6 +1404,14 @@
         });
         eb.textContent = ""; eb.append(say, show);
       }
+      // The title in pastels: each line fades from one soft colour to the next, letter by letter.
+      const PASTEL = { eyebrow: ["#8C66D6", "#6A7ADF", "#C95C9A"], l1: ["#F07FB2", "#B98AF0"], l2: ["#5CC3A6", "#6FA8F0", "#A08CF0", "#EE86BA"] };
+      const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+      const paint = (els, stops) => els.forEach((el, i) => {
+        const k = (els.length > 1 ? i / (els.length - 1) : 0) * (stops.length - 1), n = Math.min(stops.length - 2, Math.floor(k)), a = hex(stops[n]), b = hex(stops[n + 1]);
+        el.style.color = `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * (k - n))).join(",")})`;
+      });
+      paint($$(".l1 .ch", h1), PASTEL.l1); paint($$(".l2 .ch", h1), PASTEL.l2); if (eb) paint($$(".ch", eb), PASTEL.eyebrow);
       // speed: slowest and fastest glint (px/s); life: s until it fades out; every: s between glints
       // while the pointer keeps moving; band: width of the light (share of the letter size);
       // hold: s a touched letter takes to go dark again
@@ -1487,7 +1498,7 @@
             // Place the band on this letter: CSS measures a gradient from the box's edge along its angle.
             const pad = c.fs * 0.3, W = c.w + pad * 2, H = c.h + pad * 2, mid = (Math.abs(W * ux) + Math.abs(H * uy)) / 2 + pos;
             const p = (k) => (mid + k * band).toFixed(1) + "px", deg = (Math.atan2(ux, -uy) * 180 / Math.PI).toFixed(1);
-            c.el.style.setProperty("--shine", `linear-gradient(${deg}deg, rgba(240,110,20,0) ${p(-2.1)}, rgba(244,120,20,.85) ${p(-1)}, #FFC22E ${p(-0.3)}, #FFC22E ${p(0.3)}, rgba(244,120,20,.85) ${p(1)}, rgba(240,110,20,0) ${p(2.1)})`);
+            c.el.style.setProperty("--shine", `linear-gradient(${deg}deg, rgba(255,220,240,0) ${p(-2.1)}, rgba(255,214,238,.9) ${p(-1)}, #FFFFFF ${p(-0.3)}, #FFFFFF ${p(0.3)}, rgba(214,226,255,.9) ${p(1)}, rgba(214,226,255,0) ${p(2.1)})`);
             c.el.style.setProperty("--lit", a.toFixed(3));
             if (!c.lit) { c.lit = true; c.el.classList.add("lit"); }
           } else if (c.lit) { c.lit = false; c.el.classList.remove("lit"); c.el.style.removeProperty("--shine"); c.el.style.removeProperty("--lit"); }
@@ -1585,6 +1596,7 @@
         curtain();
         camera();
         sky();
+        petalTrail();
         hero();
         letterShine();
         marquee();
