@@ -1390,10 +1390,8 @@
       }
       // speed: slowest and fastest glint (px/s); life: s until it fades out; every: s between glints
       // while the pointer keeps moving; band: width of the light (share of the letter size);
-      // hold: s a touched letter takes to go dark again; white: s a glint stays white before it is all blue
-      const S = { speed: [560, 1300], life: 1.5, every: 0.45, band: 0.34, hold: 0.8, white: 0.5 };
-      const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(",");
-      const ease = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
+      // hold: s a touched letter takes to go dark again
+      const S = { speed: [560, 1300], life: 1.5, every: 0.45, band: 0.34, hold: 0.45 };
       const chars = $$(".ch", copy).map((el) => ({ el, x: 0, y: 0, w: 0, h: 0, fs: 16, e: 0, lit: false }));
 
       // Letter boxes relative to the whole text block (summing offsets up to it).
@@ -1462,8 +1460,7 @@
           c.e = touched.has(c) ? Math.min(1, Math.max(0.7, c.e + dt / 0.1)) : Math.max(0, c.e - dt / S.hold);
           const cx = c.x + c.w / 2, cy = c.y + c.h / 2, band = Math.max(11, c.fs * S.band);
           // The brightest light on this letter: its own touch, or a passing glint.
-          // hot: 1 is white, 0 is blue. A letter is white while touched, then turns blue, then goes dark.
-          let a = ease(c.e * 1.35), hot = ease((c.e - 0.5) / 0.3), ux = 1, uy = 0, pos = touched.has(c) ? lx - cx : 0;
+          let a = c.e * c.e * (3 - 2 * c.e), ux = 1, uy = 0, pos = touched.has(c) ? lx - cx : 0;
           for (let i = 0; i < glints.length; i++) {
             const g = glints[i], age = (now - g.t0) / 1000; if (age > S.life) continue;
             const ex = cx - g.x, ey = cy - g.y, along = ex * g.ux + ey * g.uy, front = age * g.v;
@@ -1471,17 +1468,16 @@
             const side = Math.abs(ex * g.uy - ey * g.ux), wide = g.level ? g.fs * 0.35 : Math.max(24, g.fs * 0.4) + along * 0.22;
             const reach = band * 1.3 + c.w * 0.5, d = (along - front) / reach;
             const k = 1 - age / S.life, b = Math.exp(-d * d) * Math.exp(-(side * side) / (2 * wide * wide)) * Math.min(1, k * 1.7);
-            if (b > a) { a = b; hot = Math.max(hot, ease(1 - age / S.white)); ux = g.ux; uy = g.uy; pos = front - along; }
+            if (b > a) { a = b; ux = g.ux; uy = g.uy; pos = front - along; }
           }
           if (a > 0.03) {
             // Place the band on this letter: CSS measures a gradient from the box's edge along its angle.
             const pad = c.fs * 0.3, W = c.w + pad * 2, H = c.h + pad * 2, mid = (Math.abs(W * ux) + Math.abs(H * uy)) / 2 + pos;
-            const core = mix([124, 203, 255], [255, 255, 255], hot), edge = mix([30, 122, 255], [176, 220, 255], hot), wide = 0.22 + hot * 0.7;
             const p = (k) => (mid + k * band).toFixed(1) + "px", deg = (Math.atan2(ux, -uy) * 180 / Math.PI).toFixed(1);
-            c.el.style.setProperty("--shine", `linear-gradient(${deg}deg, rgba(30,122,255,0) ${p(-2.1 - hot)}, rgba(${edge},.95) ${p(-1 - hot * 0.6)}, rgb(${core}) ${p(-wide)}, rgb(${core}) ${p(wide)}, rgba(${edge},.95) ${p(1 + hot * 0.6)}, rgba(30,122,255,0) ${p(2.1 + hot)})`);
-            c.el.style.setProperty("--lit", a.toFixed(3)); c.el.style.setProperty("--hot", hot.toFixed(3));
+            c.el.style.setProperty("--shine", `linear-gradient(${deg}deg, rgba(38,128,255,0) ${p(-2.1)}, rgba(30,122,255,.95) ${p(-1)}, #7CCBFF ${p(-0.22)}, #7CCBFF ${p(0.22)}, rgba(30,122,255,.95) ${p(1)}, rgba(38,128,255,0) ${p(2.1)})`);
+            c.el.style.setProperty("--lit", a.toFixed(3));
             if (!c.lit) { c.lit = true; c.el.classList.add("lit"); }
-          } else if (c.lit) { c.lit = false; c.el.classList.remove("lit"); c.el.style.removeProperty("--shine"); c.el.style.removeProperty("--lit"); c.el.style.removeProperty("--hot"); }
+          } else if (c.lit) { c.lit = false; c.el.classList.remove("lit"); c.el.style.removeProperty("--shine"); c.el.style.removeProperty("--lit"); }
         });
       });
     }
