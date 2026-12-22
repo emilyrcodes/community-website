@@ -1390,9 +1390,9 @@
       }
       // speed: slowest and fastest glint (px/s); life: s until it fades out; every: s between glints
       // while the pointer keeps moving; band: width of the light (share of the letter size);
-      // hold: s a touched letter takes to go dark again
+      // hold: s a letter takes to go dark again after the touch lights it
       const S = { speed: [560, 1300], life: 1.5, every: 0.45, band: 0.34, hold: 0.45 };
-      const chars = $$(".ch", copy).map((el) => ({ el, x: 0, y: 0, w: 0, h: 0, fs: 16, e: 0, lit: false }));
+      const chars = $$(".ch", copy).map((el) => ({ el, x: 0, y: 0, w: 0, h: 0, fs: 16, e: 0, on: false, rise: false, lit: false }));
 
       // Letter boxes relative to the whole text block (summing offsets up to it).
       let measured = false;
@@ -1457,7 +1457,10 @@
         while (glints.length && (now - glints[0].t0) / 1000 > S.life) glints.shift();
 
         chars.forEach((c) => {
-          c.e = touched.has(c) ? Math.min(1, Math.max(0.7, c.e + dt / 0.1)) : Math.max(0, c.e - dt / S.hold);
+          // A letter lights up once as the pointer reaches it, then fades, even if the pointer stays on it.
+          const over = touched.has(c); if (over && !c.on) c.rise = true; c.on = over;
+          c.e = c.rise ? Math.min(1, Math.max(0.7, c.e + dt / 0.1)) : Math.max(0, c.e - dt / S.hold);
+          if (c.e >= 1 || !over) c.rise = false;
           const cx = c.x + c.w / 2, cy = c.y + c.h / 2, band = Math.max(11, c.fs * S.band);
           // The brightest light on this letter: its own touch, or a passing glint.
           let a = c.e * c.e * (3 - 2 * c.e), ux = 1, uy = 0, pos = touched.has(c) ? lx - cx : 0;
