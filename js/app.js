@@ -1143,8 +1143,8 @@
       function seed() {
         const n = Math.max(7, Math.round(W / 125));   // how many clouds
         clouds = Array.from({ length: n }, (_, i) => {
-          const z = (i * 0.618) % 1;
-          return { x: ((i + 0.15 + Math.random() * 0.7) / n) * W, y: H * (0.02 + ((i * 0.37 + Math.random() * 0.12) % 0.62)), z, w: (0.42 + z * 0.80) * Math.min(430, 210 + W * 0.13), v: 2.5 + z * 6, img: CLOUDS[i % CLOUDS.length], a: 0.70 + z * 0.28 };
+          const z = (i * 0.618) % 1, w = (0.42 + z * 0.80) * Math.min(430, 210 + W * 0.13), room = H * 0.55 - w * 300 / 640;   // all stay in the upper sky, clear of the lake
+          return { x: ((i + 0.15 + Math.random() * 0.7) / n) * W, y: H * 0.01 + room * ((i * 0.382 + Math.random() * 0.1) % 1), z, w, v: 2.5 + z * 6, img: CLOUDS[i % CLOUDS.length], a: 0.70 + z * 0.28 };
         }).sort((a, b) => a.z - b.z);
       }
       function size() {
@@ -1330,7 +1330,7 @@
       });
     }
 
-    /* 3b+. Pink flower petals trail behind the pointer (or a dragging finger). They
+    /* 3b+. Blue flower petals trail behind the pointer (or a dragging finger). They
             leave the path with a little of its speed, then flutter down and fade. */
     function petalTrail() {
       const cv = document.createElement("canvas"), ctx = cv.getContext && cv.getContext("2d"); if (!ctx) return;
@@ -1338,10 +1338,10 @@
       // every: px of path between petals; max: most at once; life: seconds; size: px
       const P = { every: 24, max: 70, life: [1.1, 2.1], size: [6, 11.5] };
       const between = ([a, b]) => a + Math.random() * (b - a);
-      const ART = [["#F58FBC", "#FFE3EF"], ["#F9A9CB", "#FFF0F6"], ["#EE7FB0", "#FCD3E5"], ["#FBC0D8", "#FFF6FA"]].map(([tip, base], n) => {
+      const ART = [["#4F8FE6", "#DCEBFF"], ["#6FA9F0", "#EEF6FF"], ["#3F7DD8", "#C8DFFC"], ["#8DBEF6", "#F7FBFF"]].map(([tip, base], n) => {
         const c = document.createElement("canvas"); c.width = c.height = 72; const g = c.getContext("2d"); g.translate(4, 4);
         const gr = g.createLinearGradient(32, 60, 30, 4); gr.addColorStop(0, base); gr.addColorStop(0.35, base); gr.addColorStop(1, tip);
-        g.fillStyle = gr; g.shadowColor = "rgba(168,70,120,.32)"; g.shadowBlur = 3; g.shadowOffsetY = 1;
+        g.fillStyle = gr; g.shadowColor = "rgba(36,84,160,.38)"; g.shadowBlur = 3; g.shadowOffsetY = 1;
         g.fill(new Path2D(n % 2 ? "M32 60C12 48 8 20 27 6Q32 11 37 6C56 20 52 48 32 60Z" : "M30 61C10 45 10 16 34 4C54 20 54 46 30 61Z"));
         g.shadowColor = "transparent"; g.strokeStyle = tip; g.globalAlpha = 0.45; g.lineWidth = 1.1;
         g.stroke(new Path2D("M31 56Q32 34 33 16M29 52Q23 38 24 24M34 52Q41 38 41 24"));

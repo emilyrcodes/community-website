@@ -126,7 +126,7 @@
   // The sky as the water sees it (matches the page's CSS sky), with soft clouds to mirror.
   vec3 skyCol(vec3 r) {
     float y = r.y;
-    vec3 c = mix(toLin(vec3(0.70, 0.875, 0.975)), toLin(vec3(0.61, 0.84, 0.965)), smoothstep(0.0, 0.13, y));
+    vec3 c = mix(toLin(vec3(0.74, 0.89, 0.98)), toLin(vec3(0.53, 0.78, 0.94)), smoothstep(0.0, 0.16, y));
     c = mix(c, toLin(vec3(0.46, 0.755, 0.925)), smoothstep(0.08, 0.62, y));
     vec2 q = r.xz / (y + 0.22); float n = noise2(q * vec2(1.1, 0.9) + uTime * 0.012) * 0.62 + noise2(q * 2.6 + 9.0) * 0.38;
     return mix(c, vec3(0.97, 0.99, 1.0), smoothstep(0.50, 0.80, n) * 0.55 * smoothstep(0.02, 0.2, y));
@@ -165,7 +165,7 @@
     }
     s.xy += wake;
     vec3 N = normalize(vec3(-s.x, 1.0, -s.y));
-    float cosv = clamp(dot(N, -d), 0.0, 1.0), F = 0.07 + 0.83 * pow(1.0 - cosv, 4.6);
+    float cosv = clamp(dot(N, -d), 0.0, 1.0), F = 0.05 + 0.67 * pow(1.0 - cosv, 5.4);
     vec3 R = reflect(d, N); R.y = abs(R.y) + 0.004; R = normalize(R);
     vec3 ref = skyCol(R);
     // how far this ripple shifts what is seen in and through the water, on the screen
@@ -173,10 +173,10 @@
     vec4 mir = texture(uMirror, sc + off * vec2(0.16, 0.30));
     ref = ref * (1.0 - mir.a * 0.92) + toLin(mir.rgb / max(mir.a, 1e-3)) * mir.a * 0.92;
     // the lake's own colour: clear turquoise near you, bluer further out
-    vec3 body = mix(toLin(vec3(0.10, 0.56, 0.70)), toLin(vec3(0.12, 0.50, 0.73)), smoothstep(5.0, 30.0, t));
-    body = mix(body, toLin(vec3(0.20, 0.66, 0.82)), 0.45 * noise2(p.xz * vec2(0.16, 0.30) + uTime * 0.03));
+    vec3 body = mix(toLin(vec3(0.05, 0.39, 0.61)), toLin(vec3(0.06, 0.36, 0.64)), smoothstep(5.0, 30.0, t));
+    body = mix(body, toLin(vec3(0.11, 0.53, 0.75)), 0.45 * noise2(p.xz * vec2(0.16, 0.30) + uTime * 0.03));
     vec4 bed = texture(uBed, sc + off * vec2(0.13, 0.20));
-    vec3 under = mix(body, toLin(bed.rgb), 0.38 * bed.a * (1.0 - smoothstep(8.0, 24.0, t)));
+    vec3 under = mix(body, toLin(bed.rgb), 0.20 * bed.a * (1.0 - smoothstep(8.0, 24.0, t)));
     vec3 col = mix(under, ref, F);
     // light catches the front of each ripple, and its back falls into soft shade
     float face = dot(wake, -dir) + dot(wake, uRight.xz) * 0.35;
@@ -257,7 +257,7 @@
     float a = 1.0;
     if (vP.y < 0.0) {                                     // under water: caustics, then the water's own tint with depth
       float dp = -vP.y; c *= 0.90 + 0.75 * caustic(vP.xz) * exp(-dp * 1.3);
-      float path = dp * 1.9; vec3 water = toLin(vec3(0.26, 0.70, 0.80)); c = mix(water, c, exp(-path * vec3(1.05, 0.62, 0.66)));
+      float path = dp * 1.9; vec3 water = toLin(vec3(0.18, 0.58, 0.74)); c = mix(water, c, exp(-path * vec3(1.05, 0.62, 0.66)));
       a = exp(-path * 0.42); if (uKind > 1.5) a *= smoothstep(8.9, 7.0, vP.z);   // the floor fades out before its near edge
     }
     o = vec4(toScreen(c), 1.0) * vec4(vec3(1.0), 1.0); if (uClip < 0.0) o.a = a;

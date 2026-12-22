@@ -74,12 +74,12 @@ strong, b { font-weight: 700; }
 main:focus { outline: none; }
 
 /* ---------- Morning sky (fixed, behind everything) ----------
-   Clear blue, only slightly lighter toward the horizon. .warm is a pale pink, lilac
+   Clear blue, fading a little lighter toward the lake. .warm is a pale pink, lilac
    and mint wash that app.js fades in as you scroll down. */
 .sky {
   position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
-    linear-gradient(180deg, #86CAF4 0%, #97D2F6 40%, #A9DAF8 72%, #B8E1FA 100%);
+    linear-gradient(180deg, #86CAF4 0%, #96D1F6 36%, #AEDDF8 58%, #C9E8FB 77%, #D3EDFC 100%);
 }
 .sky .warm { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse 60% 50% at 100% 8%, #DDEBFD, rgba(221, 235, 253, 0) 70%), radial-gradient(ellipse 60% 50% at 0% 45%, #FDE4EF, rgba(253, 228, 239, 0) 70%), radial-gradient(ellipse 70% 50% at 90% 100%, #DCF4E8, rgba(220, 244, 232, 0) 70%), #F6F0FE; }
 /* Still clouds, for when the canvas sky is off (reduced motion). */
@@ -87,7 +87,7 @@ main:focus { outline: none; }
   background:
     radial-gradient(ellipse 12% 5% at 50% 9%, rgba(255,255,255,.8), transparent 72%), radial-gradient(ellipse 8% 5% at 54% 7%, rgba(255,255,255,.75), transparent 72%),
     radial-gradient(ellipse 13% 5% at 14% 44%, rgba(255,255,255,.85), transparent 72%), radial-gradient(ellipse 8% 6% at 18% 41%, rgba(255,255,255,.8), transparent 72%),
-    radial-gradient(ellipse 14% 5% at 62% 58%, rgba(255,255,255,.75), transparent 72%), radial-gradient(ellipse 9% 5% at 34% 62%, rgba(255,255,255,.7), transparent 72%),
+    radial-gradient(ellipse 14% 5% at 86% 30%, rgba(255,255,255,.75), transparent 72%), radial-gradient(ellipse 9% 5% at 32% 7%, rgba(255,255,255,.7), transparent 72%),
     radial-gradient(ellipse 13% 5% at 70% 17%, rgba(255,255,255,.9), transparent 72%), radial-gradient(ellipse 9% 6% at 76% 14.5%, rgba(255,255,255,.85), transparent 72%),
     radial-gradient(ellipse 12% 4.5% at 34% 30%, rgba(255,255,255,.8), transparent 72%), radial-gradient(ellipse 7% 5% at 30% 27.5%, rgba(255,255,255,.75), transparent 72%),
     radial-gradient(ellipse 15% 5% at 90% 44%, rgba(255,255,255,.7), transparent 72%); }
@@ -322,7 +322,7 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 .hero h1 > span { display: block; }
 /* Two typefaces, as on unseen.co: a light italic serif line over the site's
    tall display capitals. */
-.hero h1 .l1 { font-family: var(--font-italic); font-style: italic; text-transform: none; font-size: .74em; letter-spacing: -.005em; line-height: 1.08; color: #F8A5C5; }
+.hero h1 .l1 { font-family: var(--font-italic); font-style: italic; text-transform: none; font-size: .74em; letter-spacing: -.005em; line-height: 1.08; color: #4C86DC; }
 .hero h1 .l2 { color: #83AF8B; }
 /* a hairline of blue shade keeps the pastel letters crisp against the sky */
 .hero h1 { text-shadow: 0 1px 2px rgba(48, 74, 120, .42); }
@@ -803,10 +803,10 @@ html.curtain-in::after {
 .cursor { position: fixed; left: 0; top: 0; z-index: 999; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity .35s, scale .35s var(--ease-out); }
 .cursor.on { opacity: 1; }
 .cursor.down { scale: .82; }
-.cursor-ring { position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid rgba(190, 92, 150, .8); box-shadow: 0 0 14px rgba(244, 170, 206, .5); transition: transform .5s var(--ease-out), background-color .35s, border-color .35s, opacity .3s; }
-.cursor[data-state="link"] .cursor-ring { transform: scale(1.6); background: rgba(246, 176, 212, 0.20); border-color: rgba(190, 92, 150, .55); }
-.cursor[data-state="card"] .cursor-ring { transform: scale(2.4); background: rgba(206, 184, 250, 0.14); border-color: rgba(190, 92, 150, .4); }
-.cursor[data-state="drag"] .cursor-ring { transform: scale(2.3); background: rgba(246, 176, 212, 0.24); border-color: rgba(190, 92, 150, .65); }
+.cursor-ring { position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid rgba(46, 108, 200, .85); box-shadow: 0 0 14px rgba(130, 184, 246, .6); transition: transform .5s var(--ease-out), background-color .35s, border-color .35s, opacity .3s; }
+.cursor[data-state="link"] .cursor-ring { transform: scale(1.6); background: rgba(130, 184, 246, 0.22); border-color: rgba(46, 108, 200, .6); }
+.cursor[data-state="card"] .cursor-ring { transform: scale(2.4); background: rgba(150, 196, 250, 0.16); border-color: rgba(46, 108, 200, .45); }
+.cursor[data-state="drag"] .cursor-ring { transform: scale(2.3); background: rgba(130, 184, 246, 0.26); border-color: rgba(46, 108, 200, .7); }
 .cursor[data-state="text"] .cursor-ring { transform: scale(.4); opacity: 0; }
 
 /* 4. Things you can drag: the hero sun and the marquee. */
@@ -840,7 +840,7 @@ html.curtain-in::after {
    js/app.js "interact" draws the sky on a canvas (clouds at different depths,
    daisy chains, birds). When the canvas is
    running it replaces the CSS clouds above; with reduced motion those stay. */
-/* the trail of pink petals behind the pointer (petalTrail() in js/app.js) */
+/* the trail of blue petals behind the pointer (petalTrail() in js/app.js) */
 .petal-trail { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 998; pointer-events: none; }
 .sky-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 /* while a daisy chain is being drawn on the sky (sky() in js/app.js) */
