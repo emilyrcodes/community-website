@@ -852,7 +852,7 @@ html.drawing, html.drawing * { cursor: crosshair !important; }
    sends a glint on through the next ones. ::after is a copy of the letter filled
    with that glint (--shine), laid over the real one; --lit is its strength. */
 .hero .ch { position: relative; display: inline-block; }
-.hero .ch.lit { z-index: 1; text-shadow: 0 0 .1em rgba(255, 255, 255, calc(var(--lit) * .95)), 0 0 .36em rgba(238, 150, 214, calc(var(--lit) * .95)); }
+.hero .ch.lit { z-index: 1; text-shadow: 0 0 .07em rgba(24, 104, 232, calc(var(--lit) * .95)), 0 0 .34em rgba(40, 132, 255, calc(var(--lit) * .95)); }
 .hero .ch.lit::after { content: attr(data-c); position: absolute; left: -.3em; top: -.3em; padding: .3em; white-space: pre; pointer-events: none; color: transparent; text-shadow: none;
   background: var(--shine); -webkit-background-clip: text; background-clip: text; opacity: var(--lit); }
 .hero .eyebrow .word { display: inline-block; white-space: nowrap; }

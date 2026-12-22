@@ -1474,7 +1474,7 @@
             // Place the band on this letter: CSS measures a gradient from the box's edge along its angle.
             const pad = c.fs * 0.3, W = c.w + pad * 2, H = c.h + pad * 2, mid = (Math.abs(W * ux) + Math.abs(H * uy)) / 2 + pos;
             const p = (k) => (mid + k * band).toFixed(1) + "px", deg = (Math.atan2(ux, -uy) * 180 / Math.PI).toFixed(1);
-            c.el.style.setProperty("--shine", `linear-gradient(${deg}deg, rgba(255,220,240,0) ${p(-2.1)}, rgba(255,214,238,.9) ${p(-1)}, #FFFFFF ${p(-0.3)}, #FFFFFF ${p(0.3)}, rgba(214,226,255,.9) ${p(1)}, rgba(214,226,255,0) ${p(2.1)})`);
+            c.el.style.setProperty("--shine", `linear-gradient(${deg}deg, rgba(38,128,255,0) ${p(-2.1)}, rgba(30,122,255,.95) ${p(-1)}, #7CCBFF ${p(-0.22)}, #7CCBFF ${p(0.22)}, rgba(30,122,255,.95) ${p(1)}, rgba(38,128,255,0) ${p(2.1)})`);
             c.el.style.setProperty("--lit", a.toFixed(3));
             if (!c.lit) { c.lit = true; c.el.classList.add("lit"); }
           } else if (c.lit) { c.lit = false; c.el.classList.remove("lit"); c.el.style.removeProperty("--shine"); c.el.style.removeProperty("--lit"); }
