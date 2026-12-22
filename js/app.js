@@ -59,7 +59,7 @@
     pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
     clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
     bookmark: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
-    filter: '<path d="M21 4H3l7 8.5V18l4 2v-7.5z"/>',
+    filter: '<path d="M3 5h9.5M17.5 5H21M3 12h3.5M11.5 12H21M3 19h9.5M17.5 19H21"/><circle cx="15" cy="5" r="2.5"/><circle cx="9" cy="12" r="2.5"/><circle cx="15" cy="19" r="2.5"/>',
     printer: '<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
     x: '<path d="M18 6 6 18M6 6l12 12"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
@@ -284,22 +284,21 @@
   });
 
   /* ---------- Shared header ---------- */
-  // Italic swap, for the category bar, the menu topics, the home page's phone numbers and its
-  // "Find help that fits" choices. In plain
-  // English (no translation running) each label is drawn twice, letter by letter:
+  // Italic swap, for the category bar, the menu topics, the topics above a list, the home
+  // page's phone numbers and its "Find help that fits" choices. In plain English (no translation running) each label is drawn twice, letter by letter:
   // on hover the upright copy rolls up and out while an italic copy rolls in from
   // below, one letter after another (unseen.co's italic swap). Screen readers get
   // the plain text. When the page is translated, the label stays whole so it can
   // be translated, and hover simply switches it to italic.
   const plainEn = LANG === "en" && !/googtrans=\/en\/[^;]/.test(document.cookie);
-  const rollLetters = (t) => [...t].map((ch, k) => ch === " " ? " " : `<span style="--k:${k}">${esc(ch)}</span>`).join("");
-  // whole: roll the word in one piece (Hindi letters join up, so they can't be split)
-  const rollLabel = (t, whole) => { const l = whole ? `<span style="--k:0">${esc(t)}</span>` : rollLetters(t); return `<span class="nt-label" aria-hidden="true"><span class="nt-a">${l}</span><span class="nt-b">${l}</span></span>`; };
+  // Hindi letters join up, so a Hindi word rolls in one piece.
+  const rollLetters = (t) => t.match(/[\u0900-\u097F]+|[^]/gu).map((ch, k) => ch === " " ? " " : `<span style="--k:${k}">${esc(ch)}</span>`).join("");
+  const rollLabel = (t) => { const l = rollLetters(t); return `<span class="nt-label" aria-hidden="true"><span class="nt-a">${l}</span><span class="nt-b">${l}</span></span>`; };
   function rollHotlines() {
     if (!plainEn) return;
     $$(".hotlines a, .pick").forEach((a) => {
       const n = $("strong, .native", a), t = n.textContent.trim();
-      n.innerHTML = `<span class="sr-only">${esc(t)}</span>${rollLabel(t, n.lang === "hi")}`;
+      n.innerHTML = `<span class="sr-only">${esc(t)}</span>${rollLabel(t)}`;
       a.classList.add("is-rolled");
     });
   }
@@ -698,6 +697,10 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && filterOpen) { setFilter(false); $("#filter-btn").focus(); } });
   }
 
+  // A topic above a list, with its italic twin (see the italic swap above).
+  const topic = (key, id, t) => `<button type="button" class="chip${plainEn ? " is-rolled" : ""}" data-${key}="${id}">${plainEn ? `<span class="sr-only">${esc(t)}</span>${rollLabel(t)}` : esc(t)}</button>`;
+  let toolbarHTML = "";
+
   function renderDirectory() {
     const cat = catById[state.c];
     const aud = audById[state.aud];
@@ -762,6 +765,7 @@
 
     // ---- Toolbar ----
     const tb = $("#toolbar");
+    let newToolbar = false;
     if (mode === "single") {
       const pc = catsOf(resById[state.id])[0].c;
       tb.innerHTML = `<a class="btn ghost small" href="resources.html?c=${pc}">See everything in ${esc(catById[pc].name)} →</a>`;
@@ -771,14 +775,12 @@
       const on = [state.lang, state.aud, state.cost].filter(Boolean).length;
       let chips = "";
       if (cat) {
-        chips = `<button type="button" class="chip" data-s="" aria-pressed="${!state.s}">All</button>` +
-          cat.subs.map((s) => `<button type="button" class="chip" data-s="${s.id}" aria-pressed="${state.s === s.id}">${esc(s.name)}</button>`).join("");
+        chips = topic("s", "", "All") + cat.subs.map((s) => topic("s", s.id, s.name)).join("");
       } else {
         const present = CATEGORIES.filter((c) => beforeTopic.some((r) => inCat(r, c.id)) || state.fc === c.id);
-        chips = `<button type="button" class="chip" data-fc="" aria-pressed="${!state.fc}">All topics</button>` +
-          present.map((c) => `<button type="button" class="chip" data-fc="${c.id}" aria-pressed="${state.fc === c.id}">${esc(c.short)}</button>`).join("");
+        chips = topic("fc", "", "All topics") + present.map((c) => topic("fc", c.id, c.short)).join("");
       }
-      tb.innerHTML = `
+      const html = `
         <div class="toolbar">
           <form class="searchbox" role="search" id="dir-search">
             <label class="sr-only" for="dq">${cat ? "Search within " + esc(cat.name) : "Search all resources"}</label>
@@ -786,7 +788,7 @@
             <button type="submit" aria-label="Search">${icon("search")}</button>
           </form>
           <div class="filter">
-            <button type="button" class="filter-btn" id="filter-btn" aria-expanded="${filterOpen}" aria-controls="filter-panel">${icon("filter")}Filter${on ? ` <span class="filter-n">(${on}<span class="sr-only"> on</span>)</span>` : ""}</button>
+            <button type="button" class="filter-btn" id="filter-btn" aria-controls="filter-panel">${icon("filter")}Filter${on ? ` <span class="filter-n">(${on}<span class="sr-only"> on</span>)</span>` : ""}</button>
             <div class="filter-panel" id="filter-panel" role="group" aria-label="Filter" tabindex="-1">
               <label class="select"><span>Language</span>
                 <select id="lang-select">
@@ -808,6 +810,12 @@
           </div>
         </div>
         ${chips ? `<div class="chips subchips" role="group" aria-label="Filter by topic">${chips}</div>` : ""}`;
+      // Choosing a topic leaves the toolbar in place, so the topic under the mouse doesn't roll twice.
+      newToolbar = html !== toolbarHTML;
+      if (newToolbar) tb.innerHTML = toolbarHTML = html;
+      $("#dq").value = state.q;
+      $("#filter-btn").setAttribute("aria-expanded", String(filterOpen));
+      $$(".chip", tb).forEach((b) => b.setAttribute("aria-pressed", String("s" in b.dataset ? b.dataset.s === state.s : b.dataset.fc === state.fc)));
     }
 
     // ---- Meta row ----
@@ -836,8 +844,14 @@
     if (typeof motion !== "undefined") motion.refresh();
 
     // ---- Wire up ----
-    const form = $("#dir-search");
-    if (form) form.addEventListener("submit", (e) => { e.preventDefault(); state.q = $("#dq").value.trim(); swap(() => $("#results").focus()); });
+    if (newToolbar) wireToolbar();
+    const pb = $("#print-btn");
+    if (pb) pb.addEventListener("click", () => window.print());
+    const cs = $("#clear-saved");
+    if (cs) cs.addEventListener("click", () => { if (confirm("Remove everything from your saved list?")) { saved.clear(); store.set("hub-saved", []); updateSavedUI(); renderDirectory(); } });
+  }
+  function wireToolbar() {
+    $("#dir-search").addEventListener("submit", (e) => { e.preventDefault(); state.q = $("#dq").value.trim(); swap(() => $("#results").focus()); });
     // Choosing a filter redraws the toolbar: the panel stays open, with focus back where it was.
     const refilter = (id) => swap(() => {
       $(filterOpen ? id : "#filter-btn").focus({ preventScroll: true });
@@ -845,10 +859,9 @@
     });
     [["#lang-select", "lang"], ["#aud-select", "aud"], ["#cost-select", "cost"]].forEach(([id, key]) => {
       const sel = $(id);
-      if (sel) sel.addEventListener("change", () => { state[key] = sel.value; refilter(id); });
+      sel.addEventListener("change", () => { state[key] = sel.value; refilter(id); });
     });
-    const fb = $("#filter-btn");
-    if (fb) fb.addEventListener("click", () => setFilter(!filterOpen));
+    $("#filter-btn").addEventListener("click", () => setFilter(!filterOpen));
     const fc = $("#filter-clear");
     if (fc) fc.addEventListener("click", () => { state.lang = state.aud = state.cost = ""; refilter("#lang-select"); });
     $$("#toolbar .chip").forEach((b) => b.addEventListener("click", () => {
@@ -860,10 +873,6 @@
       // …while the old results leave and the new ones arrive.
       swap(() => { const again = $(`#toolbar .chip[data-${key}="${b.dataset[key]}"]`); if (again) again.focus(); });
     }));
-    const pb = $("#print-btn");
-    if (pb) pb.addEventListener("click", () => window.print());
-    const cs = $("#clear-saved");
-    if (cs) cs.addEventListener("click", () => { if (confirm("Remove everything from your saved list?")) { saved.clear(); store.set("hub-saved", []); updateSavedUI(); renderDirectory(); } });
   }
 
   /* ---------- Resource detail page (resource.html?id=…) ---------- */
