@@ -103,8 +103,6 @@ main:focus { outline: none; }
 .deco { position: absolute; display: block; pointer-events: none; will-change: transform; }
 .deco svg { width: 100%; height: auto; overflow: visible; }
 .deco.cloud { width: 150px; color: rgba(112, 136, 214, .55); }
-.deco.orbit { width: 560px; left: -300px; top: 22%; color: rgba(164, 134, 222, .55); }
-.deco.orbit.o3 { left: auto; right: -200px; top: -160px; width: 420px; }
 .deco.ornament { width: 22px; right: 2.4vw; top: 38%; color: rgba(138, 104, 196, .55); }
 /* The sun-over-water symbol fixed at the right edge, as in the reference.
    It turns over when you scroll back up. */
@@ -349,7 +347,6 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 .after-hero > .wrap { width: 100%; }
 .intro-grid { max-width: 1100px; }
 .after-hero .deco-title { font-size: clamp(1.8rem, 3.6vw, 3.1rem); margin-bottom: 34px; }
-.deco.orbit.o-intro { left: -330px; top: 6%; width: 520px; }
 .hotlines { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(max-content, 1fr)); border-top: 1px solid var(--line); }
 .hotlines a { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 20px 16px 18px 0; text-decoration: none; color: var(--text); height: 100%; }
 .hotlines li + li a { padding-left: 22px; border-left: 1px solid var(--line); }
@@ -738,7 +735,7 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
   .footer-bottom > :last-child { text-align: center; }
   .section { padding-top: 64px; padding-bottom: 64px; }
   .pick-list.langs-grid { grid-template-columns: 1fr 1fr; column-gap: 16px; }
-  .deco.orbit, .deco.ornament { display: none; }
+  .deco.ornament { display: none; }
   .calm-grid .breathe-card { border-radius: 200px 200px 28px 28px; padding-top: 56px; }
 }
 

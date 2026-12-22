@@ -126,7 +126,6 @@
   const DECOR = {
     // A line-drawn cloud with a little sun peeping over it.
     cloud: `<svg viewBox="0 0 140 90" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M78 26a15 15 0 0 1 28 8M92 8v-6M107 14l4-4M114 28l6-2M77 14l-4-4"/><path d="M28 78a17 17 0 0 1-1-34 22 22 0 0 1 41-9 18 18 0 0 1 29 10 16.5 16.5 0 0 1 3 33zM12 86h54M76 86h20"/></svg>`,
-    orbit: `<svg viewBox="0 0 400 400" fill="none"><circle cx="200" cy="200" r="198" stroke="currentColor" stroke-width=".7"/><circle cx="200" cy="200" r="150" stroke="currentColor" stroke-width=".5" stroke-opacity=".5"/><path d="${starPath(340, 60, 15, 4, 12)}" fill="#F6B3C4"/><circle cx="340" cy="60" r="8" fill="#FFE3C4"/></svg>`,
     // A small sun over ripples.
     ornament: `<svg viewBox="0 0 40 120" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">${Array.from({ length: 8 }, (_, i) => `<path d="M20 9V${i % 2 ? 5 : 2}" transform="rotate(${i * 45} 20 20)"/>`).join("")}<circle cx="20" cy="20" r="6.5"/><path d="M20 42V88M6 97q3.5-4 7 0t7 0 7 0 7 0M10 106q2.5-3 5 0t5 0 5 0 5 0M15 114q2.5-3 5 0t5 0"/></svg>`
   };
@@ -1273,10 +1272,11 @@
           ctx.drawImage(c.img, x, y, c.w, hh);
         });
 
-        // Birds now and then: a small loose group, gliding and flapping.
+        // Birds now and then: a small loose group from the left, gliding and flapping.
         // The first group comes in as the page opens, starting right at the edge of the screen.
         if (!flock && now > nextFlock) {
-          const dir = Math.random() < 0.5 ? 1 : -1, edge = first ? 8 : 60; first = false;
+          const dir = 1, edge = first ? 8 : 60;   // 1: from the left, -1: from the right
+          first = false;
           flock = { dir, x: dir > 0 ? -edge : W + edge, y: H * (0.10 + Math.random() * 0.22), v: 62 + Math.random() * 26, t0: now,
             birds: Array.from({ length: 3 + ((Math.random() * 3) | 0) }, (_, i) => ({ x: -i * 30 - Math.random() * 14, y: (i % 2 ? 1 : -1) * i * 8 + Math.random() * 8, s: 7 + Math.random() * 4, ph: Math.random() * 6.3 })) };
         }
