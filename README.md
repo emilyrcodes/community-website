@@ -48,7 +48,7 @@ Motion, all in the `motion` part of `js/app.js`:
 - **Parallax:** `data-speed` on an element sets how fast it drifts.
 - The small symbol fixed at the right edge turns over when you scroll back up.
 
-After you change `css/style.css`, `js/app.js` or `js/data.js`, raise the `?v=` number on their links in all five HTML pages (`css/style.css` is at `?v=52`, `js/app.js` at `?v=47`, `js/data.js` at `?v=33`; `js/lake3d.js` and `js/lake-models.js`, linked from `index.html` only, are at `?v=8` and `?v=2`). Browsers then fetch the new files instead of reusing old copies they saved.
+After you change `css/style.css`, `js/app.js` or `js/data.js`, raise the `?v=` number on their links in all five HTML pages (`css/style.css` is at `?v=53`, `js/app.js` at `?v=48`, `js/data.js` at `?v=33`; `js/lake3d.js` and `js/lake-models.js`, linked from `index.html` only, are at `?v=8` and `?v=2`). Browsers then fetch the new files instead of reusing old copies they saved.
 
 Visitors whose device is set to reduce motion get a still page: no pinning, no parallax and no entrance animations.
 
@@ -60,7 +60,7 @@ The sky on every page is drawn on a canvas by `sky()` in `js/app.js`: clouds at 
 
 The lake at the bottom of the home hero is a real 3D scene drawn by `js/lake3d.js` on one see-through WebGL canvas (`.ground-gl` in `css/style.css`), with the models from `js/lake-models.js`. Its camera moves toward the cursor, so near and far lily pads slide past each other. Moving the cursor over the water pushes it like a hand: a small fluid simulation carries the push along and a wave simulation spreads it, so a soft wake follows the cursor, rocks the pads and flowers, and melts away in a couple of seconds. The water mirrors the sky and flowers, the glitter follows the sun (also while you drag it), and a click or tap makes a ring. Everything to tune is in `SCENE` at the top of that file: the camera (`eye`, `target`, `fov`, `swing`, `dolly`), the waves (`waves`), how far open flowers tip toward you (`lean`), the cursor's wake (`ripple`: `push` is strength, `radius` is width, `fade` is how fast it settles, `lift` is how strongly it is shaded) and the lily pads (`pads`: place, depth, size, and the lotus on each). `img/lake.svg` is the fallback for browsers without WebGL2 or with Save-Data on.
 
-Menu topics, and the phone numbers under "Need to talk to someone right now?", roll, letter by letter, into Instrument Serif italic on hover (`--font-italic` and the `.nt-` rules in `css/style.css`).
+Hovering a category under "What's on your mind?" slides its flower out of the bubble and its name up into it, larger (`tileNames()` in `js/app.js`). Menu topics, the phone numbers under "Need to talk to someone right now?" and the choices under "Find help that fits" roll, letter by letter, into Instrument Serif italic on hover (`--font-italic` and the `.nt-` rules in `css/style.css`).
 
 The page curtain, cursor ring, hero drift, draggable sun, sliding menu, card tilt, filter transitions and magnetic buttons live in the "Interaction layer" section of `js/app.js`, with their styles at the end of `css/style.css`. [INTERACTION-AUDIT.md](INTERACTION-AUDIT.md) explains what each one is and why. Everything switches off when a device asks for reduced motion. The pointer-only effects need a mouse or trackpad.
 

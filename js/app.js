@@ -77,7 +77,7 @@
 
   // A small sun: disc and twelve rays.
   const LOGO = `<svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><g fill="#FFB04F">${Array.from({ length: 12 }, (_, i) => `<path d="M24 ${i % 2 ? 4.5 : 1.5}l2.3 ${i % 2 ? 7 : 10}h-4.6z" transform="rotate(${i * 30} 24 24)"/>`).join("")}</g><circle cx="24" cy="24" r="10.6" fill="#FFD98A"/><circle cx="21.6" cy="21.4" r="5.4" fill="#FFF0B8" opacity=".75"/></svg>`;
-  const BRAND = `<span class="brand-name"><span class="brand-small">Sunnyvale</span><span class="brand-big">Wellness Hub</span></span>`;
+  const BRAND = `<span class="brand-name">Sunnyvale wellness hub</span>`;
 
   /* ---------- Sun and flower art, line decorations ---------- */
   // One flower seen from above, built from rings of petals: `flower` on each
@@ -283,7 +283,8 @@
   });
 
   /* ---------- Shared header ---------- */
-  // Italic swap, for the menu topics and the home page's phone numbers. In plain
+  // Italic swap, for the menu topics, the home page's phone numbers and its
+  // "Find help that fits" choices. In plain
   // English (no translation running) each label is drawn twice, letter by letter:
   // on hover the upright copy rolls up and out while an italic copy rolls in from
   // below, one letter after another (unseen.co's italic swap). Screen readers get
@@ -291,12 +292,13 @@
   // be translated, and hover simply switches it to italic.
   const plainEn = LANG === "en" && !/googtrans=\/en\/[^;]/.test(document.cookie);
   const rollLetters = (t) => [...t].map((ch, k) => ch === " " ? " " : `<span style="--k:${k}">${esc(ch)}</span>`).join("");
-  const rollLabel = (t) => `<span class="nt-label" aria-hidden="true"><span class="nt-a">${rollLetters(t)}</span><span class="nt-b">${rollLetters(t)}</span></span>`;
+  // whole: roll the word in one piece (Hindi letters join up, so they can't be split)
+  const rollLabel = (t, whole) => { const l = whole ? `<span style="--k:0">${esc(t)}</span>` : rollLetters(t); return `<span class="nt-label" aria-hidden="true"><span class="nt-a">${l}</span><span class="nt-b">${l}</span></span>`; };
   function rollHotlines() {
     if (!plainEn) return;
-    $$(".hotlines a").forEach((a) => {
-      const n = $("strong", a), t = n.textContent.trim();
-      n.innerHTML = `<span class="sr-only">${esc(t)}</span>${rollLabel(t)}`;
+    $$(".hotlines a, .pick").forEach((a) => {
+      const n = $("strong, .native", a), t = n.textContent.trim();
+      n.innerHTML = `<span class="sr-only">${esc(t)}</span>${rollLabel(t, n.lang === "hi")}`;
       a.classList.add("is-rolled");
     });
   }
@@ -323,7 +325,7 @@
     $("#site-header").innerHTML = `
       <a class="skip" href="#main">Skip to main content</a>
       <header class="site-header"><div class="wrap">
-        <a class="brand" href="index.html" aria-label="${esc(SITE.name)} home">${LOGO}${BRAND}</a>
+        <a class="brand" href="index.html" aria-label="${esc(SITE.name)} home">${BRAND}</a>
         <div class="head-tools">
         <div class="util-pop">
           <button type="button" class="util-icon" aria-expanded="false" aria-controls="pop-lang" aria-label="Language: ${esc(langName)}" title="Language">${icon("translate")}</button>
@@ -439,7 +441,7 @@
     $("#site-footer").innerHTML = `
       <div class="wrap footer-grid">
         <div>
-          <a class="brand" href="index.html">${LOGO}${BRAND}</a>
+          <a class="brand" href="index.html">${BRAND}</a>
           <p>Free and low-cost mental health support from dozens of agency websites and PDFs, gathered in one searchable place for every Sunnyvale neighbor.</p>
           <p class="footer-988"><strong>In crisis?</strong> Call or text <a href="tel:988">988</a>, any time. If someone is in immediate danger, call <a href="tel:911">911</a>.</p>
         </div>
@@ -574,7 +576,7 @@
     const SHAPES = ["arch", "leaf", "circle", "pill", "pill", "circle", "arch", "leaf"];
     $("#tiles").innerHTML = CATEGORIES.map((c, i) => `
       <li class="tile-item shape-${SHAPES[i % SHAPES.length]}"><a class="tile${c.id === "now" ? " tile-now" : ""}" href="resources.html?c=${c.id}" style="--c:${c.color}">
-        <span class="tile-art">${bloom(c.flower).replace("<svg ", `<svg data-speed="${(0.06 + (i % 3) * 0.04).toFixed(2)}" `)}</span>
+        <span class="tile-art"><span class="tile-slide">${bloom(c.flower).replace("<svg ", `<svg data-speed="${(0.06 + (i % 3) * 0.04).toFixed(2)}" `)}</span></span>
         <span class="tile-flare" aria-hidden="true"></span>
         <span class="tile-body">
           <h3>${esc(c.name)}</h3>
@@ -1471,9 +1473,10 @@
             el.style.setProperty("--lx", st.lx.toFixed(1) + "%"); el.style.setProperty("--ly", st.ly.toFixed(1) + "%");
             el.style.setProperty("--glow", st.h.toFixed(3));
           } else if (st.kind === "tile") {
-            const art = $(".tile-art", el), bloomEl = $(".tile-bloom", el), flare = $(".tile-flare", el);
+            const art = $(".tile-art", el), bloomEl = $(".tile-bloom", el), flare = $(".tile-flare", el), name = $("h3", el);
             if (art) art.style.transform = done && !st.th ? "" : `perspective(900px) rotateX(${(-st.y * 7).toFixed(2)}deg) rotateY(${(st.x * 8).toFixed(2)}deg)`;
             if (bloomEl) bloomEl.style.translate = `${(st.x * 14).toFixed(2)}px ${(st.y * 14).toFixed(2)}px`;
+            if (name) name.style.translate = el.classList.contains("up") || !done ? `${(st.x * 6).toFixed(2)}px ${(st.y * 6).toFixed(2)}px` : "";
             if (flare && art) flare.style.translate = `${(st.x * art.offsetWidth * 0.5).toFixed(1)}px ${((st.y + 1) * art.offsetHeight * 0.4).toFixed(1)}px`;
           } else {
             el.style.translate = done && !st.th ? "" : `${(st.x * 7).toFixed(2)}px ${(st.y * 5).toFixed(2)}px`;
@@ -1505,9 +1508,56 @@
       });
     }
 
+    /* 7b. Hovering a category: its flower slides up out of the bubble while the
+           name slides up into it and grows. Each word travels to its own place,
+           so long names can wrap again to fit the bubble, centered. */
+    function tileNames() {
+      // grow: most a name is enlarged (more in bubbles wider than 260px); wide, tall: share of the bubble it may fill
+      const N = { grow: 1.75, wide: 0.76, tall: 0.66 };
+      const place = (el, root) => { let x = 0, y = 0; while (el && el !== root) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return { x, y }; };
+      const wrapAt = (ws, gap, max) => {   // words → lines no wider than max
+        const lines = [];
+        ws.forEach((w) => { const l = lines[lines.length - 1]; if (l && l.w + gap + w.w <= max) { l.w += gap + w.w; l.ws.push(w); } else lines.push({ w: w.w, ws: [w] }); });
+        return lines;
+      };
+      function aim(tile) {
+        const li = tile.parentElement, h = $("h3", tile), art = $(".tile-art", tile);
+        if (!$(".tile-w", h)) {   // split on the first hover, so the page's text stays whole until then
+          const t = h.textContent.trim();
+          h.innerHTML = plainEn ? t.split(/\s+/).map((w) => `<span class="tile-w">${esc(w)}</span>`).join(" ") : `<span class="tile-w">${esc(t)}</span>`;
+        }
+        const ws = $$(".tile-w", h).map((el) => ({ el, w: el.offsetWidth, h: el.offsetHeight, ...place(el, li) }));
+        const a = place(art, li), W = art.offsetWidth, H = art.offsetHeight, gap = parseFloat(getComputedStyle(h).fontSize) * 0.2;
+        let k = Math.min(N.grow * Math.min(1.5, Math.max(1, W / 260)), W * N.wide / Math.max(...ws.map((w) => w.w))), lines;
+        for (;; k *= 0.95) { lines = wrapAt(ws, gap, W * N.wide / k + 0.5); if (k < 0.7 || lines.length * ws[0].h * k <= H * N.tall) break; }
+        for (let m = W * N.wide / k; m > 0; m -= 4) { const l = wrapAt(ws, gap, m); if (l.length > lines.length || l.some((x) => x.w > m)) break; lines = l; }   // even out the lines
+        let y = a.y + (H - lines.length * ws[0].h * k) / 2;
+        lines.forEach((l, i) => {
+          let x = a.x + (W - l.w * k) / 2;
+          l.ws.forEach((w) => {
+            w.el.style.setProperty("--x", (x - w.x).toFixed(1) + "px"); w.el.style.setProperty("--y", (y - w.y).toFixed(1) + "px"); w.el.style.setProperty("--z", k.toFixed(3));
+            w.el.style.setProperty("--in", i); w.el.style.setProperty("--out", lines.length - 1 - i);   // top line goes up first, bottom line comes down first
+            x += (w.w + gap) * k;
+          });
+          y += ws[0].h * k;
+        });
+        void h.offsetWidth;   // so a name split just now still starts from its old place
+      }
+      $$(".tile").forEach((tile) => {
+        let over = false, focus = false;
+        const set = () => { const up = over || focus; if (up === tile.classList.contains("up")) return; if (up) aim(tile); tile.classList.toggle("up", up); };
+        tile.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { over = true; set(); } });
+        tile.addEventListener("pointerleave", () => { over = false; set(); });
+        tile.addEventListener("focus", () => { focus = tile.matches(":focus-visible"); set(); });
+        tile.addEventListener("blur", () => { focus = false; set(); });
+        window.addEventListener("resize", () => { if (tile.classList.contains("up")) aim(tile); });
+      });
+    }
+
     return {
       start() {
         if (REDUCE) return;
+        tileNames();
         curtain();
         camera();
         sky();
@@ -1564,7 +1614,7 @@
         }
       }
       par.forEach((el) => {
-        const r = el.parentElement.getBoundingClientRect();
+        const r = (el.closest(".tile-art") || el.parentElement).getBoundingClientRect();
         if (r.bottom < -300 || r.top > vh + 300) return;
         const d = r.top + r.height / 2 - vh / 2;
         el.style.transform = `translate3d(0, ${(-d * el.dataset.speed).toFixed(1)}px, 0)`;
