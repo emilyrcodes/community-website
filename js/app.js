@@ -284,7 +284,7 @@
   });
 
   /* ---------- Shared header ---------- */
-  // Italic swap, for the category bar, the menu topics, the topics above a list, the home
+  // Italic swap, for the category bar, the menu topics and their subtopics, the topics above a list, the home
   // page's phone numbers and its "Find help that fits" choices. In plain English (no translation running) each label is drawn twice, letter by letter:
   // on hover the upright copy rolls up and out while an italic copy rolls in from
   // below, one letter after another (unseen.co's italic swap). Screen readers get
@@ -305,6 +305,7 @@
   function renderHeader(activeCat) {
     const num = (i) => String(i + 1).padStart(2, "0");
     const label = (t) => plainEn ? ` aria-label="${esc(t)}">${rollLabel(t)}` : `>${esc(t)}`;
+    const rolled = plainEn ? ' class="is-rolled"' : "";
     // Each topic carries its subtopics: with a mouse they appear beside the list
     // when you hover the topic; on touch screens the chevron opens them in place.
     const nav = CATEGORIES.map((c, i) => `
@@ -315,8 +316,8 @@
         </div>
         <div class="nav-subs" id="subs-${c.id}"><div>
           <p class="nav-subs-h">${esc(c.name)}</p>
-          <ul>${c.subs.map((s, j) => `<li style="--j:${j}"><a href="resources.html?c=${c.id}&s=${s.id}">${esc(s.name)}</a></li>`).join("")}
-            <li style="--j:${c.subs.length}"><a class="all" href="resources.html?c=${c.id}">All of ${esc(c.short)} <span class="arrow-line" aria-hidden="true"></span></a></li></ul>
+          <ul>${c.subs.map((s, j) => `<li style="--j:${j}"><a${rolled} href="resources.html?c=${c.id}&s=${s.id}"${label(s.name)}</a></li>`).join("")}
+            <li style="--j:${c.subs.length}"><a class="all${plainEn ? " is-rolled" : ""}" href="resources.html?c=${c.id}"${label("All of " + c.short)} <span class="arrow-line" aria-hidden="true"></span></a></li></ul>
         </div></div>
       </li>`).join("") +
       `<li class="nav-item" style="--c:#17706A;--i:${CATEGORIES.length + 1}"><div class="nav-row"><a class="nav-top${plainEn ? " is-rolled" : ""}" data-n="${num(CATEGORIES.length)}" href="calm.html"${document.body.dataset.page === "calm" ? ' aria-current="page"' : ""}${label("Breathe")}</a></div></li>`;

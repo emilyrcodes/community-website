@@ -261,10 +261,10 @@ main:focus { outline: none; }
 .nav-top {
   display: flex; align-items: baseline; gap: 16px; padding: 7px 0; text-decoration: none; color: var(--text);
   font-family: var(--font-display); font-size: clamp(1.7rem, 3.2vw, 2.6rem); font-weight: 400; letter-spacing: .01em; line-height: 1.05; text-transform: uppercase;
-  transition: color .35s, translate .6s var(--ease-out);
+  transition: color .35s;
 }
 .nav-top::before { content: attr(data-n); font-family: var(--font-deco); font-size: .78rem; letter-spacing: .08em; color: var(--accent); opacity: .75; min-width: 1.8em; }
-.nav-top:hover, .nav-top:focus-visible, .nav-top[aria-current="page"], .nav-item.show .nav-top { color: var(--c); translate: 12px 0; }
+.nav-top:hover, .nav-top:focus-visible, .nav-top[aria-current="page"], .nav-item.show .nav-top { color: var(--c); }
 /* Italic swap, letter by letter (as on unseen.co): the upright letters roll
    up and out one after another while italic letters in a matching condensed
    display serif (Instrument Serif) roll in from below. */
@@ -273,16 +273,16 @@ main:focus { outline: none; }
 .nt-b { font-family: var(--font-italic); font-style: italic; letter-spacing: 0; }
 .nt-label span span { display: inline-block; transition: transform .62s cubic-bezier(.785, .135, .15, .86) calc(var(--k) * 14ms); }
 .nt-b span { transform: translate3d(0, 150%, 0); }
-.nav-top:hover .nt-a span, .nav-top:focus-visible .nt-a span, .nav-item.show .nt-a span,
+.nav-top:hover .nt-a span, .nav-top:focus-visible .nt-a span, .nav-item.show .nav-top .nt-a span,
 .cat.open .nt-a span, .cat-top:hover .nt-a span, .chip:hover .nt-a span, .chip:focus-visible .nt-a span,
-.pick:hover .nt-a span, .pick:focus-visible .nt-a span,
+.pick:hover .nt-a span, .pick:focus-visible .nt-a span, .nav-subs a:hover .nt-a span, .nav-subs a:focus-visible .nt-a span,
 .hotlines a:hover .nt-a span, .hotlines a:focus-visible .nt-a span { transform: translate3d(0, -120%, 0); }
-.nav-top:hover .nt-b span, .nav-top:focus-visible .nt-b span, .nav-item.show .nt-b span,
+.nav-top:hover .nt-b span, .nav-top:focus-visible .nt-b span, .nav-item.show .nav-top .nt-b span,
 .cat.open .nt-b span, .cat-top:hover .nt-b span, .chip:hover .nt-b span, .chip:focus-visible .nt-b span,
-.pick:hover .nt-b span, .pick:focus-visible .nt-b span,
+.pick:hover .nt-b span, .pick:focus-visible .nt-b span, .nav-subs a:hover .nt-b span, .nav-subs a:focus-visible .nt-b span,
 .hotlines a:hover .nt-b span, .hotlines a:focus-visible .nt-b span { transform: none; }
 /* Translated pages keep whole words: hover just switches to the italic. */
-.nav-top:not(.is-rolled):hover, .nav-top:not(.is-rolled):focus-visible, .nav-item.show .nav-top:not(.is-rolled), .cat.open .cat-top:not(.is-rolled), .chip:not(.is-rolled):hover, .chip:not(.is-rolled):focus-visible,
+.nav-top:not(.is-rolled):hover, .nav-top:not(.is-rolled):focus-visible, .nav-item.show .nav-top:not(.is-rolled), .cat.open .cat-top:not(.is-rolled), .chip:not(.is-rolled):hover, .chip:not(.is-rolled):focus-visible, .nav-subs a:not(.is-rolled):hover, .nav-subs a:not(.is-rolled):focus-visible,
 .pick:not(.is-rolled):hover strong, .pick:not(.is-rolled):focus-visible strong, .pick:not(.is-rolled):hover .native, .pick:not(.is-rolled):focus-visible .native,
 .hotlines a:not(.is-rolled):hover strong, .hotlines a:not(.is-rolled):focus-visible strong { font-family: var(--font-italic); font-style: italic; letter-spacing: 0; }
 .nav-row { display: flex; align-items: center; gap: 10px; }
@@ -291,8 +291,9 @@ main:focus { outline: none; }
 .nav-item.expanded .sub-toggle { rotate: 180deg; color: var(--accent); border-color: var(--accent); }
 .nav-subs-h { font-size: .74rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--c); margin: 0 0 12px; }
 .nav-subs ul { list-style: none; margin: 0; padding: 0; }
-.nav-subs a { display: inline-flex; align-items: center; gap: 12px; padding: 7px 0; color: var(--text); text-decoration: none; font-size: 1.02rem; transition: color .25s, translate .5s var(--ease-out); }
-.nav-subs a:hover, .nav-subs a:focus-visible { color: var(--accent); translate: 6px 0; }
+.nav-subs a { display: inline-flex; align-items: center; gap: 12px; padding: 7px 0; color: var(--text); text-decoration: none; font-size: 1.02rem; transition: color .25s; }
+.nav-subs a:hover, .nav-subs a:focus-visible { color: var(--accent); }
+.nav-subs .nt-b { font-size: 1.24em; line-height: 1; place-self: center start; font-weight: 400; }
 .nav-subs a.all { color: var(--accent); font-weight: 600; margin-top: 6px; }
 .nav-subs .arrow-line { width: 36px; }
 .nav-subs a.all:hover .arrow-line { width: 60px; }
@@ -414,9 +415,9 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
   .hotlines a:hover strong, .hotlines a:focus-visible strong { translate: none; }
 }
 @media (hover: none), (max-width: 640px) {   /* the same for the topics above a list and "Find help that fits" */
-  .chip .nt-label, .pick .nt-label { display: inline; white-space: normal; clip-path: none; }
-  .chip .nt-label .nt-a span, .pick .nt-label .nt-a span { display: inline; transform: none; }
-  .chip .nt-b, .pick .nt-b { display: none; }
+  .chip .nt-label, .pick .nt-label, .nav-subs .nt-label { display: inline; white-space: normal; clip-path: none; }
+  .chip .nt-label .nt-a span, .pick .nt-label .nt-a span, .nav-subs a .nt-label .nt-a span { display: inline; transform: none; }
+  .chip .nt-b, .pick .nt-b, .nav-subs .nt-b { display: none; }
 }
 
 /* ---------- Sections ---------- */
