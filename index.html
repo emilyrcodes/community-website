@@ -82,5 +82,21 @@
   <script src="js/app.js?v=58"></script>
   <script src="js/lake-models.js?v=2"></script>
   <script src="js/lake3d.js?v=8"></script>
+
+  <script data-goatcounter="https://sunnyvalewellnesshub.goatcounter.com/count"
+  async src="https://gc.zgo.at/count.js"></script>
+<script>
+const track = (path) =>
+  window.goatcounter?.count?.({ path, event: true });
+
+addEventListener('hashchange', () =>
+  track('page-' + (location.hash.slice(1) || 'home')));
+
+document.addEventListener('click', (e) => {
+  const link = e.target.closest('a');
+  if (link && /^(tel:|sms:|https:)/.test(link.getAttribute('href')))
+    track('tap-' + link.getAttribute('href'));
+});
+</script>
 </body>
 </html>
