@@ -403,17 +403,16 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 .hotlines { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(max-content, 1fr)); border-top: 1px solid var(--line); }
 .hotlines a { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 20px 16px 18px 0; text-decoration: none; color: var(--text); height: 100%; }
 .hotlines li + li a { padding-left: 22px; border-left: 1px solid var(--line); }
-.hotlines strong { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.1rem, 3.6vw, 3.3rem); color: var(--accent-2); line-height: 1.05; letter-spacing: .01em; transition: color .35s, translate .6s var(--ease-out); }
+.hotlines strong { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.1rem, 3.6vw, 3.3rem); color: var(--accent-2); line-height: 1.05; letter-spacing: .01em; transition: color .35s; }
 .hotlines .sr-only, .hotlines .nt-b, .pick .sr-only, .pick .nt-b { user-select: none; -webkit-user-select: none; }   /* a copied number comes out once */
 .hotlines a > span { font-size: clamp(1.02rem, 1.25vw, 1.15rem); color: var(--muted); }
-.hotlines a:hover strong, .hotlines a:focus-visible strong { color: var(--accent); translate: 12px 0; }
+.hotlines a:hover strong, .hotlines a:focus-visible strong { color: var(--accent); }
 /* Touch screens and small windows: just the plain number, which may wrap at its
    hyphens at big text sizes. A tap starts the call, so there is no hover to show. */
 @media (hover: none), (max-width: 480px) {
   .hotlines .nt-label { display: inline; white-space: normal; clip-path: none; }
   .hotlines .nt-label .nt-a span { display: inline; transform: none; }
   .hotlines .nt-b { display: none; }
-  .hotlines a:hover strong, .hotlines a:focus-visible strong { translate: none; }
 }
 @media (hover: none), (max-width: 640px) {   /* the same for the topics above a list and "Find help that fits" */
   .chip .nt-label, .pick .nt-label, .nav-subs .nt-label { display: inline; white-space: normal; clip-path: none; }
