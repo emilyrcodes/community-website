@@ -135,7 +135,9 @@
   /* ---------- Language toggle ----------
      The key safety words (the 988 bar and "Get help now") are translated by
      hand below so they are always right. Everything else is translated by
-     Google Translate, which reads the googtrans cookie. */
+     Google Translate, which reads the googtrans cookie. Browsers keep no cookies
+     for pages opened straight from a folder (file://), so the choice is also
+     saved in the browser's storage, and loadTranslate() hands it to Google. */
   const SITE_LANGS = [
     { code: "en", label: "English", html: "en" },
     { code: "es", label: "Español", html: "es" },
@@ -150,12 +152,13 @@
   };
   function currentLang() {
     const m = document.cookie.match(/(?:^|;\s*)googtrans=\/en\/([^;]+)/);
-    const code = m ? decodeURIComponent(m[1]) : "en";
+    const code = store.get("hub-lang", m ? decodeURIComponent(m[1]) : "en");
     return I18N[code] ? code : "en";
   }
   const LANG = currentLang();
   const T = I18N[LANG];
   function setLang(code) {
+    store.set("hub-lang", code);
     const past = "expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
     document.cookie = "googtrans=; " + past;
     if (location.hostname.includes(".")) document.cookie = "googtrans=; domain=." + location.hostname + "; " + past;
@@ -167,7 +170,15 @@
     document.documentElement.lang = SITE_LANGS.find((l) => l.code === LANG).html;
     window.googleTranslateElementInit = function () {
       try { new google.translate.TranslateElement({ pageLanguage: "en", includedLanguages: "es,zh-CN,hi", autoDisplay: false }, "google_translate_element"); }
-      catch (e) { /* translation unavailable */ }
+      catch (e) { return; /* translation unavailable */ }
+      if (document.cookie.includes("googtrans=/en/" + LANG)) return;   // Google reads the cookie itself
+      // No cookie: choose the language in Google's own (hidden) list once it has filled in.
+      let tries = 0;
+      const t = setInterval(() => {
+        const list = $("#google_translate_element select");
+        if (list && $(`option[value="${LANG}"]`, list)) { clearInterval(t); list.value = LANG; list.dispatchEvent(new Event("change", { bubbles: true })); }
+        else if (++tries > 80) clearInterval(t);
+      }, 100);
     };
     const s = document.createElement("script");
     s.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
