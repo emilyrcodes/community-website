@@ -124,13 +124,10 @@
     return d + "Z";
   }
   const DECOR = {
-    // A line-drawn cloud with a little sun peeping over it.
-    cloud: `<svg viewBox="0 0 140 90" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M78 26a15 15 0 0 1 28 8M92 8v-6M107 14l4-4M114 28l6-2M77 14l-4-4"/><path d="M28 78a17 17 0 0 1-1-34 22 22 0 0 1 41-9 18 18 0 0 1 29 10 16.5 16.5 0 0 1 3 33zM12 86h54M76 86h20"/></svg>`,
     // A small sun over ripples.
     ornament: `<svg viewBox="0 0 40 120" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">${Array.from({ length: 8 }, (_, i) => `<path d="M20 9V${i % 2 ? 5 : 2}" transform="rotate(${i * 45} 20 20)"/>`).join("")}<circle cx="20" cy="20" r="6.5"/><path d="M20 42V88M6 97q3.5-4 7 0t7 0 7 0 7 0M10 106q2.5-3 5 0t5 0 5 0 5 0M15 114q2.5-3 5 0t5 0"/></svg>`
   };
-  const scene = (deco) => `<div class="ph-scene" aria-hidden="true"><img class="ph-sun" src="img/sun-full.svg" alt="" data-hero=".22">${deco}</div>`;
-  const SCENE = scene(`<span class="deco cloud" data-deco="cloud" data-hero=".1"></span>`), SUN_ONLY = scene("");   // category pages: just the sun
+  const SCENE = `<div class="ph-scene" aria-hidden="true"><img class="ph-sun" src="img/sun-full.svg" alt="" data-hero=".22"></div>`;   // the sun beside a page title
 
   /* ---------- Language toggle ----------
      The key safety words (the 988 bar and "Get help now") are translated by
@@ -743,11 +740,10 @@
     } else {
       hero.dataset.key = heroKey;
       hero.style.setProperty("--c", color);
-      hero.innerHTML = `${mode === "cat" ? SUN_ONLY : SCENE}<div class="wrap">
+      hero.innerHTML = `${SCENE}<div class="wrap">
         <nav class="crumbs" aria-label="Breadcrumb">${crumbs}</nav>
         <div class="page-title">${ic ? `<span class="tile-icon">${icon(ic)}</span>` : ""}<h1>${esc(title)}</h1></div>
       </div>`;
-      decorate(hero);
       motion.refresh();
     }
 
@@ -841,7 +837,6 @@
     meta.innerHTML = mode === "single" ? "" : `<span role="status"${mode === "cat" ? ' class="sr-only"' : ""}>${n} ${n === 1 ? "resource" : "resources"}${bits.length ? " · " + esc(bits.join(" · ")) : ""}</span>
       ${state.lang && mode !== "saved" ? `<span class="meta-note">${icon("translate")}Includes services with free interpreters</span>` : ""}
       <span class="spacer"></span>
-      ${n && mode !== "cat" ? `<button type="button" class="act" id="print-btn">${icon("printer")}Print this list</button>` : ""}
       ${mode === "saved" && n ? `<button type="button" class="act" id="clear-saved">${icon("x")}Clear list</button>` : ""}`;
 
     // ---- Results ----
@@ -858,8 +853,6 @@
 
     // ---- Wire up ----
     if (newToolbar) wireToolbar();
-    const pb = $("#print-btn");
-    if (pb) pb.addEventListener("click", () => window.print());
     const cs = $("#clear-saved");
     if (cs) cs.addEventListener("click", () => { if (confirm("Remove everything from your saved list?")) { saved.clear(); store.set("hub-saved", []); updateSavedUI(); renderDirectory(); } });
   }
@@ -897,7 +890,6 @@
       document.title = "Resource not found · " + SITE.name;
       hero.innerHTML = `${SCENE}<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> › <a href="resources.html">All resources</a></nav><div class="page-title"><h1>We couldn't find that one</h1></div></div>`;
       root.innerHTML = `<div class="empty"><h2>This listing may have moved</h2><p>Try searching all resources, or call <a href="tel:18007040900">1-800-704-0900</a> any time for help finding support.</p><a class="btn" href="resources.html">See all resources</a></div>`;
-      decorate(hero);
       return;
     }
     const from = params.get("from");
@@ -911,7 +903,6 @@
       <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> › <a href="resources.html?c=${cat.id}">${esc(cat.name)}</a>${primary.s ? ` › <a href="resources.html?c=${cat.id}&s=${primary.s}">${esc(subName(cat.id, primary.s))}</a>` : ""}</nav>
       <div class="page-title"><span class="tile-icon">${icon(cat.icon)}</span><h1>${esc(r.name)}</h1></div>
     </div>`;
-    decorate(hero);
 
     // Contact details sit under About, styled the same: a small heading, then the text.
     // The main ones always show, and say plainly when something isn't listed.
@@ -1676,9 +1667,6 @@
   /* ---------- Sky, decorations, parallax & scroll reveal ----------
      Parallax is decorative only. Everything is skipped when the visitor has
      asked their device to reduce motion. */
-  function decorate(root) {
-    $$("[data-deco]", root).forEach((el) => { if (!el.firstChild) el.innerHTML = DECOR[el.dataset.deco] || ""; });
-  }
   const motion = (function () {
     const reduce = REDUCE;
     let hero = null, stage = null, par = [], orn = null, ticking = false, io = null, lastY = 0;
@@ -1799,7 +1787,6 @@
         orn = document.createElement("div");
         orn.className = "scroll-orn"; orn.setAttribute("aria-hidden", "true"); orn.innerHTML = DECOR.ornament;
         document.body.appendChild(orn);
-        decorate(document);
         measureHeader();
         window.addEventListener("resize", measureHeader);
         if (window.ResizeObserver) new ResizeObserver(measureHeader).observe($("#site-header"));   // the category bar can add a row

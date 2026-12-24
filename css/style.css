@@ -110,7 +110,6 @@ main:focus { outline: none; }
 .deco-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
 .deco { position: absolute; display: block; pointer-events: none; will-change: transform; }
 .deco svg { width: 100%; height: auto; overflow: visible; }
-.deco.cloud { width: 150px; color: rgba(112, 136, 214, .55); }
 .deco.ornament { width: 22px; right: 2.4vw; top: 38%; color: rgba(138, 104, 196, .55); }
 /* The sun-over-water symbol fixed at the right edge, as in the reference.
    It turns over when you scroll back up. */
@@ -554,7 +553,6 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
 .ph-scene { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
 .ph-scene > * { position: absolute; will-change: transform, translate, rotate; }
 .ph-sun { right: 5%; top: 8px; width: clamp(180px, 21vw, 300px); filter: drop-shadow(0 0 22px rgba(255, 222, 130, .8)); }
-.ph-scene .deco.cloud { right: 28%; top: 60%; left: auto; width: 96px; }
 .page-hero .wrap { max-width: var(--wrap); }
 .crumbs { font-size: .8rem; color: var(--muted); margin-bottom: 18px; letter-spacing: .12em; text-transform: uppercase; }
 .crumbs a { color: var(--muted); text-decoration: none; }
@@ -780,7 +778,6 @@ body[data-page="home"] #site-header { position: absolute; top: 0; left: 0; right
   .cards { grid-template-columns: 1fr; }
   .page-title { padding-right: 0; }
   .ph-sun { right: -46px; top: -6px; width: 190px; opacity: .6; }
-  .ph-scene .deco { display: none; }
   .sun-rig { left: calc(36% - 68px); top: calc(var(--head-h, 76px) + 5.5svh); width: 68px; --mx: 22vw; --my: 8svh; --ms: 2.4; }
   .hero { --travel: 75svh; }
   .after-hero { --band: 44svh; padding: 48px 0 60px; }
